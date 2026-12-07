@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeek Console</title>
+<style>
+:root{
+  --bg:#111214; --surface:#191919; --surface-2:#202124; --line:#2c2e33; --line-2:#3a3d43;
+  --text:#e8e8e6; --muted:#9b9da3; --faint:#6c6f76;
+  --accent:#338ced; --accent-2:#1f6fc7;
+  --good:#0aac23; --warn:#fbb315; --serious:#f0782d; --crit:#dc3c3d;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.hidden{display:none!important}
+
+/* layout */
+#app{display:grid;grid-template-columns:220px 1fr;height:100vh}
+nav{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand-mark{width:28px;height:28px;border-radius:7px;background:var(--accent);display:grid;place-items:center;font-weight:700;color:#fff;font-family:var(--mono)}
+.brand b{font-size:15px;letter-spacing:.2px}
+.brand small{display:block;color:var(--faint);font-size:11px}
+nav button.tab{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:var(--muted);margin-bottom:2px}
+nav button.tab:hover{background:var(--surface-2);color:var(--text)}
+nav button.tab.active{background:var(--surface-2);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+nav .spacer{flex:1}
+nav .who{font-size:12px;color:var(--faint);padding:8px 10px;border-top:1px solid var(--line)}
+main{overflow:auto;padding:24px 28px 40px}
+h1{font-size:20px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 20px;font-size:13px}
+h2{font-size:13px;margin:0 0 12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+
+/* building blocks */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stat .label{color:var(--muted);font-size:12px}
+.stat .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .hint{color:var(--faint);font-size:12px;margin-top:2px}
+.btn{background:var(--surface-2);border:1px solid var(--line-2);border-radius:7px;padding:7px 13px;cursor:pointer}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-2)}
+.btn.danger{border-color:#6b2a2a;color:#ff9d9d}
+.btn:disabled{opacity:.5;cursor:wait}
+input[type=text],input[type=password],select{background:var(--bg);border:1px solid var(--line-2);border-radius:7px;padding:7px 10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.badge.good{color:#53c556;border-color:#1f5a27;background:#0f2413}
+.badge.warn{color:var(--warn);border-color:#5e4710;background:#261d07}
+.badge.crit{color:#ff8a8a;border-color:#6b2a2a;background:#2a1212}
+.badge.mute{color:var(--muted);border-color:var(--line-2)}
+pre.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-all;max-height:340px;overflow:auto;margin:0}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)}
+.err{color:#ff8a8a}
+
+/* tables */
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--surface-2);color:var(--muted);font-weight:600;z-index:1}
+td{font-family:var(--mono);font-size:12px;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:hover{background:#1f2430;cursor:pointer}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* bars & charts */
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;align-items:center;cursor:pointer;border-radius:5px;padding:2px 4px}
+.bar:hover{background:var(--surface-2)}
+.bar .name{font-family:var(--mono);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative;padding:3px 6px;z-index:0}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:#1c3d63;border-radius:0 4px 4px 0;z-index:-1}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
+.empty{color:var(--faint);font-size:13px;padding:8px 0}
+#timeline{width:100%;height:180px;display:block}
+.tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--line-2);border-radius:6px;padding:6px 9px;font-size:12px;z-index:50;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:7px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:6px 12px;color:var(--muted);font-size:13px}
+.seg button.on{background:var(--surface-2);color:var(--text)}
+
+/* config */
+.cfg{display:grid;grid-template-columns:230px 1fr;gap:14px;min-height:560px}
+.files button{all:unset;display:block;cursor:pointer;padding:8px 10px;border-radius:6px;font-family:var(--mono);font-size:12.5px;color:var(--muted);width:100%;box-sizing:border-box}
+.files button.on,.files button:hover{background:var(--surface-2);color:var(--text)}
+textarea#editor{width:100%;height:520px;resize:vertical;background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:12px;font:12.5px/1.55 var(--mono);tab-size:4;outline:none;white-space:pre}
+
+/* drawer & modal */
+.drawer{position:fixed;top:0;right:0;width:min(560px,92vw);height:100vh;background:var(--surface);border-left:1px solid var(--line-2);padding:20px;overflow:auto;z-index:30;box-shadow:-20px 0 40px #0008}
+.modal-bg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:40}
+.modal{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:22px;width:min(560px,92vw)}
+.modal.wide{width:min(900px,94vw)}
+
+/* login */
+#login{height:100vh;display:grid;place-items:center}
+#login .card{width:340px;padding:28px}
+#login input{width:100%;margin-top:6px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;padding:10px 14px;z-index:60;max-width:420px}
+.iso{display:inline-block;min-width:24px;text-align:center;font:600 10.5px/1.5 var(--mono);color:var(--muted);border:1px solid var(--line-2);border-radius:4px;padding:0 4px;margin-right:4px;vertical-align:1px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px}
+.bar.on{background:var(--surface-2);box-shadow:inset 2px 0 0 var(--text)}
+.drawer.wide{width:min(780px,95vw)}
+.ipl{color:var(--accent);cursor:pointer;font-family:var(--mono)}
+.ipl:hover{text-decoration:underline}
+.chip{cursor:pointer}
+#worldmap{width:100%;height:auto;display:block;background:#15161a;border-radius:8px;cursor:grab;user-select:none}
+#worldmap.arrastando{cursor:grabbing}
+.mapwrap{position:relative}
+.map-ctl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.map-ctl .btn{width:30px;height:30px;padding:0;font-size:16px;line-height:1;background:rgba(32,33,36,.92)}
+#map-panel{position:absolute;right:10px;top:10px;width:310px;max-height:calc(100% - 20px);overflow:auto;background:rgba(22,23,26,.97);border:1px solid var(--line-2);border-radius:10px;padding:12px 12px 8px;box-shadow:0 8px 30px #0008}
+#map-panel .mp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+#map-panel .mp-title{font-weight:600;font-size:14px}
+#map-panel .mp-ip{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px;border-radius:6px;cursor:pointer;border-bottom:1px solid var(--line)}
+#map-panel .mp-ip:hover{background:var(--surface-2)}
+#map-panel .mp-ip .sub{grid-column:1/3;color:var(--faint);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#map-panel .x{all:unset;cursor:pointer;color:var(--muted);padding:0 4px;font-size:16px}
+.fchip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;border:1px solid var(--line-2);font-size:12.5px;color:var(--muted)}
+.fchip b{color:var(--text);font-weight:600}
+.fchip:hover{border-color:var(--faint);color:var(--text)}
+.fchip.on{background:#1c3d63;border-color:var(--accent);color:var(--text)}
+.fchip[disabled]{opacity:.4;cursor:default}
+.fchip .badge{border:0;padding:0;background:none}
+a.btn{color:var(--text);text-decoration:none;display:inline-block}
+#pk-hex{white-space:pre;word-break:normal;overflow:auto}
+.pk-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:1100px){.pk-split{grid-template-columns:1fr}}
+#pk-body tr{cursor:pointer}
+#pk-body tr.on td{background:#1c3d63}
+#pk-body td.info{white-space:nowrap;max-width:560px}
+.pr{display:inline-block;min-width:44px;font:600 11px/1.6 var(--mono);padding:0 5px;border-radius:4px;border:1px solid var(--line-2);color:var(--muted);text-align:center}
+.pr.TCP{color:#9ab8ff}.pr.UDP{color:#b9a3ff}.pr.DNS{color:#7fd6c2}.pr.HTTP{color:#9be07f}.pr.TLS{color:#e5c07b}.pr.ICMP,.pr.ICMPv6{color:#f0a0a0}.pr.ARP{color:#f0c674}
+details.ly{border-bottom:1px solid var(--line);padding:6px 2px}
+details.ly summary{cursor:pointer;font-weight:600;font-size:13px}
+details.ly table{margin-top:6px}
+details.ly td{white-space:normal;word-break:break-all;max-width:none}
+.conv{font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-all;margin:0;padding:8px 10px;border-radius:6px;border-left:3px solid}
+.conv.c{background:#2a1416;border-color:#dc3c3d;color:#ffc9c9}
+.conv.s{background:#121d2e;border-color:#338ced;color:#cfe3ff}
+.pk-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+input[type=datetime-local],input[type=number]{background:var(--bg);border:1px solid var(--line-2);border-radius:7px;padding:6px 10px;outline:none;color:var(--text);color-scheme:dark}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="hidden">
+  <form class="card" onsubmit="doLogin(event)">
+    <div class="brand" style="border:0;padding:0 0 16px"><div class="brand-mark">Z</div><div><b>Zeek Console</b><small>Monitoramento de rede</small></div></div>
+    <label class="muted">Usuário<input id="lu" type="text" autocomplete="username" required></label><br><br>
+    <label class="muted">Senha<input id="lp" type="password" autocomplete="current-password" required></label><br><br>
+    <button class="btn primary" style="width:100%">Entrar</button>
+    <p id="lerr" class="err" style="min-height:20px;margin:10px 0 0"></p>
+  </form>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <nav>
+    <div class="brand"><div class="brand-mark">Z</div><div><b>Zeek Console</b><small id="ver">—</small></div></div>
+    <button class="tab" data-tab="status">● Status e controle</button>
+    <button class="tab" data-tab="dash">▦ Dashboard</button>
+    <button class="tab" data-tab="alertas">⚠ Alertas</button>
+    <button class="tab" data-tab="ips">◍ IPs e origens</button>
+    <button class="tab" data-tab="logs">☰ Logs</button>
+    <button class="tab" data-tab="pcap">⇅ Pacotes</button>
+    <button class="tab" data-tab="config">✎ Configuração</button>
+    <button class="tab" data-tab="audit">⏱ Auditoria</button>
+    <div class="spacer"></div>
+    <div class="who"><span id="who"></span> · <a href="#" onclick="logout();return false">sair</a></div>
+  </nav>
+  <main>
+
+  <!-- STATUS -->
+  <section id="tab-status">
+    <h1>Status e controle</h1>
+    <p class="sub">Estado dos processos do Zeek, captura na placa e espaço em disco. Atualiza a cada 10 s.</p>
+    <div class="grid g4" id="st-tiles"></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <h2>Processos</h2>
+        <div class="tablewrap" style="border:0"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Estado</th><th>PID</th><th>Desde</th></tr></thead><tbody id="st-nodes"></tbody></table></div>
+        <div id="st-netstats" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <h2>Controle</h2>
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn primary" onclick="ctl('deploy')" title="Verifica, instala a config e reinicia">Aplicar config (deploy)</button>
+          <button class="btn" onclick="ctl('check')">Verificar config</button>
+          <button class="btn" onclick="ctl('start')">Iniciar</button>
+          <button class="btn" onclick="ctl('restart')">Reiniciar</button>
+          <button class="btn danger" onclick="ctl('stop')">Parar</button>
+        </div>
+        <pre class="out" id="ctl-out">Saída do zeekctl aparece aqui.</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="tab-dash" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1>Dashboard</h1><p class="sub" id="dash-sub">Tráfego observado pelo Zeek.</p></div>
+      <div class="row">
+        <div class="seg" id="dash-win">
+          <button data-m="15">15 min</button><button data-m="60" class="on">1 h</button><button data-m="360">6 h</button><button data-m="1440">24 h</button><button data-m="10080">7 dias</button>
+        </div>
+        <button class="btn" onclick="loadDash(true)">Atualizar</button>
+      </div>
+    </div>
+    <div class="grid g4" id="dash-tiles"></div>
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0" id="tl-title">Conexões ao longo do tempo</h2>
+        <div class="seg" id="tl-mode"><button data-k="conns" class="on">Conexões</button><button data-k="bytes">Volume</button></div>
+      </div>
+      <svg id="timeline" role="img" aria-label="Linha do tempo"></svg>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0 0 12px">Alertas (notice.log)</h2><a href="#" onclick="go('alertas');return false">ver todos →</a></div>
+      <div id="dash-notices"></div>
+    </div>
+    <div class="grid g3" style="margin-top:14px" id="dash-tops"></div>
+  </section>
+
+  <!-- ALERTAS -->
+  <section id="tab-alertas" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1>Alertas</h1><p class="sub">Filtre por severidade, categoria ou tipo. Clique num alerta para ver os registros dos logs ligados a ele.</p></div>
+      <div class="row">
+        <div class="seg" id="al-win"><button data-m="60">1 h</button><button data-m="1440" class="on">24 h</button><button data-m="10080">7 dias</button><button data-m="43200">30 dias</button></div>
+        <button class="btn" onclick="loadAlertas()">Atualizar</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="row" style="margin-bottom:10px"><span class="muted" style="width:90px">Severidade</span><div class="row" id="al-sev" style="gap:6px"></div></div>
+      <div class="row" style="align-items:flex-start;margin-bottom:10px"><span class="muted" style="width:90px;padding-top:5px">Categoria</span><div class="row" id="al-cat" style="gap:6px;flex:1"></div></div>
+      <div class="row"><span class="muted" style="width:90px">Tipo / busca</span>
+        <select id="al-tipo" style="min-width:280px"></select>
+        <input id="al-q" type="text" placeholder="IP, texto da mensagem, domínio, hash…" style="flex:1;min-width:240px">
+        <button class="btn hidden" id="al-limpar">Limpar filtros</button></div>
+    </div>
+    <div class="muted" id="al-info" style="font-size:12px;margin-bottom:8px"></div>
+    <div class="tablewrap" style="max-height:calc(100vh - 330px)"><table><thead><tr><th>Quando</th><th>Severidade</th><th>Categoria</th><th>Tipo</th><th>Mensagem</th><th>Origem</th><th>Destino</th></tr></thead><tbody id="al-body"></tbody></table></div>
+  </section>
+
+  <!-- IPS -->
+  <section id="tab-ips" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1>IPs e origens</h1><p class="sub" id="ip-sub">Quem conversa com a sua rede e de onde.</p></div>
+      <div class="row">
+        <div class="seg" id="ip-scope"><button data-s="externo" class="on">Externos</button><button data-s="interno">Internos</button><button data-s="todos">Todos</button></div>
+        <div class="seg" id="ip-win"><button data-m="60">1 h</button><button data-m="360">6 h</button><button data-m="1440" class="on">24 h</button><button data-m="10080">7 dias</button></div>
+        <button class="btn" onclick="loadIps()">Atualizar</button>
+      </div>
+    </div>
+    <div id="ip-geowarn"></div>
+    <div class="grid g4" id="ip-tiles"></div>
+    <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(280px,1fr);margin-top:14px;align-items:start">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h2 style="margin:0">Origens no mapa</h2>
+          <div class="row muted" style="font-size:12px;gap:6px" id="map-legend"></div>
+        </div>
+        <div class="mapwrap">
+          <svg id="worldmap" role="img" aria-label="Mapa de conexões por país"></svg>
+          <div class="map-ctl">
+            <button class="btn" id="map-zin" title="Aproximar">+</button>
+            <button class="btn" id="map-zout" title="Afastar">−</button>
+            <button class="btn" id="map-reset" title="Mapa inteiro">⟲</button>
+          </div>
+          <div id="map-panel" class="hidden"></div>
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:6px">Cor do país = número de conexões · pontos = cidades · clique num país ou cidade para ver os IPs · roda do mouse aproxima · arraste para mover · duplo clique volta ao mapa inteiro</div>
+      </div>
+      <div class="card"><h2>Países</h2><div class="bars" id="ip-countries" style="max-height:380px;overflow:auto"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h2>Provedores (ASN)</h2><div class="bars" id="ip-asns" style="max-height:300px;overflow:auto"></div></div>
+      <div class="card"><h2>Cidades</h2><div class="bars" id="ip-cities" style="max-height:300px;overflow:auto"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="row"><h2 style="margin:0">IPs</h2><span id="ip-filters" class="row" style="gap:6px"></span></div>
+        <div class="row">
+          <input id="ip-q" type="text" placeholder="buscar IP, país, cidade, provedor, domínio…" style="width:320px">
+          <button class="btn" onclick="exportIpsCsv()">CSV</button>
+        </div>
+      </div>
+      <div class="muted" id="ip-count" style="font-size:12px;margin-bottom:8px"></div>
+      <div class="tablewrap" style="max-height:620px"><table><thead id="ip-head"></thead><tbody id="ip-body"></tbody></table></div>
+      <div class="muted" id="ip-attrib" style="font-size:11px;margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- LOGS -->
+  <section id="tab-logs" class="hidden">
+    <h1>Logs</h1>
+    <p class="sub">Busca: texto livre e filtros <span class="mono">campo=valor</span>, <span class="mono">campo!=valor</span>, <span class="mono">campo&gt;n</span>. Aceita <span class="mono">*</span> como coringa. Ex.: <span class="mono">id.orig_h=10.0.0.5 service=dns</span></p>
+    <form class="row" onsubmit="event.preventDefault();loadLogs()" style="margin-bottom:12px">
+      <select id="lg-type"></select>
+      <select id="lg-date"></select>
+      <input id="lg-q" type="text" placeholder="filtro…" style="flex:1;min-width:260px">
+      <select id="lg-limit"><option>100</option><option selected>200</option><option>500</option><option>1000</option><option>2000</option></select>
+      <button class="btn primary">Buscar</button>
+      <button type="button" class="btn" onclick="exportCsv()">CSV</button>
+      <button type="button" class="btn" onclick="pickCols()">Colunas</button>
+    </form>
+    <div class="muted" id="lg-info" style="margin-bottom:8px;font-size:12px"></div>
+    <div class="tablewrap" style="max-height:calc(100vh - 250px)"><table><thead id="lg-head"></thead><tbody id="lg-body"></tbody></table></div>
+  </section>
+
+  <!-- PACOTES -->
+  <section id="tab-pcap" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1>Pacotes</h1><p class="sub">Recorte a gravação contínua da porta espelhada, baixe o .pcap (abre no Wireshark) ou analise aqui mesmo.</p></div>
+      <div class="row">
+        <label class="btn" style="display:inline-block">Abrir arquivo .pcap…<input type="file" id="pk-file" accept=".pcap,.pcapng,.cap" style="display:none"></label>
+        <button class="btn" onclick="loadPcap()">Atualizar</button>
+      </div>
+    </div>
+    <div class="grid g4" id="pk-tiles"></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <h2>Recortar da gravação</h2>
+        <form class="pk-form" onsubmit="event.preventDefault();pkRecortarForm()">
+          <div class="row" style="align-items:flex-end;margin-bottom:10px">
+            <label>IP<input id="pk-host" type="text" placeholder="10.100.16.20" required style="width:150px"></label>
+            <label>Conversando com (opcional)<input id="pk-host2" type="text" placeholder="qualquer IP" style="width:150px"></label>
+            <label>Porta (opcional)<input id="pk-porta" type="number" min="0" max="65535" placeholder="todas" style="width:90px"></label>
+          </div>
+          <div class="row" style="align-items:flex-end">
+            <label>A partir de<input id="pk-ini" type="datetime-local" step="1"></label>
+            <label>Duração<select id="pk-dur"><option value="60">1 min</option><option value="300" selected>5 min</option><option value="900">15 min</option><option value="1800">30 min</option><option value="3600">1 hora</option></select></label>
+            <button class="btn primary" id="pk-go">Recortar</button>
+          </div>
+        </form>
+        <p class="muted" style="font-size:12px;margin:10px 0 0">Também dá para recortar direto de um alerta, de um registro do log ou da ficha de um IP (botão <b>Pacotes</b>). Intervalos grandes em links cheios demoram: prefira poucos minutos.</p>
+      </div>
+      <div class="card">
+        <h2>Recortes recentes <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· ficam 24 h na console</span></h2>
+        <div id="pk-recentes" class="empty">—</div>
+      </div>
+    </div>
+    <div id="pk-anal" class="hidden" style="margin-top:14px">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div><div style="font-weight:600;font-size:15px" id="pk-titulo"></div><div class="muted" style="font-size:12px;margin-top:3px" id="pk-sub"></div></div>
+          <div class="row">
+            <input id="pk-q" type="text" placeholder="filtrar: IP, porta, protocolo, texto…" style="width:260px">
+            <a class="btn" id="pk-dl" href="#" download>⬇ Baixar .pcap</a>
+            <button class="btn" onclick="$('#pk-anal').classList.add('hidden')">Fechar</button>
+          </div>
+        </div>
+        <div class="tablewrap" style="max-height:340px"><table><thead><tr><th>#</th><th>Tempo (s)</th><th>Origem</th><th>Destino</th><th>Protocolo</th><th>Tam.</th><th>Informação</th></tr></thead><tbody id="pk-body"></tbody></table></div>
+        <div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted" style="font-size:12px" id="pk-info"></span><button class="btn hidden" id="pk-mais">Mostrar mais</button></div>
+      </div>
+      <div class="pk-split">
+        <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Camadas</h2><button class="btn hidden" id="pk-seguir">Seguir conversa</button></div><div id="pk-camadas" class="empty">Clique num pacote.</div></div>
+        <div class="card"><h2>Bytes</h2><pre class="out" id="pk-hex" style="max-height:420px">—</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section id="tab-config" class="hidden">
+    <h1>Configuração</h1>
+    <p class="sub">Cada salvamento guarda um backup. As mudanças só valem depois de <b>Aplicar (deploy)</b>, que verifica a sintaxe antes de reiniciar.</p>
+    <div class="cfg">
+      <div class="card files" id="cfg-files"></div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div class="mono muted" id="cfg-path">—</div>
+          <div class="row">
+            <span id="cfg-dirty" class="badge warn hidden">● não salvo</span>
+            <button class="btn" onclick="showBackups()">Backups</button>
+            <button class="btn" onclick="saveCfg(false)">Salvar</button>
+            <button class="btn" onclick="saveCfg(true)">Salvar e verificar</button>
+            <button class="btn primary" onclick="saveCfg(true,true)">Salvar e aplicar</button>
+          </div>
+        </div>
+        <textarea id="editor" spellcheck="false"></textarea>
+        <pre class="out hidden" id="cfg-out" style="margin-top:10px"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUDIT -->
+  <section id="tab-audit" class="hidden">
+    <h1>Auditoria</h1>
+    <p class="sub">Quem fez o quê nesta console (últimas 200 ações).</p>
+    <div class="tablewrap"><table><thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody id="au-body"></tbody></table></div>
+  </section>
+
+  </main>
+</div>
+
+<div id="tip" class="tip hidden"></div>
+<div id="drawer" class="drawer hidden"></div>
+<div id="modal" class="modal-bg hidden"></div>
+
+<script>
+// ------------------------------------------------------------------ helpers
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtN = n => (n ?? 0).toLocaleString("pt-BR");
+function fmtB(b){ if(b==null) return "—"; const u=["B","KB","MB","GB","TB","PB"]; let i=0; while(b>=1024&&i<u.length-1){b/=1024;i++} return (i?b.toFixed(1):Math.round(b))+" "+u[i]; }
+function fmtTs(t){ if(t==null||t==="") return ""; const d=new Date((typeof t==="number"?t:parseFloat(t))*1000); return isNaN(d)?String(t):d.toLocaleString("pt-BR"); }
+function ago(t){ const s=Math.max(0,Date.now()/1000-t); if(s<60) return Math.round(s)+" s"; if(s<3600) return Math.round(s/60)+" min"; return Math.round(s/3600)+" h"; }
+function toast(msg, err){ const d=document.createElement("div"); d.className="toast"+(err?" err":""); d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(), 4500); }
+
+async function api(path, opts={}){
+  const r = await fetch(path, {credentials:"same-origin", ...opts,
+    headers:{"Content-Type":"application/json","X-ZC":"1",...(opts.headers||{})}});
+  if(r.status===401){ showLogin(); throw new Error("não autenticado"); }
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || ("erro "+r.status));
+  return data;
+}
+
+function modal(html, wide){ const m=$("#modal"); m.innerHTML=`<div class="modal ${wide?"wide":""}">${html}</div>`; m.classList.remove("hidden"); }
+function closeModal(){ $("#modal").classList.add("hidden"); }
+$("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+function confirmBox(text, okLabel="Confirmar"){
+  return new Promise(res=>{
+    modal(`<p style="margin-top:0">${text}</p><div class="row" style="justify-content:flex-end"><button class="btn" id="cb-no">Cancelar</button><button class="btn primary" id="cb-ok">${esc(okLabel)}</button></div>`);
+    $("#cb-no").onclick=()=>{closeModal();res(false)}; $("#cb-ok").onclick=()=>{closeModal();res(true)};
+  });
+}
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeModal(); $("#drawer").classList.add("hidden"); }});
+
+// ------------------------------------------------------------------ auth
+function showLogin(){ $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); $("#lu").focus(); }
+async function doLogin(e){
+  e.preventDefault(); $("#lerr").textContent="";
+  try{ const r=await api("/api/login",{method:"POST",body:JSON.stringify({user:$("#lu").value,password:$("#lp").value})}); $("#lp").value=""; start(r.user); }
+  catch(err){ $("#lerr").textContent=err.message; }
+}
+async function logout(){ await api("/api/logout",{method:"POST"}).catch(()=>{}); showLogin(); }
+
+// ------------------------------------------------------------------ tabs
+let current="status", timers=[];
+document.querySelectorAll("nav .tab").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function go(tab){
+  current=tab;
+  document.querySelectorAll("nav .tab").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
+  document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden", s.id!=="tab-"+tab));
+  ({status:loadStatus, dash:()=>loadDash(), alertas:loadAlertas, ips:loadIps, logs:()=>{ const p=pendingLogs; pendingLogs=null; initLogs(p); }, config:initConfig, audit:loadAudit, pcap:()=>{ const p=pendingPcap; pendingPcap=null; loadPcap().then(()=>p&&pkAbrir(p)); }})[tab]();
+  location.hash=tab;
+}
+function start(user){
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#who").textContent=user;
+  timers.forEach(clearInterval);
+  timers=[ setInterval(()=>current==="status"&&loadStatus(),10000), setInterval(()=>current==="dash"&&loadDash(),60000) ];
+  go((location.hash||"#status").slice(1).split("?")[0] || "status");
+}
+
+// ------------------------------------------------------------------ status
+let prevIf=null;
+function tile(label, value, hint, badge){ return `<div class="card stat"><div class="label">${esc(label)}</div><div class="value">${value}</div><div class="hint">${badge||""} ${esc(hint||"")}</div></div>`; }
+function stateBadge(s){
+  const t=(s||"").toLowerCase();
+  if(t==="running") return `<span class="badge good">✓ rodando</span>`;
+  if(t==="stopped") return `<span class="badge mute">■ parado</span>`;
+  if(t==="crashed") return `<span class="badge crit">✕ caiu</span>`;
+  return `<span class="badge warn">! ${esc(s||"?")}</span>`;
+}
+async function loadStatus(){
+  let s; try{ s=await api("/api/status"); }catch(e){ $("#st-tiles").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
+  $("#ver").textContent = (s.version||"").replace(/^zeek version /,"Zeek ");
+  const nodes=s.nodes||[], up=nodes.filter(n=>n.status==="running").length;
+  const overall = nodes.length && up===nodes.length ? `<span class="badge good">✓ operando</span>`
+                : up ? `<span class="badge warn">! parcial</span>` : `<span class="badge crit">✕ parado</span>`;
+  // taxa de pacotes na placa
+  let pps="—", ifHint="";
+  const f=s.iface;
+  if(f && !f.error){
+    if(prevIf && prevIf.t < s.now){ const dt=s.now-prevIf.t; pps = fmtN(Math.round((f.rx_packets-prevIf.p)/dt))+" pkt/s"; ifHint=fmtB((f.rx_bytes-prevIf.b)/dt)+"/s"; }
+    else ifHint="calculando…";
+    prevIf={t:s.now,p:f.rx_packets,b:f.rx_bytes};
+  }
+  const ifBadge = !f ? "" : f.error ? `<span class="badge crit">✕ ${esc(f.error)}</span>`
+               : (f.operstate==="up"||f.operstate==="unknown") && f.promisc ? `<span class="badge good">✓ ${esc(f.name)} promíscua</span>`
+               : `<span class="badge warn">! ${esc(f.name)} ${esc(f.operstate)}${f.promisc?"":" sem promisc"}</span>`;
+  let recv=0, drop=0; (s.netstats||[]).forEach(n=>{recv+=n.recvd||0; drop+=n.dropped||0;});
+  const lossPct = recv ? drop/recv*100 : 0;
+  const cl = s.capture_loss ? Number(s.capture_loss.percent_lost||0) : null;
+  const lossBadge = (lossPct>5||cl>5) ? `<span class="badge crit">✕ perda alta</span>` : (lossPct>1||cl>1) ? `<span class="badge warn">! atenção</span>` : `<span class="badge good">✓ ok</span>`;
+  const d=s.disk, freePct = d ? d.free/d.total*100 : null;
+  const diskBadge = freePct==null ? "" : freePct<10 ? `<span class="badge crit">✕ pouco espaço</span>` : freePct<20 ? `<span class="badge warn">! atenção</span>` : `<span class="badge good">✓ ok</span>`;
+  const fresh = s.last_log_write ? s.now - s.last_log_write : null;
+  const freshBadge = fresh==null ? `<span class="badge warn">! sem logs</span>` : fresh>600 ? `<span class="badge warn">! parado há ${ago(s.last_log_write)}</span>` : `<span class="badge good">✓ recebendo</span>`;
+  $("#st-tiles").innerHTML =
+      tile("Zeek", `${up}/${nodes.length}`, "processos rodando", overall)
+    + tile("Captura na placa", pps, ifHint, ifBadge)
+    + tile("Perda de pacotes", recv? lossPct.toFixed(2)+"%" : (cl!=null? cl.toFixed(2)+"%":"—"), `${fmtN(drop)} de ${fmtN(recv)} descartados`+(cl!=null?` · capture_loss ${cl.toFixed(2)}%`:""), lossBadge)
+    + tile("Disco dos logs", d? fmtB(d.logs_bytes):"—", d? `${fmtB(d.free)} livres (${freePct.toFixed(0)}%)`:"", diskBadge)
+    + tile("Último log escrito", s.last_log_write? ago(s.last_log_write) : "—", "atrás", freshBadge);
+  $("#st-nodes").innerHTML = nodes.length ? nodes.map(n=>`<tr><td>${esc(n.name)}</td><td>${esc(n.type)}</td><td>${stateBadge(n.status)}</td><td>${esc(n.pid)}</td><td>${esc(n.started)}</td></tr>`).join("")
+     : `<tr><td colspan="5" class="muted">${esc(s.zeekctl_output||"sem resposta do zeekctl")}</td></tr>`;
+  $("#st-netstats").innerHTML = (s.netstats||[]).length ? `<div class="muted" style="font-size:12px">netstats: `+s.netstats.map(n=>`${esc(n.node)} recebidos=${fmtN(n.recvd)} descartados=${fmtN(n.dropped)}`).join(" · ")+`</div>` : "";
+}
+async function ctl(action){
+  const labels={stop:"Parar o Zeek? A captura será interrompida.",restart:"Reiniciar o Zeek? Haverá alguns segundos sem captura.",deploy:"Aplicar a configuração? O Zeek verifica e reinicia (alguns segundos sem captura)."};
+  if(labels[action] && !await confirmBox(labels[action])) return;
+  const out=$("#ctl-out"); out.textContent=`$ zeekctl ${action}\n…executando`;
+  document.querySelectorAll("#tab-status .btn").forEach(b=>b.disabled=true);
+  try{ const r=await api("/api/control/"+action,{method:"POST"}); out.textContent=`$ zeekctl ${action}   (código ${r.rc})\n\n${r.output||"(sem saída)"}`; toast(r.rc===0?`zeekctl ${action}: ok`:`zeekctl ${action} falhou (código ${r.rc})`, r.rc!==0); }
+  catch(e){ out.textContent="Erro: "+e.message; }
+  document.querySelectorAll("#tab-status .btn").forEach(b=>b.disabled=false);
+  loadStatus();
+}
+
+// ------------------------------------------------------------------ severidade dos alertas
+const SEV={critica:["crit","✕ crítica"],alta:["crit","! alta"],media:["warn","! média"],baixa:["mute","· baixa"]};
+function sevBadge(s){ const x=SEV[s||"media"]||SEV.media; return `<span class="badge ${x[0]}">${x[1]}</span>`; }
+function sevResumo(c){ const p=["critica","alta","media","baixa"].filter(k=>c[k]).map(k=>`${fmtN(c[k])} ${k==="critica"?"crít.":k==="media"?"méd.":k}`); return p.length?p.join(" · "):"notice.log"; }
+
+// ------------------------------------------------------------------ dashboard
+let dashMin=60, dashData=null, tlKey="conns";
+document.querySelectorAll("#dash-win button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#dash-win button").forEach(x=>x.classList.toggle("on",x===b)); dashMin=+b.dataset.m; loadDash(); });
+document.querySelectorAll("#tl-mode button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#tl-mode button").forEach(x=>x.classList.toggle("on",x===b)); tlKey=b.dataset.k; drawTimeline(); });
+async function loadDash(){
+  $("#dash-sub").textContent="Carregando…";
+  try{ dashData=await api("/api/dashboard?minutes="+dashMin); }catch(e){ $("#dash-sub").innerHTML=`<span class="err">${esc(e.message)}</span>`; return; }
+  const d=dashData, t=d.totals;
+  $("#dash-sub").textContent=`Janela: últimos ${dashMin>=1440?dashMin/1440+" dia(s)":dashMin>=60?dashMin/60+" h":dashMin+" min"} · gerado ${new Date(d.generated*1000).toLocaleTimeString("pt-BR")}`+(d.sampled?" · ⚠ volume muito alto, dados parciais":"");
+  $("#dash-tiles").innerHTML =
+      tile("Conexões", fmtN(t.conns), "registros no conn.log")
+    + tile("Volume", fmtB(t.bytes), "bytes de payload (orig+resp)")
+    + tile("Hosts únicos", fmtN(t.hosts), "origem e destino")
+    + tile("Alertas", fmtN(t.notices), sevResumo(d.notice_sev||{}), (d.notice_sev||{}).critica||(d.notice_sev||{}).alta?`<span class="badge crit">✕ críticos/altos</span>`:t.notices?`<span class="badge warn">! revisar</span>`:`<span class="badge good">✓ nenhum</span>`)
+    + tile("Anomalias", fmtN(t.weird), "weird.log")
+    + tile("DNS NXDOMAIN", fmtN(t.nxdomain), "consultas sem resposta");
+  drawTimeline();
+  $("#dash-notices").innerHTML = d.notices.length
+    ? `<div class="tablewrap" style="max-height:300px"><table><thead><tr><th>Quando</th><th>Severidade</th><th>Tipo</th><th>Mensagem</th><th>Origem</th><th>Destino</th></tr></thead><tbody>${
+        d.notices.slice(0,100).map((n,i)=>`<tr data-ni="${i}"><td>${esc(fmtTs(n.ts))}</td><td>${sevBadge(n.severidade)}</td><td class="mono">${esc((n.note||"").replace(/^Alertas::/,""))}</td><td style="white-space:normal;min-width:320px">${esc(n.msg)}</td><td>${n.src?`<span class="ipl" data-ip="${esc(n.src)}">${esc(n.src)}</span>`:""}</td><td>${n.dst?`<span class="ipl" data-ip="${esc(n.dst)}">${esc(n.dst)}</span>`:""}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">Nenhum alerta nesta janela.</div>`;
+  document.querySelectorAll("#dash-notices tr[data-ni]").forEach(tr=>tr.onclick=()=>openAlerta(d.notices[+tr.dataset.ni]));
+  const tops=[
+    ["Alertas por categoria", d.notice_cat||[], "notice", "categoria"],
+    ["Origens (conexões)", d.top_src, "conn", "id.orig_h"],
+    ["Origens (volume)", d.top_src_bytes, "conn", "id.orig_h", true],
+    ["Destinos", d.top_dst, "conn", "id.resp_h"],
+    ["Portas de destino", d.top_ports, "conn", "port"],
+    ["Serviços / protocolos", d.services, "conn", "service"],
+    ["Estados de conexão", d.conn_states, "conn", "conn_state"],
+    ["Domínios DNS", d.dns, "dns", "query"],
+    ["TLS (SNI)", d.tls, "ssl", "server_name"],
+    ["Hosts HTTP", d.http, "http", "host"],
+    ["Tipos de alerta", d.notice_types, "notice", "note"],
+    ["Anomalias (weird)", d.weird, "weird", "name"],
+  ];
+  $("#dash-tops").innerHTML = tops.map(([title, items, log, field, isBytes])=>{
+    const max = Math.max(1, ...items.map(i=>i.value));
+    const rows = items.length ? items.map(i=>{
+      let q;
+      if(field==="port"){ const [p,proto]=i.key.split("/"); q=`id.resp_p=${p} proto=${proto}`; }
+      else if(field==="service" && i.key==="(desconhecido)") q="";
+      else q=`${field}=${/\s/.test(i.key)?JSON.stringify(i.key):i.key}`;
+      const ipAttr = (field==="id.orig_h"||field==="id.resp_h") ? `data-ip="${esc(i.key)}"` : "";
+      return `<div class="bar" ${ipAttr} data-log="${esc(log)}" data-q="${esc(q)}" title="${esc(i.key)}: ${isBytes?fmtB(i.value):fmtN(i.value)} — clique para ${ipAttr?"ver detalhes do IP":"ver nos logs"}">
+        <div class="name"><div class="fill" style="width:${(i.value/max*100).toFixed(1)}%"></div>${esc(i.key)}</div>
+        <div class="v">${isBytes?fmtB(i.value):fmtN(i.value)}</div></div>`;
+    }).join("") : `<div class="empty">Sem dados nesta janela.</div>`;
+    return `<div class="card"><h2>${esc(title)}</h2><div class="bars">${rows}</div></div>`;
+  }).join("");
+  document.querySelectorAll("#dash-tops .bar").forEach(b=>b.onclick=()=>openLogs(b.dataset.log, b.dataset.q));
+}
+function drawTimeline(){
+  const d=dashData; if(!d) return;
+  const svg=$("#timeline"), W=svg.clientWidth||900, H=180, padL=56, padB=22, padT=8;
+  const vals=d.timeline[tlKey], n=vals.length, max=Math.max(1,...vals);
+  $("#tl-title").textContent = tlKey==="conns" ? "Conexões ao longo do tempo" : "Volume ao longo do tempo";
+  const bw=(W-padL)/n, fmt = tlKey==="bytes"?fmtB:fmtN;
+  let g="";
+  for(let i=0;i<=3;i++){ const y=padT+(H-padT-padB)*(1-i/3); g+=`<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" stroke="#2c2e33"/><text x="${padL-8}" y="${y+4}" fill="#6c6f76" font-size="11" text-anchor="end">${esc(fmt(Math.round(max*i/3)))}</text>`; }
+  vals.forEach((v,i)=>{
+    const h=(H-padT-padB)*v/max, x=padL+i*bw, y=H-padB-h;
+    if(h>0) g+=`<path d="M${x+1},${H-padB} V${y+Math.min(3,h)} q0,-3 3,-3 H${x+bw-4} q3,0 3,3 V${H-padB} Z" fill="#338ced"/>`;
+    g+=`<rect x="${x}" y="${padT}" width="${bw}" height="${H-padT-padB}" fill="transparent" data-i="${i}"/>`;
+  });
+  const step=Math.ceil(n/6);
+  for(let i=0;i<n;i+=step){ const t=new Date((d.timeline.start+i*d.timeline.bucket)*1000);
+    g+=`<text x="${padL+i*bw}" y="${H-6}" fill="#6c6f76" font-size="11">${t.toLocaleString("pt-BR",dashMin>1440?{day:"2-digit",month:"2-digit",hour:"2-digit"}:{hour:"2-digit",minute:"2-digit"})}</text>`; }
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML=g;
+  const tip=$("#tip");
+  svg.querySelectorAll("rect[data-i]").forEach(r=>{
+    r.onmousemove=e=>{ const i=+r.dataset.i, t0=d.timeline.start+i*d.timeline.bucket;
+      tip.innerHTML=`<b>${esc(fmt(vals[i]))}</b> ${tlKey==="conns"?"conexões":""}<br><span class="muted">${new Date(t0*1000).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})} – ${new Date((t0+d.timeline.bucket)*1000).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span>`;
+      tip.style.left=(e.clientX+12)+"px"; tip.style.top=(e.clientY-40)+"px"; tip.classList.remove("hidden"); r.setAttribute("fill","#ffffff10"); };
+    r.onmouseleave=()=>{ tip.classList.add("hidden"); r.setAttribute("fill","transparent"); };
+  });
+}
+window.addEventListener("resize", ()=>current==="dash"&&drawTimeline());
+
+// ------------------------------------------------------------------ IPs e origens
+const regionNames = (()=>{ try{ return new Intl.DisplayNames(["pt-BR"],{type:"region"}); }catch(e){ return null; } })();
+function countryName(iso, fallback){
+  if(!iso || iso==="??") return "Desconhecido";
+  try{ return (regionNames && regionNames.of(iso)) || fallback || iso; }catch(e){ return fallback || iso; }
+}
+const isoPill = iso => `<span class="iso">${esc(iso && iso!=="??" ? iso : "—")}</span>`;
+const kindBadge = k => k==="interno" ? ` <span class="badge mute">interno</span>` : k==="privado" ? ` <span class="badge mute">privado</span>` : "";
+const RAMP = ["#0f4a96","#1b64be","#257de0","#519ced","#9dc8f7"];   // sequencial: poucas -> muitas conexões
+const NODATA = "#2a2c31";
+let ipMin=1440, ipScope="externo", ipData=null, ipCountry="", ipAsn=0, ipSort="conns", ipQ="", world=null, ipTimer=null;
+let ipCity="", mapView=null, mapArrastou=false, mapIniciado=false;
+
+document.querySelectorAll("#ip-win button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#ip-win button").forEach(x=>x.classList.toggle("on",x===b)); ipMin=+b.dataset.m; loadIps(); });
+document.querySelectorAll("#ip-scope button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#ip-scope button").forEach(x=>x.classList.toggle("on",x===b)); ipScope=b.dataset.s; ipCountry=""; ipCity=""; ipAsn=0; mapView=null; loadIps(); });
+$("#ip-q").addEventListener("input", e=>{ clearTimeout(ipTimer); ipTimer=setTimeout(()=>{ ipQ=e.target.value.trim(); loadIps(); }, 350); });
+
+async function loadIps(){
+  $("#ip-sub").textContent="Carregando…";
+  const p=new URLSearchParams({minutes:ipMin, scope:ipScope, q:ipQ, sort:ipSort, limit:1000});
+  if(ipCountry) p.set("country", ipCountry);
+  if(ipCity) p.set("city", ipCity);
+  if(ipAsn) p.set("asn", ipAsn);
+  try{ ipData=await api("/api/ips?"+p); }catch(e){ $("#ip-sub").innerHTML=`<span class="err">${esc(e.message)}</span>`; return; }
+  const d=ipData;
+  const win = ipMin>=1440 ? ipMin/1440+" dia(s)" : ipMin/60+" h";
+  $("#ip-sub").textContent=`IPs ${ipScope==="todos"?"":ipScope+"s "}vistos nas últimas ${win} · gerado ${new Date(d.generated*1000).toLocaleTimeString("pt-BR")}`+(d.sampled?" · ⚠ volume muito alto, dados parciais":"");
+  // aviso de base de geolocalização
+  const g=d.geo;
+  $("#ip-geowarn").innerHTML = (!g.available || (!g.city && !g.asn))
+    ? `<div class="card" style="margin-bottom:14px;border-color:#5e4710"><span class="badge warn">! sem geolocalização</span> ${!g.available?"A biblioteca <span class='mono'>maxminddb</span> não está instalada.":"Nenhuma base de geolocalização encontrada."} No servidor, rode <span class="mono">sudo /opt/zeek-console/update-geoip.sh</span> e atualize esta página.</div>` : "";
+  const conns=d.countries.reduce((a,c)=>a+c.conns,0), vol=d.countries.reduce((a,c)=>a+c.bytes,0);
+  $("#ip-tiles").innerHTML =
+      tile("IPs", fmtN(d.total_ips), ipScope==="externo"?"externos distintos":"distintos")
+    + tile("Países", fmtN(d.countries.filter(c=>c.iso!=="??").length), "com tráfego")
+    + tile("Provedores", fmtN(d.asn_total), "sistemas autônomos (ASN)")
+    + tile("Conexões", fmtN(conns), fmtB(vol)+" trocados")
+    + tile("IPs com alertas", fmtN(d.with_notices), "aparecem no notice.log", d.with_notices?`<span class="badge warn">! revisar</span>`:`<span class="badge good">✓ nenhum</span>`);
+  // filtros ativos
+  const chips=[];
+  if(ipCountry) chips.push(`<span class="badge mute chip" data-clear="country">País: ${esc(countryName(ipCountry))} ✕</span>`);
+  if(ipCity) chips.push(`<span class="badge mute chip" data-clear="city">Cidade: ${esc(ipCity)} ✕</span>`);
+  if(ipAsn) chips.push(`<span class="badge mute chip" data-clear="asn">AS${esc(ipAsn)} ✕</span>`);
+  $("#ip-filters").innerHTML=chips.join("");
+  document.querySelectorAll("#ip-filters .chip").forEach(c=>c.onclick=()=>{
+    if(c.dataset.clear==="country") limparSelecao(); else if(c.dataset.clear==="city"){ ipCity=""; loadIps(); } else { ipAsn=0; loadIps(); } });
+  drawMap(); renderGeoLists(); renderIpTable();
+  const city=g.city&&g.city.path||"";
+  $("#ip-attrib").innerHTML = city.includes("dbip") ? `Geolocalização: <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a> (CC BY 4.0) · base de ${new Date(g.city.updated*1000).toLocaleDateString("pt-BR")}`
+    : city.includes("GeoLite") ? `Geolocalização: GeoLite2 data created by MaxMind · base de ${new Date(g.city.updated*1000).toLocaleDateString("pt-BR")}` : "";
+}
+
+function project(lon, lat){
+  const A1=1.340264, A2=-0.081106, A3=0.000893, A4=0.003796, M=Math.sqrt(3)/2;
+  const l=lon*Math.PI/180, t=Math.asin(M*Math.sin(lat*Math.PI/180)), t2=t*t, t6=t2*t2*t2;
+  const x=l*Math.cos(t)/(M*(A1+3*A2*t2+t6*(7*A3+9*A4*t2))), y=t*(A1+A2*t2+t6*(A3+A4*t2));
+  return [(x+world.proj.xmax)*world.proj.s, (world.proj.ytop-y)*world.proj.s];
+}
+// ---- mapa interativo: zoom, arrasto, seleção de país/cidade e painel de IPs
+function mapaInteiro(){ return {x:0, y:0, w:world.w, h:world.h}; }
+function limitarView(v){
+  const w=Math.min(world.w, Math.max(world.w/40, v.w)), h=w*world.h/world.w;
+  return {x:Math.min(world.w-w, Math.max(0, v.x)), y:Math.min(world.h-h, Math.max(0, v.y)), w, h};
+}
+function aplicarView(){
+  const svg=$("#worldmap"), v=mapView||mapaInteiro();
+  svg.setAttribute("viewBox", `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${v.h.toFixed(2)}`);
+  const k=Math.pow(v.w/world.w, 0.8);   // pontos mantêm um tamanho legível ao aproximar
+  svg.querySelectorAll("circle").forEach(c=>c.setAttribute("r", (+c.dataset.r*k).toFixed(3)));
+}
+let mapAnim=null;
+function animarPara(alvo, ms=350){
+  const ini=mapView||mapaInteiro(), fim=limitarView(alvo), t0=performance.now();
+  cancelAnimationFrame(mapAnim);
+  const passo=t=>{
+    const a=Math.min(1,(t-t0)/ms), e=a<.5?2*a*a:1-Math.pow(-2*a+2,2)/2;
+    mapView={x:ini.x+(fim.x-ini.x)*e, y:ini.y+(fim.y-ini.y)*e, w:ini.w+(fim.w-ini.w)*e, h:ini.h+(fim.h-ini.h)*e};
+    aplicarView();
+    if(a<1) mapAnim=requestAnimationFrame(passo);
+  };
+  mapAnim=requestAnimationFrame(passo);
+}
+function pontoSvg(e){
+  const svg=$("#worldmap"), pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function zoomEm(cx, cy, f){
+  const v=mapView||mapaInteiro(), nw=v.w*f;
+  mapView=limitarView({x:cx-(cx-v.x)*nw/v.w, y:cy-(cy-v.y)*nw/v.w, w:nw});
+  aplicarView();
+}
+// fração da largura do mapa coberta pelo painel lateral (o foco fica na parte visível)
+function deslocPainel(w){ const svg=$("#worldmap"); return svg.clientWidth ? w*Math.min(0.45, 330/svg.clientWidth)/2 : 0; }
+function focarCaixa(bb){
+  let w=Math.max(bb.width*1.6, world.w/10);
+  const hNec=bb.height*1.6*world.w/world.h; if(hNec>w) w=hNec;
+  animarPara({x:bb.x+bb.width/2-w/2+deslocPainel(w), y:bb.y+bb.height/2-(w*world.h/world.w)/2, w});
+}
+function selecionarPais(iso){
+  if(!iso || iso==="??") return;
+  if(ipCountry===iso && !ipCity){ limparSelecao(); return; }
+  ipCountry=iso; ipCity="";
+  const el=$(`#worldmap path[data-iso="${CSS.escape(iso)}"]`);
+  if(el){ const bb=el.getBBox(); if(bb.width < world.w*0.6) focarCaixa(bb); }
+  loadIps();
+}
+function selecionarCidade(iso, cidade, lat, lon){
+  if(ipCity===cidade && ipCountry===iso){ selecionarPais(iso); return; }
+  ipCountry=iso||""; ipCity=cidade||"";
+  if(lat!=null){
+    const [x,y]=project(lon,lat), w=world.w/8;
+    animarPara({x:x-w/2+deslocPainel(w), y:y-(w*world.h/world.w)/2, w});
+  }
+  loadIps();
+}
+function limparSelecao(){
+  ipCountry=""; ipCity="";
+  animarPara(mapaInteiro());
+  loadIps();
+}
+function iniciarMapa(){
+  if(mapIniciado) return; mapIniciado=true;
+  const svg=$("#worldmap");
+  let arr=null;
+  // Fim do arrasto. Chamado por vários caminhos para o mapa nunca ficar "preso" arrastando
+  // (ex.: botão solto em cima da lista lateral, da barra de rolagem ou fora da janela).
+  const fimArrasto=()=>{
+    if(!arr) return;
+    try{ if(arr.capturado && svg.hasPointerCapture(arr.id)) svg.releasePointerCapture(arr.id); }catch(e){}
+    arr=null; svg.classList.remove("arrastando");
+    setTimeout(()=>{ mapArrastou=false; }, 0);
+  };
+  svg.addEventListener("wheel", e=>{ e.preventDefault(); const p=pontoSvg(e); zoomEm(p.x, p.y, e.deltaY>0?1.25:0.8); }, {passive:false});
+  svg.addEventListener("pointerdown", e=>{
+    if(e.button!==0) return;
+    arr={id:e.pointerId, x:e.clientX, y:e.clientY, v:{...(mapView||mapaInteiro())}, capturado:false};
+    mapArrastou=false;
+  });
+  svg.addEventListener("pointermove", e=>{
+    if(!arr) return;
+    if(e.buttons===0){ fimArrasto(); return; }          // o botão já foi solto
+    const dx=e.clientX-arr.x, dy=e.clientY-arr.y;
+    if(!mapArrastou && Math.hypot(dx,dy)<6) return;     // tremida do clique não é arrasto
+    if(!arr.capturado){ try{ svg.setPointerCapture(arr.id); arr.capturado=true; }catch(e){} }
+    mapArrastou=true; svg.classList.add("arrastando"); $("#tip").classList.add("hidden");
+    const esc_=arr.v.w/svg.clientWidth;
+    mapView=limitarView({x:arr.v.x-dx*esc_, y:arr.v.y-dy*esc_, w:arr.v.w}); aplicarView();
+  });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>svg.addEventListener(ev, fimArrasto));
+  window.addEventListener("pointerup", fimArrasto);
+  window.addEventListener("blur", fimArrasto);
+  // trava de segurança: qualquer movimento sem botão apertado encerra um arrasto perdido
+  window.addEventListener("mousemove", e=>{ if(arr && e.buttons===0) fimArrasto(); });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && current==="ips" && (ipCountry||ipCity) && $("#drawer").classList.contains("hidden")) limparSelecao(); });
+  svg.addEventListener("dblclick", e=>{ e.preventDefault(); animarPara(mapaInteiro()); });
+  $("#map-zin").onclick=()=>{ const v=mapView||mapaInteiro(); zoomEm(v.x+v.w/2, v.y+v.h/2, 0.6); };
+  $("#map-zout").onclick=()=>{ const v=mapView||mapaInteiro(); zoomEm(v.x+v.w/2, v.y+v.h/2, 1/0.6); };
+  $("#map-reset").onclick=()=>{ if(ipCountry||ipCity) limparSelecao(); else animarPara(mapaInteiro()); };
+}
+async function drawMap(){
+  if(!world){ try{ world=await fetch("/static/world.json").then(r=>r.json()); }catch(e){ return; } }
+  iniciarMapa();
+  const svg=$("#worldmap"), d=ipData, by={};
+  d.countries.forEach(c=>by[c.iso]=c);
+  const max=Math.max(1,...d.countries.filter(c=>c.iso!=="??").map(c=>c.conns));
+  const bin=v=>Math.min(4, Math.floor(Math.log(1+v)/Math.log(1+max)*5));   // escala logarítmica
+  const sel=ipCountry;
+  let g=`<rect x="0" y="0" width="${world.w}" height="${world.h}" fill="transparent" data-fundo="1"/>`;
+  world.countries.forEach(c=>{
+    const x=by[c.iso], s=sel && c.iso===sel, apagado=sel && !s;
+    g+=`<path d="${c.d}" fill="${x?RAMP[bin(x.conns)]:NODATA}" stroke="${s?"#e8e8e6":"#191919"}" stroke-width="${s?1.6:0.6}" vector-effect="non-scaling-stroke" opacity="${apagado?0.35:1}" data-iso="${esc(c.iso)}" data-name="${esc(c.name)}" style="cursor:${x?"pointer":"inherit"}"/>`;
+  });
+  const pmax=Math.max(1,...d.points.map(p=>p.conns));
+  d.points.slice().reverse().forEach((p,i)=>{
+    const [x,y]=project(p.lon,p.lat), r=2+Math.sqrt(p.conns/pmax)*7;
+    const cidadeSel = ipCity && p.city===ipCity && p.iso===ipCountry, apagado = sel && p.iso!==sel;
+    g+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r.toFixed(2)}" data-r="${(cidadeSel?r*1.4:r).toFixed(2)}" fill="${cidadeSel?"#338ced":"#e8e8e6"}" fill-opacity="${apagado?0.25:0.9}" stroke="${cidadeSel?"#e8e8e6":"#191919"}" stroke-width="${cidadeSel?2:1.2}" vector-effect="non-scaling-stroke" data-pt="${d.points.length-1-i}" style="cursor:pointer"/>`;
+  });
+  svg.innerHTML=g;
+  if(!mapView) mapView=mapaInteiro();
+  aplicarView();
+  $("#map-legend").innerHTML=`menos ${RAMP.map(c=>`<span class="sw" style="background:${c}"></span>`).join("")} mais <span class="sw" style="background:${NODATA};margin-left:10px"></span> sem tráfego`;
+  const tip=$("#tip");
+  const show=(e,html)=>{ if(mapArrastou) return; tip.innerHTML=html; tip.style.left=(e.clientX+12)+"px"; tip.style.top=(e.clientY-44)+"px"; tip.classList.remove("hidden"); };
+  svg.querySelectorAll("path").forEach(pa=>{
+    const iso=pa.dataset.iso, x=by[iso];
+    pa.onmousemove=e=>show(e, `<b>${esc(countryName(iso, pa.dataset.name))}</b><br>`+(x?`${fmtN(x.conns)} conexões · ${fmtN(x.ips)} IP(s)<br><span class="muted">${fmtB(x.bytes)} · clique para ver os IPs</span>`:`<span class="muted">sem tráfego${ipCountry?" · clique para limpar a seleção":""}</span>`));
+    pa.onmouseleave=()=>tip.classList.add("hidden");
+    pa.onclick=()=>{ if(mapArrastou) return; tip.classList.add("hidden");
+      if(x) selecionarPais(iso); else if(ipCountry||ipCity) limparSelecao(); };
+  });
+  svg.querySelector("rect[data-fundo]").onclick=()=>{ if(!mapArrastou && (ipCountry||ipCity)) limparSelecao(); };
+  svg.querySelectorAll("circle").forEach(c=>{
+    const p=d.points[+c.dataset.pt];
+    c.onmousemove=e=>show(e, `<b>${esc(p.city||"?")}</b>, ${esc(countryName(p.iso))}<br>${fmtN(p.conns)} conexões · ${fmtN(p.ips)} IP(s)<br><span class="muted">clique para ver os IPs</span>`);
+    c.onmouseleave=()=>tip.classList.add("hidden");
+    c.onclick=e=>{ e.stopPropagation(); if(mapArrastou) return; tip.classList.add("hidden"); selecionarCidade(p.iso, p.city, p.lat, p.lon); };
+  });
+  painelMapa();
+}
+function painelMapa(){
+  const pn=$("#map-panel"), d=ipData;
+  if(!ipCountry){ pn.classList.add("hidden"); return; }
+  const c=d.countries.find(x=>x.iso===ipCountry);
+  const conns=d.rows.reduce((a,r)=>a+r.conns_out+r.conns_in,0), vol=d.rows.reduce((a,r)=>a+r.bytes_out+r.bytes_in,0);
+  const titulo = ipCity ? `${esc(ipCity)}, ${esc(countryName(ipCountry))}` : esc(countryName(ipCountry, c&&c.name));
+  const lista = d.rows.slice(0,15).map(r=>`<div class="mp-ip" data-ip="${esc(r.ip)}" title="ver detalhes de ${esc(r.ip)}">
+      <span class="ipl">${esc(r.ip)}</span><span class="muted" style="font-size:12px">${fmtN(r.conns_out+r.conns_in)} con.</span>
+      <span class="sub">${esc([r.city, r.org].filter(Boolean).join(" · ") || "—")}${r.names&&r.names.length?" · "+esc(r.names[0]):""}${r.notices?" · ⚠ "+r.notices+" alerta(s)":""}</span></div>`).join("");
+  pn.innerHTML=`<div class="mp-head"><div><div class="mp-title">${isoPill(ipCountry)} ${titulo}</div>
+      <div class="muted" style="font-size:12px">${fmtN(d.matched)} IP(s) · ${fmtN(conns)} conexões · ${fmtB(vol)}</div></div>
+      <button type="button" class="x" title="Fechar (Esc)" id="mp-x">✕</button></div>
+    ${lista || '<div class="empty">Nenhum IP com esse filtro.</div>'}
+    <div class="row" style="justify-content:space-between;margin-top:8px;font-size:12px">
+      ${ipCity?`<a href="#" id="mp-pais">ver todo o país</a>`:"<span></span>"}
+      <a href="#" id="mp-tabela">${d.matched>15?`ver todos os ${fmtN(d.matched)} na tabela ↓`:"ver na tabela ↓"}</a></div>`;
+  pn.classList.remove("hidden");
+  $("#mp-x").onclick=e=>{ e.preventDefault(); e.stopPropagation(); mapArrastou=false; limparSelecao(); };
+  $("#mp-tabela").onclick=e=>{ e.preventDefault(); $("#ip-body").closest(".card").scrollIntoView({behavior:"smooth", block:"start"}); };
+  if(ipCity) $("#mp-pais").onclick=e=>{ e.preventDefault(); selecionarPais(ipCountry); };
+}
+
+function barsHtml(items, {label, value, title, attrs, selected}){
+  if(!items.length) return `<div class="empty">Sem dados.</div>`;
+  const max=Math.max(1,...items.map(value));
+  return items.map(i=>`<div class="bar${selected&&selected(i)?" on":""}" ${attrs?attrs(i):""} title="${esc(title?title(i):"")}">
+      <div class="name"><div class="fill" style="width:${(value(i)/max*100).toFixed(1)}%"></div>${label(i)}</div>
+      <div class="v">${fmtN(value(i))}</div></div>`).join("");
+}
+function renderGeoLists(){
+  const d=ipData;
+  $("#ip-countries").innerHTML=barsHtml(d.countries, {
+    label:c=>`${isoPill(c.iso)} ${esc(countryName(c.iso,c.name))}`, value:c=>c.conns,
+    title:c=>`${fmtN(c.conns)} conexões · ${fmtN(c.ips)} IP(s) · ${fmtB(c.bytes)}`,
+    attrs:c=>`data-country="${esc(c.iso)}"`, selected:c=>c.iso===ipCountry });
+  $("#ip-asns").innerHTML=barsHtml(d.asns, {
+    label:a=>`<span class="muted">AS${esc(a.asn)}</span> ${esc(a.org||"")}`, value:a=>a.conns,
+    title:a=>`${fmtN(a.conns)} conexões · ${fmtN(a.ips)} IP(s) · ${fmtB(a.bytes)}`,
+    attrs:a=>`data-asn="${esc(a.asn)}"`, selected:a=>a.asn===ipAsn });
+  const cities={};
+  d.points.forEach(p=>{ const k=(p.city||"?")+"|"+(p.iso||""); const c=cities[k]||(cities[k]={city:p.city||"?",iso:p.iso,conns:0,ips:0}); c.conns+=p.conns; c.ips+=p.ips; });
+  $("#ip-cities").innerHTML=barsHtml(Object.values(cities).sort((a,b)=>b.conns-a.conns).slice(0,40), {
+    label:c=>`${isoPill(c.iso)} ${esc(c.city)}`, value:c=>c.conns,
+    title:c=>`${fmtN(c.conns)} conexões · ${fmtN(c.ips)} IP(s)`, attrs:c=>`data-country="${esc(c.iso||"")}" data-city="${esc(c.city)}"`,
+    selected:c=>c.city===ipCity && c.iso===ipCountry });
+  document.querySelectorAll("#ip-countries .bar").forEach(b=>b.onclick=()=>selecionarPais(b.dataset.country));
+  document.querySelectorAll("#ip-cities .bar").forEach(b=>b.onclick=()=>{
+    const pt=ipData.points.find(p=>p.city===b.dataset.city && (p.iso||"")===b.dataset.country);
+    selecionarCidade(b.dataset.country, b.dataset.city, pt&&pt.lat, pt&&pt.lon); });
+  document.querySelectorAll("#ip-asns .bar").forEach(b=>b.onclick=()=>{ const a=+b.dataset.asn; ipAsn = ipAsn===a ? 0 : a; loadIps(); });
+}
+
+const IP_COLS=[
+  ["ip","IP","ip", r=>`<span class="ipl">${esc(r.ip)}</span>${kindBadge(r.kind)}`],
+  ["loc","Local",null, r=>r.country ? `${isoPill(r.country)} ${esc([r.city, r.region].filter(Boolean).join(", ") || countryName(r.country, r.country_name))}` : `<span class="muted">—</span>`],
+  ["org","Provedor",null, r=>r.org ? `${esc(r.org)} <span class="muted">AS${esc(r.asn)}</span>` : `<span class="muted">—</span>`],
+  ["names","Nomes vistos (DNS/TLS/HTTP)",null, r=>r.names.length ? esc(r.names.slice(0,2).join(", "))+(r.names.length>2?` <span class="muted">+${r.names.length-2}</span>`:"") : `<span class="muted">—</span>`],
+  ["conns","Conexões","conns", r=>`${fmtN(r.conns_out+r.conns_in)} <span class="muted">(${fmtN(r.conns_out)} ↗ / ${fmtN(r.conns_in)} ↙)</span>`, "Total · iniciadas por este IP ↗ / recebidas por este IP ↙"],
+  ["bout","Enviou","bytes_out", r=>fmtB(r.bytes_out), "Bytes enviados por este IP"],
+  ["bin","Recebeu","bytes_in", r=>fmtB(r.bytes_in), "Bytes recebidos por este IP"],
+  ["peers","Pares","peers", r=>fmtN(r.peers), "Quantos IPs diferentes conversaram com este"],
+  ["last","Última vez","last", r=>r.last ? "há "+ago(r.last) : ""],
+  ["notices","Alertas","notices", r=>r.notices ? `<span class="badge warn">! ${fmtN(r.notices)}</span>` : ""],
+];
+function renderIpTable(){
+  const d=ipData;
+  $("#ip-head").innerHTML="<tr>"+IP_COLS.map(([k,l,s,,t])=>`<th ${s?`data-sort="${s}" style="cursor:pointer"`:""} title="${esc(t||"")}">${esc(l)}${s===ipSort?" ↓":""}</th>`).join("")+"</tr>";
+  document.querySelectorAll("#ip-head th[data-sort]").forEach(th=>th.onclick=()=>{ ipSort=th.dataset.sort; loadIps(); });
+  $("#ip-body").innerHTML = d.rows.length ? d.rows.map(r=>`<tr data-ip="${esc(r.ip)}">`+IP_COLS.map(([k,,,f])=>`<td class="${["conns","bout","bin","peers"].includes(k)?"num":""}">${f(r)}</td>`).join("")+"</tr>").join("")
+    : `<tr><td colspan="${IP_COLS.length}" class="muted">Nenhum IP encontrado.</td></tr>`;
+  $("#ip-count").textContent = `${fmtN(d.rows.length)} de ${fmtN(d.matched)} IP(s)`+(d.matched>d.rows.length?" (mostrando os primeiros)":"")+" · clique num IP para ver detalhes";
+}
+function exportIpsCsv(){
+  if(!ipData||!ipData.rows.length) return toast("Nada para exportar.");
+  const cols=["ip","kind","country","region","city","asn","org","conns_out","conns_in","bytes_out","bytes_in","peers","notices","first","last","names"];
+  const q=v=>{ v=v==null?"":Array.isArray(v)?v.join(";"):String(v); return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v; };
+  const csv=[cols.join(","),...ipData.rows.map(r=>cols.map(c=>q(c==="first"||c==="last"?(r[c]?new Date(r[c]*1000).toISOString():""):r[c])).join(","))].join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=`ips-${ipScope}-${Date.now()}.csv`; a.click();
+}
+
+// ---- detalhe de um IP (painel lateral)
+document.addEventListener("click", e=>{
+  const el=e.target.closest("[data-ip]");
+  if(!el) return;
+  e.preventDefault(); e.stopPropagation();
+  openIp(el.dataset.ip);
+}, true);
+
+function miniList(title, items, opts={}){
+  const body = items.length ? items.map(i=>`<div class="bar" ${opts.attrs?opts.attrs(i):""}><div class="name">${esc(i.key)}</div><div class="v">${fmtN(i.value)}</div></div>`).join("") : `<div class="empty">—</div>`;
+  return `<div class="card" style="padding:12px"><h2>${esc(title)}</h2><div class="bars">${body}</div></div>`;
+}
+async function openIp(ip, minutes){
+  minutes = minutes || ipMin;
+  const dr=$("#drawer"); dr.classList.add("wide"); dr.classList.remove("hidden");
+  dr.innerHTML=`<div class="muted">Carregando ${esc(ip)}…</div>`;
+  let d; try{ d=await api(`/api/ip/${encodeURIComponent(ip)}?minutes=${minutes}`); }catch(e){ dr.innerHTML=`<p class="err">${esc(e.message)}</p><button class="btn" onclick="$('#drawer').classList.add('hidden')">Fechar</button>`; return; }
+  const g=d.geo||{}, ext=d.kind==="externo", enc=encodeURIComponent(ip);
+  const place=[g.city, g.region, g.country?countryName(g.country,g.country_name):null].filter(Boolean).join(", ");
+  const W=[[60,"1 h"],[1440,"24 h"],[10080,"7 dias"]];
+  const peersRows = d.peers.map(p=>`<tr data-ip="${esc(p.ip)}"><td><span class="ipl">${esc(p.ip)}</span>${kindBadge(p.kind)}</td><td>${p.country?isoPill(p.country)+" "+esc(p.city||countryName(p.country)):'<span class="muted">—</span>'}</td><td>${esc(p.org||"")}</td><td class="num">${fmtN(p.conns)}</td><td class="num">${fmtB(p.bytes)}</td></tr>`).join("");
+  dr.innerHTML=`
+    <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+      <div>
+        <div class="mono" style="font-size:20px;font-weight:600">${esc(d.ip)}${kindBadge(d.kind)}</div>
+        <div style="margin-top:4px">${g.country?isoPill(g.country)+" ":""}${esc(place || (ext?"Localização desconhecida":"Rede interna"))}</div>
+        ${g.org?`<div class="muted" style="margin-top:2px">AS${esc(g.asn)} · ${esc(g.org)}</div>`:""}
+        <div class="muted" style="margin-top:2px">Nome reverso (PTR): <span id="ptr-val">—</span> <a href="#" id="ptr-btn">consultar</a></div>
+      </div>
+      <button class="btn" onclick="$('#drawer').classList.add('hidden')">Fechar</button>
+    </div>
+    <div class="row" style="margin:12px 0">
+      <div class="seg">${W.map(([m,l])=>`<button class="${m===minutes?"on":""}" data-win="${m}">${l}</button>`).join("")}</div>
+      <button class="btn" id="ip-asorig">conn.log como origem</button>
+      <button class="btn" id="ip-asresp">conn.log como destino</button>
+      <button class="btn" onclick='pkDeIp(${esc(JSON.stringify(d.ip))})' title="pacotes deste IP nos últimos 5 minutos">⇅ Pacotes (5 min)</button>
+    </div>
+    ${ext?`<div class="row muted" style="font-size:12px;margin-bottom:12px">Reputação (abre em nova aba):
+      <a href="https://www.abuseipdb.com/check/${enc}" target="_blank" rel="noopener noreferrer">AbuseIPDB</a> ·
+      <a href="https://www.virustotal.com/gui/ip-address/${enc}" target="_blank" rel="noopener noreferrer">VirusTotal</a> ·
+      <a href="https://www.shodan.io/host/${enc}" target="_blank" rel="noopener noreferrer">Shodan</a> ·
+      <a href="https://bgp.he.net/ip/${enc}" target="_blank" rel="noopener noreferrer">BGP/whois</a></div>`:""}
+    <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+      ${tile("Conexões iniciadas", fmtN(d.conns_out), "por este IP")}
+      ${tile("Conexões recebidas", fmtN(d.conns_in), "por este IP")}
+      ${tile("Pares", fmtN(d.peers_total), "IPs diferentes")}
+      ${tile("Enviou", fmtB(d.bytes_out), "")}
+      ${tile("Recebeu", fmtB(d.bytes_in), "")}
+      ${tile("Alertas", fmtN(d.notices.length), "", d.notices.length?`<span class="badge warn">! revisar</span>`:`<span class="badge good">✓ nenhum</span>`)}
+    </div>
+    <div class="muted" style="font-size:12px;margin:8px 0 4px">${d.first?`Primeira vez: ${esc(fmtTs(d.first))} · última: ${esc(fmtTs(d.last))}`:"Sem conexões nesta janela."}</div>
+    <svg id="ip-tl" style="width:100%;height:90px;display:block"></svg>
+    ${d.notices.length?`<h2 style="margin-top:14px">Alertas</h2><div class="tablewrap" style="max-height:220px"><table><tbody>${d.notices.map(n=>`<tr><td>${esc(fmtTs(n.ts))}</td><td><span class="badge warn">! ${esc(n.note)}</span></td><td style="white-space:normal">${esc(n.msg)}</td></tr>`).join("")}</tbody></table></div>`:""}
+    <h2 style="margin-top:14px">Com quem conversou</h2>
+    <div class="tablewrap" style="max-height:300px"><table><thead><tr><th>IP</th><th>Local</th><th>Provedor</th><th>Conexões</th><th>Volume</th></tr></thead><tbody>${peersRows||'<tr><td colspan="5" class="muted">—</td></tr>'}</tbody></table></div>
+    <div class="grid g2" style="margin-top:14px;grid-template-columns:1fr 1fr">
+      ${miniList("Portas que acessou", d.ports_out)}
+      ${miniList("Portas em que foi acessado", d.ports_in)}
+      ${miniList("Serviços", d.services)}
+      ${miniList("Nomes que apontam para ele", [...d.names, ...d.sni_served].slice(0,10))}
+      ${d.kind!=="externo"?miniList("Domínios que consultou (DNS)", d.dns_queries, {attrs:i=>`data-dq="${esc(i.key)}"`}):""}
+      ${d.kind!=="externo"?miniList("Sites que acessou (TLS/HTTP)", d.sni_visited):""}
+    </div>`;
+  dr.scrollTop=0;
+  dr.querySelectorAll("[data-win]").forEach(b=>b.onclick=()=>openIp(ip, +b.dataset.win));
+  $("#ip-asorig").onclick=()=>{ dr.classList.add("hidden"); openLogs("conn", "id.orig_h="+ip); };
+  $("#ip-asresp").onclick=()=>{ dr.classList.add("hidden"); openLogs("conn", "id.resp_h="+ip); };
+  dr.querySelectorAll("[data-dq]").forEach(b=>b.onclick=()=>{ dr.classList.add("hidden"); openLogs("dns", `id.orig_h=${ip} query=${b.dataset.dq}`); });
+  $("#ptr-btn").onclick=async e=>{ e.preventDefault(); $("#ptr-val").textContent="consultando…"; const r=await api(`/api/ip/${enc}/ptr`).catch(()=>({})); $("#ptr-val").textContent=r.ptr||"(sem nome reverso)"; };
+  // linha do tempo compacta
+  const svg=$("#ip-tl"), vals=d.timeline.conns, n=vals.length, max=Math.max(1,...vals), W2=svg.clientWidth||680, H=90, bw=W2/n;
+  let s=`<line x1="0" x2="${W2}" y1="${H-14}" y2="${H-14}" stroke="#2c2e33"/>`;
+  vals.forEach((v,i)=>{ const h=(H-22)*v/max, x=i*bw; if(h>0) s+=`<rect x="${x+1}" y="${H-14-h}" width="${Math.max(1,bw-2)}" height="${h}" rx="2" fill="#338ced"/>`; s+=`<rect x="${x}" y="0" width="${bw}" height="${H-14}" fill="transparent" data-i="${i}"/>`; });
+  s+=`<text x="0" y="${H-2}" fill="#6c6f76" font-size="10">${esc(fmtTs(d.timeline.start))}</text><text x="${W2}" y="${H-2}" fill="#6c6f76" font-size="10" text-anchor="end">agora</text>`;
+  svg.setAttribute("viewBox",`0 0 ${W2} ${H}`); svg.innerHTML=s;
+  const tip=$("#tip");
+  svg.querySelectorAll("rect[data-i]").forEach(r=>{
+    r.onmousemove=e=>{ const i=+r.dataset.i, t0=d.timeline.start+i*d.timeline.bucket; tip.innerHTML=`<b>${fmtN(vals[i])}</b> conexões<br><span class="muted">${esc(fmtTs(t0))}</span>`; tip.style.left=(e.clientX+12)+"px"; tip.style.top=(e.clientY-40)+"px"; tip.classList.remove("hidden"); };
+    r.onmouseleave=()=>tip.classList.add("hidden");
+  });
+}
+
+// ------------------------------------------------------------------ alertas
+const CAT_NOMES={exposicao:"Exposição",credenciais:"Credenciais","protocolo-inseguro":"Protocolo inseguro",evasao:"Evasão",
+  c2:"Comando e controle",dns:"DNS",exfiltracao:"Exfiltração","acesso-remoto":"Acesso remoto",malware:"Malware",
+  "ataque-web":"Ataque web",execucao:"Execução",arquivos:"Arquivos","movimento-lateral":"Movimento lateral",
+  reconhecimento:"Reconhecimento","varredura-externa":"Varredura externa","varredura-interna":"Varredura interna",
+  "porta-desconhecida":"Porta desconhecida",rede:"Rede",inventario:"Inventário","ameaca-conhecida":"Ameaça conhecida",
+  assinatura:"Assinatura",tls:"TLS",email:"E-mail",vulnerabilidade:"Vulnerabilidade",sensor:"Sensor",
+  anomalia:"Anomalia",ataque:"Ataque",outros:"Sem categoria"};
+const catNome=c=>CAT_NOMES[c||"outros"]||c;
+const SEV_LISTA=[["critica","Crítica"],["alta","Alta"],["media","Média"],["baixa","Baixa"]];
+let alMin=1440, alSev=new Set(), alCat=new Set(), alTipo="", alQ="", alData=null, alTimer=null, alIniciado=false;
+
+function iniciarAlertas(){
+  if(alIniciado) return; alIniciado=true;
+  document.querySelectorAll("#al-win button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#al-win button").forEach(x=>x.classList.toggle("on",x===b)); alMin=+b.dataset.m; loadAlertas(); });
+  $("#al-q").addEventListener("input", e=>{ clearTimeout(alTimer); alTimer=setTimeout(()=>{ alQ=e.target.value.trim(); loadAlertas(); }, 350); });
+  $("#al-tipo").onchange=e=>{ alTipo=e.target.value; loadAlertas(); };
+  $("#al-limpar").onclick=()=>{ alSev.clear(); alCat.clear(); alTipo=""; alQ=""; $("#al-q").value=""; loadAlertas(); };
+}
+async function loadAlertas(){
+  iniciarAlertas();
+  const p=new URLSearchParams({minutes:alMin, limit:1000});
+  if(alSev.size) p.set("severidade",[...alSev].join(","));
+  if(alCat.size) p.set("categoria",[...alCat].join(","));
+  if(alTipo) p.set("tipo",alTipo);
+  if(alQ) p.set("q",alQ);
+  $("#al-info").textContent="Carregando…";
+  let d; try{ d=alData=await api("/api/alertas?"+p); }catch(e){ $("#al-info").innerHTML=`<span class="err">${esc(e.message)}</span>`; return; }
+  // severidades
+  $("#al-sev").innerHTML=SEV_LISTA.map(([k,l])=>{ const n=d.severidades[k]||0, on=alSev.has(k);
+    return `<button class="fchip ${on?"on":""} sev-${k}" data-sev="${k}" ${n?"":"disabled"}>${sevBadge(k)} <b>${fmtN(n)}</b></button>`; }).join("");
+  document.querySelectorAll("#al-sev [data-sev]").forEach(b=>b.onclick=()=>{ const k=b.dataset.sev; alSev.has(k)?alSev.delete(k):alSev.add(k); loadAlertas(); });
+  // categorias
+  $("#al-cat").innerHTML = d.categorias.length ? d.categorias.map(c=>`<button class="fchip ${alCat.has(c.key)?"on":""}" data-cat="${esc(c.key)}">${esc(catNome(c.key))} <b>${fmtN(c.value)}</b></button>`).join("")
+    : `<span class="muted">Nenhum alerta neste período.</span>`;
+  document.querySelectorAll("#al-cat [data-cat]").forEach(b=>b.onclick=()=>{ const k=b.dataset.cat; alCat.has(k)?alCat.delete(k):alCat.add(k); alTipo=""; loadAlertas(); });
+  // tipos
+  $("#al-tipo").innerHTML=`<option value="">Todos os tipos (${fmtN(d.tipos.reduce((a,t)=>a+t.value,0))})</option>`+
+    d.tipos.map(t=>`<option value="${esc(t.key)}" ${t.key===alTipo?"selected":""}>${esc(t.key.replace(/^Alertas::/,""))} (${fmtN(t.value)})</option>`).join("");
+  const filtros = alSev.size||alCat.size||alTipo||alQ;
+  $("#al-limpar").classList.toggle("hidden", !filtros);
+  $("#al-info").textContent=`${fmtN(d.matched)} de ${fmtN(d.total)} alerta(s)`+(d.matched>d.rows.length?` · mostrando os ${fmtN(d.rows.length)} mais recentes`:"")+" · clique num alerta para ver os registros relacionados";
+  $("#al-body").innerHTML = d.rows.length ? d.rows.map((r,i)=>`<tr data-al="${i}">
+      <td>${esc(fmtTs(r.ts))}</td><td>${sevBadge(r.severidade)}</td><td>${esc(catNome(r.categoria))}</td>
+      <td class="mono">${esc((r.note||"").replace(/^Alertas::/,""))}</td>
+      <td style="white-space:normal;min-width:340px">${esc(r.msg)}</td>
+      <td>${r.src?`<span class="ipl" data-ip="${esc(r.src)}">${esc(r.src)}</span>`:""}</td>
+      <td>${r.dst?`<span class="ipl" data-ip="${esc(r.dst)}">${esc(r.dst)}</span>`:""}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="muted">Nenhum alerta com esses filtros.</td></tr>`;
+  document.querySelectorAll("#al-body tr[data-al]").forEach(tr=>tr.onclick=()=>openAlerta(d.rows[+tr.dataset.al]));
+}
+
+function tabelaRegistros(tipo, recs){
+  const todas=[...new Set(recs.flatMap(r=>Object.keys(r)))];
+  let cols=(DEFAULT_COLS[tipo]||[]).filter(c=>todas.includes(c));
+  if(!cols.length) cols=todas.slice(0,8);
+  const id="rg"+Math.random().toString(36).slice(2,8);
+  return `<div class="tablewrap" style="max-height:280px;margin-bottom:4px"><table id="${id}"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${
+    recs.map((r,i)=>`<tr data-rg="${i}" title="clique para ver o registro completo">${cols.map(c=>`<td>${
+      (c==="id.orig_h"||c==="id.resp_h")&&r[c]?`<span class="ipl" data-ip="${esc(r[c])}">${esc(r[c])}</span>`:esc(cell(c,r[c]))}</td>`).join("")}</tr>
+      <tr class="hidden rg-json"><td colspan="${cols.length}" style="white-space:normal"><pre class="out" style="max-height:240px">${esc(JSON.stringify(r,null,2))}</pre></td></tr>`).join("")
+  }</tbody></table></div>`;
+}
+async function openAlerta(r){
+  const dr=$("#drawer"); dr.classList.add("wide"); dr.classList.remove("hidden"); dr.scrollTop=0;
+  const info=[["Quando",esc(fmtTs(r.ts))],["Severidade",sevBadge(r.severidade)],["Categoria",esc(catNome(r.categoria))],["Tipo",`<span class="mono">${esc(r.note)}</span>`],
+    ["Origem",r.src?`<span class="ipl" data-ip="${esc(r.src)}">${esc(r.src)}</span>`:"—"],["Destino",r.dst?`<span class="ipl" data-ip="${esc(r.dst)}">${esc(r.dst)}</span>`:"—"],
+    ["Porta",esc(r.p!=null?r.p:"—")],["Detalhe",esc(r.sub||"—")],["Conexão (uid)",`<span class="mono">${esc(r.uid||"—")}</span>`]];
+  dr.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+      <div><div class="row" style="gap:8px">${sevBadge(r.severidade)}<span class="mono" style="font-size:15px;font-weight:600">${esc((r.note||"").replace(/^Alertas::/,""))}</span></div>
+      <div style="margin-top:8px;font-size:14px">${esc(r.msg)}</div></div>
+      <div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn" id="al-pk" title="recorta os pacotes da gravação contínua">⇅ Pacotes</button><button class="btn" onclick="$('#drawer').classList.add('hidden')">Fechar</button></div></div>
+    <table style="margin-bottom:14px">${info.map(([k,v])=>`<tr><th style="position:static;width:28%">${k}</th><td style="white-space:normal;word-break:break-all;font-family:var(--sans)">${v}</td></tr>`).join("")}</table>
+    <h2>Registros relacionados</h2><div id="al-rel" class="muted">Procurando nos logs…</div>`;
+  $("#al-pk").onclick=()=>pkDeAlerta(r);
+  const p=new URLSearchParams({ts:r.ts}); if(r.uid) p.set("uid",r.uid); if(r.src) p.set("src",r.src); if(r.dst) p.set("dst",r.dst);
+  let d; try{ d=await api("/api/alerta/relacionados?"+p); }catch(e){ $("#al-rel").innerHTML=`<span class="err">${esc(e.message)}</span>`; return; }
+  const tipos=Object.keys(d.logs);
+  if(!tipos.length){ $("#al-rel").innerHTML=`<div class="empty">Nenhum registro encontrado (os logs desse período podem já ter sido apagados pela retenção).</div>`; return; }
+  const expl = d.modo==="uid" ? "Registros da mesma conexão do alerta." :
+    `Atividade de ${esc(r.src||r.dst)}${r.src&&r.dst?" com "+esc(r.dst):""} nos 5 minutos antes do alerta (até 100 por log).`;
+  $("#al-rel").classList.remove("muted");
+  $("#al-rel").innerHTML=`<p class="muted" style="margin:0 0 10px">${expl} Clique numa linha para ver o registro completo.</p>`+
+    tipos.map(t=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><b class="mono">${esc(t)}.log</b>
+      <span class="muted" style="font-size:12px">${fmtN(d.logs[t].length)} registro(s)</span></div>${tabelaRegistros(t, d.logs[t])}</div>`).join("");
+  $("#al-rel").querySelectorAll("tr[data-rg]").forEach(tr=>tr.onclick=()=>tr.nextElementSibling.classList.toggle("hidden"));
+}
+
+// ------------------------------------------------------------------ logs
+const DEFAULT_COLS={
+  conn:["ts","uid","id.orig_h","id.orig_p","id.resp_h","id.resp_p","proto","service","duration","orig_bytes","resp_bytes","conn_state"],
+  dns:["ts","id.orig_h","id.resp_h","query","qtype_name","rcode_name","answers"],
+  http:["ts","id.orig_h","id.resp_h","method","host","uri","status_code","user_agent"],
+  ssl:["ts","id.orig_h","id.resp_h","id.resp_p","version","server_name","established"],
+  notice:["ts","severidade","categoria","note","msg","src","dst","p","sub"],
+  weird:["ts","id.orig_h","id.resp_h","name","addl"],
+  files:["ts","source","mime_type","filename","total_bytes","md5","sha1"],
+  x509:["ts","certificate.subject","certificate.issuer","certificate.not_valid_after"],
+  software:["ts","host","software_type","name","unparsed_version"],
+  ssh:["ts","id.orig_h","id.resp_h","auth_success","client","server"],
+};
+let logsInit=null, logRows=[], logCols=[], colPrefs={};
+try{ colPrefs=JSON.parse(localStorage.getItem("zc_cols")||"{}"); }catch(e){}
+async function initLogs(pre){
+  if(!logsInit) logsInit=(async()=>{
+    const l=await api("/api/logs");
+    const types=[...new Set([...l.current.map(c=>c.type), "conn","dns","http","ssl","notice","weird","files"])].sort();
+    $("#lg-type").innerHTML=types.map(t=>`<option ${t==="conn"?"selected":""}>${esc(t)}</option>`).join("");
+    $("#lg-date").innerHTML=`<option value="current">atual (última hora)</option>`+l.dates.map(d=>`<option>${esc(d)}</option>`).join("");
+  })().catch(e=>{ logsInit=null; throw e; });
+  await logsInit;
+  if(pre){ $("#lg-type").value=pre.type; $("#lg-q").value=pre.q||""; $("#lg-date").value="current"; }
+  loadLogs();
+}
+function openLogs(type,q){ pendingLogs={type,q}; go("logs"); }
+let pendingLogs=null;
+async function loadLogs(){
+  const type=$("#lg-type").value, p=new URLSearchParams({date:$("#lg-date").value,q:$("#lg-q").value,limit:$("#lg-limit").value});
+  $("#lg-info").textContent="Buscando…"; $("#lg-body").innerHTML="";
+  let r; try{ r=await api(`/api/logs/${encodeURIComponent(type)}?`+p); }catch(e){ $("#lg-info").innerHTML=`<span class="err">${esc(e.message)}</span>`; return; }
+  logRows=r.rows;
+  const pref=colPrefs[type]||DEFAULT_COLS[type];
+  logCols = pref ? pref.filter(c=>r.columns.includes(c)) : r.columns.slice(0,10);
+  if(!logCols.length) logCols=r.columns.slice(0,10);
+  $("#lg-info").textContent=`${fmtN(r.rows.length)} registro(s), mais recentes primeiro · ${fmtN(r.scanned)} linhas lidas`+(r.truncated?" · ⚠ limite de leitura atingido, refine o filtro":"");
+  renderLogs();
+}
+function cell(c,v){
+  if(v==null) return "";
+  if(c==="ts") return fmtTs(v);
+  if(Array.isArray(v)) return v.join(", ");
+  if(typeof v==="object") return JSON.stringify(v);
+  if(c==="duration" && typeof v==="number") return v.toFixed(3)+" s";
+  return v;
+}
+function renderLogs(){
+  $("#lg-head").innerHTML="<tr>"+logCols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";
+  $("#lg-body").innerHTML = logRows.length ? logRows.map((r,i)=>`<tr data-i="${i}">`+logCols.map(c=>`<td class="${typeof r[c]==="number"&&c!=="ts"?"num":""}" title="${esc(cell(c,r[c]))}">${esc(cell(c,r[c]))}</td>`).join("")+"</tr>").join("")
+    : `<tr><td class="muted" colspan="${logCols.length||1}">Nenhum registro encontrado.</td></tr>`;
+  document.querySelectorAll("#lg-body tr[data-i]").forEach(tr=>tr.onclick=()=>showRecord(logRows[+tr.dataset.i]));
+}
+const IP_FIELDS=new Set(["id.orig_h","id.resp_h","src","dst","orig_h","resp_h","host_ip"]);
+function showRecord(r){
+  const dr=$("#drawer"); dr.classList.remove("wide");
+  const rows=Object.entries(r).map(([k,v])=>`<tr><th style="position:static;width:35%">${esc(k)}</th><td style="white-space:normal;word-break:break-all">${IP_FIELDS.has(k)&&typeof v==="string"?`<span class="ipl" data-ip="${esc(v)}" title="ver detalhes do IP">${esc(v)}</span>`:esc(cell(k,v))}</td></tr>`).join("");
+  dr.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>Registro</h1><button class="btn" onclick="$('#drawer').classList.add('hidden')">Fechar</button></div>
+    ${r.uid?`<div class="row" style="margin-bottom:12px"><button class="btn" onclick='pivot(${JSON.stringify(r.uid)})'>Tudo desta conexão (uid)</button><button class="btn" onclick='pkRecortar(${esc(JSON.stringify({uid:r.uid,ts:r.ts}))})' title="recorta os pacotes desta conexão da gravação contínua">⇅ Pacotes desta conexão</button></div>`:""}
+    <table>${rows}</table><h2 style="margin-top:16px">JSON</h2><pre class="out">${esc(JSON.stringify(r,null,2))}</pre>`;
+  dr.classList.remove("hidden");
+}
+async function pivot(uid){
+  $("#drawer").classList.remove("wide");
+  const types=["conn","dns","http","ssl","files","notice","weird","ssh","dhcp","smtp","ftp","smb_files","kerberos","ntlm","rdp"];
+  const date=$("#lg-date").value;
+  const res=await Promise.all(types.map(t=>api(`/api/logs/${t}?`+new URLSearchParams({date,q:"uid="+uid,limit:50})).then(r=>[t,r.rows]).catch(()=>[t,[]])));
+  const parts=res.filter(([,rows])=>rows.length).map(([t,rows])=>`<h2 style="margin-top:14px">${esc(t)}.log (${rows.length})</h2><pre class="out">${esc(rows.map(r=>JSON.stringify(r)).join("\n"))}</pre>`).join("");
+  $("#drawer").innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1 class="mono" style="font-size:15px">uid ${esc(uid)}</h1><button class="btn" onclick="$('#drawer').classList.add('hidden')">Fechar</button></div>${parts||'<div class="empty">Nada encontrado.</div>'}`;
+}
+function pickCols(){
+  if(!logRows.length) return toast("Faça uma busca primeiro.");
+  const all=[...new Set(logRows.slice(0,50).flatMap(r=>Object.keys(r)))];
+  modal(`<h1>Colunas — ${esc($("#lg-type").value)}</h1><div style="columns:2;margin:12px 0">${all.map(c=>`<label style="display:block"><input type="checkbox" value="${esc(c)}" ${logCols.includes(c)?"checked":""}> <span class="mono">${esc(c)}</span></label>`).join("")}</div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="cols-ok">Aplicar</button></div>`);
+  $("#cols-ok").onclick=()=>{ logCols=[...document.querySelectorAll("#modal input:checked")].map(i=>i.value); colPrefs[$("#lg-type").value]=logCols;
+    try{ localStorage.setItem("zc_cols",JSON.stringify(colPrefs)); }catch(e){} closeModal(); renderLogs(); };
+}
+function exportCsv(){
+  if(!logRows.length) return toast("Nada para exportar.");
+  const cols=[...new Set(logRows.flatMap(r=>Object.keys(r)))];
+  const q=v=>{ v=v==null?"":Array.isArray(v)?v.join(";"):typeof v==="object"?JSON.stringify(v):String(v); return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v; };
+  const csv=[cols.join(","),...logRows.map(r=>cols.map(c=>q(r[c])).join(","))].join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=`${$("#lg-type").value}-${Date.now()}.csv`; a.click();
+}
+
+// ------------------------------------------------------------------ pacotes
+let pendingPcap=null, pkAtual=null, pkLinhas=[], pkTotal=0, pkSel=null, pkQT=null;
+async function loadPcap(){
+  let s; try{ s=await api("/api/pcap/status"); }catch(e){ $("#pk-tiles").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
+  const horas = s.desde&&s.ate ? (s.ate-s.desde)/3600 : 0;
+  const cob = !s.arquivos ? "—" : horas>=48 ? (horas/24).toFixed(1)+" dias" : horas>=1 ? horas.toFixed(1)+" h" : Math.round(horas*60)+" min";
+  const gr = !s.existe ? `<span class="badge crit">✕ não instalada</span>` : s.gravando ? `<span class="badge good">✓ gravando</span>` : `<span class="badge crit">✕ parada</span>`;
+  const usoDisco = s.disco ? Math.round(100*(1-s.disco.livre/s.disco.total)) : null;
+  $("#pk-tiles").innerHTML =
+    tile("Gravação contínua", gr, s.existe?s.pasta:"rode install-pcap.sh no servidor") +
+    tile("Histórico disponível", esc(cob), s.desde?`desde ${fmtTs(s.desde)}`:"") +
+    tile("Espaço da gravação", esc(fmtB(s.bytes)), fmtN(s.arquivos)+" arquivo(s)") +
+    tile("Disco", s.disco?esc(fmtB(s.disco.livre))+" livres":"—", usoDisco!=null?`${usoDisco}% usado · a limpeza apaga o mais antigo`:"");
+  const r=s.recortes||[];
+  $("#pk-recentes").className = r.length ? "" : "empty";
+  $("#pk-recentes").innerHTML = r.length ? `<div class="tablewrap" style="border:0;max-height:220px"><table><tbody>${r.map(m=>`<tr>
+      <td style="white-space:normal;font-family:var(--sans)">${esc(m.origem)}<div class="muted" style="font-size:11px">${fmtTs(m.criado)} · ${esc(m.usuario||"")}</div></td>
+      <td class="num">${fmtN(m.pacotes)} pct</td><td class="num">${fmtB(m.bytes)}</td>
+      <td><button class="btn" data-pk="${esc(m.id)}">Analisar</button> <a class="btn" href="/api/pcap/${esc(m.id)}/download" title="baixar .pcap">⬇</a></td></tr>`).join("")}</tbody></table></div>`
+    : "Nenhum recorte ainda.";
+  $("#pk-recentes").querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>pkAbrir(r.find(m=>m.id===b.dataset.pk)));
+  if(!$("#pk-ini").value){ const d=new Date(Date.now()-10*60000); d.setSeconds(0,0); $("#pk-ini").value=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,19); }
+  return s;
+}
+async function pkRecortar(body){
+  toast("Recortando pacotes… isso pode levar alguns segundos.");
+  try{
+    const m=await api("/api/pcap/extrair",{method:"POST",body:JSON.stringify(body)});
+    if(!m.pacotes) toast("Nenhum pacote encontrado nesse recorte (o arquivo foi gerado vazio).", true);
+    else if(m.truncado) toast("Recorte limitado a 500 MB — reduza o intervalo para ver tudo.", true);
+    if(current==="pcap"){ await loadPcap(); pkAbrir(m); } else { $("#drawer").classList.add("hidden"); pendingPcap=m; go("pcap"); }
+  }catch(e){ toast(e.message,true); }
+}
+function pkRecortarForm(){
+  const ini=new Date($("#pk-ini").value).getTime()/1000, dur=+$("#pk-dur").value;
+  if(!ini) return toast("Informe o horário inicial.",true);
+  const b={host:$("#pk-host").value.trim(), inicio:ini, fim:ini+dur};
+  if($("#pk-host2").value.trim()) b.host2=$("#pk-host2").value.trim();
+  if($("#pk-porta").value!=="") b.porta=+$("#pk-porta").value;
+  const bt=$("#pk-go"); bt.disabled=true; pkRecortar(b).finally(()=>bt.disabled=false);
+}
+// botões de outras telas
+function pkDeAlerta(r){
+  // com uid usa a conexão exata; sem uid (ou se a conexão ainda não fechou) usa os IPs em volta do horário do alerta
+  const b={ts:r.ts, descricao:`alerta ${String(r.note||"").replace(/^Alertas::/,"")}`};
+  if(r.uid) b.uid=r.uid;
+  if(r.src||r.dst){ b.host=r.src||r.dst; if(r.src&&r.dst) b.host2=r.dst; if(r.p!=null&&r.src&&r.dst) b.porta=+r.p; }
+  if(!b.uid&&!b.host) return toast("Este alerta não tem IP nem conexão para recortar.",true);
+  pkRecortar(b);
+}
+function pkDeIp(ip){ const t=Date.now()/1000; pkRecortar({host:ip, inicio:t-300, fim:t}); }
+async function pkAbrir(m){
+  pkAtual=m; pkSel=null; $("#pk-anal").classList.remove("hidden");
+  $("#pk-titulo").textContent=m.origem;
+  $("#pk-sub").textContent=[fmtN(m.pacotes)+" pacotes", fmtB(m.bytes), m.inicio?`${fmtTs(m.inicio)} → ${fmtTs(m.fim)}`:"", m.filtro?"filtro: "+m.filtro:""].filter(Boolean).join(" · ");
+  $("#pk-dl").href=`/api/pcap/${m.id}/download`;
+  $("#pk-q").value=""; $("#pk-camadas").innerHTML="Clique num pacote."; $("#pk-camadas").className="empty"; $("#pk-hex").textContent="—"; $("#pk-seguir").classList.add("hidden");
+  await pkLista(false);
+  $("#pk-anal").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function pkLista(mais){
+  if(!pkAtual) return;
+  const off=mais?pkLinhas.length:0;
+  if(!mais){ $("#pk-body").innerHTML=`<tr><td colspan="7" class="muted">Lendo pacotes…</td></tr>`; pkLinhas=[]; }
+  let d; try{ d=await api(`/api/pcap/${pkAtual.id}/pacotes?`+new URLSearchParams({offset:off,limit:500,q:$("#pk-q").value})); }
+  catch(e){ $("#pk-body").innerHTML=`<tr><td colspan="7" class="err">${esc(e.message)}</td></tr>`; return; }
+  pkLinhas=pkLinhas.concat(d.linhas); pkTotal=d.total;
+  $("#pk-body").innerHTML = pkLinhas.length ? pkLinhas.map(l=>`<tr data-n="${l.n}" class="${l.n===pkSel?"on":""}"><td class="num">${l.n}</td><td class="num">${l.rel.toFixed(6)}</td>
+     <td>${esc(l.src)}${l.sport!=null?`<span class="muted">:${l.sport}</span>`:""}</td><td>${esc(l.dst)}${l.dport!=null?`<span class="muted">:${l.dport}</span>`:""}</td>
+     <td><span class="pr ${esc(l.proto)}">${esc(l.proto)}</span></td><td class="num">${l.len}</td><td class="info" title="${esc(l.info)}">${esc(l.info)}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="muted">Nenhum pacote${$("#pk-q").value?" com esse filtro":""}.</td></tr>`;
+  $("#pk-info").textContent=`${fmtN(pkLinhas.length)} de ${fmtN(pkTotal)} pacote(s)`+(d.limite_atingido?` · a análise na tela vai até 20.000 pacotes — baixe o .pcap para ver todos`:"");
+  $("#pk-mais").classList.toggle("hidden", pkLinhas.length>=pkTotal);
+  $("#pk-body").querySelectorAll("tr[data-n]").forEach(tr=>tr.onclick=()=>pkPacote(+tr.dataset.n));
+}
+async function pkPacote(n){
+  pkSel=n; $("#pk-body").querySelectorAll("tr[data-n]").forEach(tr=>tr.classList.toggle("on", +tr.dataset.n===n));
+  let d; try{ d=await api(`/api/pcap/${pkAtual.id}/pacote/${n}`); }catch(e){ $("#pk-camadas").innerHTML=`<span class="err">${esc(e.message)}</span>`; return; }
+  $("#pk-camadas").className="";
+  $("#pk-camadas").innerHTML=`<div class="muted" style="font-size:12px;margin-bottom:4px">Pacote ${n} · ${d.len} bytes · ${fmtTs(d.ts)}</div>`+
+    d.camadas.map((c,i)=>`<details class="ly" ${i<6?"open":""}><summary>${esc(c.nome)}</summary><table>${c.campos.map(([k,v])=>`<tr><th style="position:static;width:32%">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table></details>`).join("");
+  $("#pk-hex").textContent=d.hex;
+  const l=pkLinhas.find(x=>x.n===n);
+  $("#pk-seguir").classList.toggle("hidden", !(l && l.sport!=null));
+  $("#pk-seguir").onclick=()=>pkConversa(n);
+}
+async function pkConversa(n){
+  modal(`<div class="muted">Remontando a conversa…</div>`, true);
+  let d; try{ d=await api(`/api/pcap/${pkAtual.id}/conversa/${n}`); }catch(e){ modal(`<p class="err">${esc(e.message)}</p><button class="btn" onclick="closeModal()">Fechar</button>`); return; }
+  modal(`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h1 style="margin:0">Conversa ${esc(d.proto.toUpperCase())}</h1><button class="btn" onclick="closeModal()">Fechar</button></div>
+    <div class="row" style="gap:14px;margin-bottom:10px;font-size:12.5px"><span><span class="sw" style="background:#dc3c3d"></span> cliente <span class="mono">${esc(d.cliente)}</span></span>
+    <span><span class="sw" style="background:#338ced"></span> servidor <span class="mono">${esc(d.servidor)}</span></span><span class="muted">${fmtB(d.total_bytes)} de dados${d.truncado?" (cortado em 2 MB)":""}</span></div>
+    <div style="max-height:65vh;overflow:auto;display:flex;flex-direction:column;gap:6px">${d.blocos.length?d.blocos.map(b=>`<pre class="conv ${b.lado}">${esc(b.texto)}</pre>`).join(""):'<div class="empty">A conversa não tem dados (só controle: SYN/ACK/FIN).</div>'}</div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Bytes não imprimíveis aparecem como “.”. Conteúdo cifrado (TLS, SSH) não é legível.</p>`, true);
+}
+$("#pk-q").addEventListener("input", ()=>{ clearTimeout(pkQT); pkQT=setTimeout(()=>pkLista(false), 350); });
+$("#pk-mais").onclick=()=>pkLista(true);
+$("#pk-file").addEventListener("change", async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  if(f.size>200*1024*1024) return toast("Arquivo maior que 200 MB.",true);
+  toast("Enviando "+f.name+"…");
+  try{
+    const r=await fetch("/api/pcap/enviar",{method:"POST",credentials:"same-origin",headers:{"X-ZC":"1","X-Nome-Arquivo":f.name.replace(/[^\x20-\x7e]/g,"_")},body:f});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error||("erro "+r.status));
+    await loadPcap(); pkAbrir(d);
+  }catch(err){ toast(err.message,true); }
+});
+
+// ------------------------------------------------------------------ config
+let cfgName=null, cfgMtime=null, cfgOrig="";
+async function initConfig(){
+  const files=await api("/api/config");
+  $("#cfg-files").innerHTML="<h2>Arquivos</h2>"+files.map(f=>`<button data-n="${esc(f.name)}" class="${f.name===cfgName?"on":""}" ${f.exists?"":"disabled"}>${esc(f.name)}${f.exists?(f.writable?"":" 🔒"):" (ausente)"}</button>`).join("");
+  document.querySelectorAll("#cfg-files button").forEach(b=>b.onclick=()=>openCfg(b.dataset.n));
+  if(!cfgName && files.length) openCfg(files[0].name);
+}
+async function openCfg(name){
+  if(cfgName && $("#editor").value!==cfgOrig && !await confirmBox("Há alterações não salvas. Descartar?","Descartar")) return;
+  const r=await api("/api/config/file?name="+encodeURIComponent(name));
+  cfgName=name; cfgMtime=r.mtime; cfgOrig=r.content;
+  $("#editor").value=r.content; $("#cfg-path").textContent=r.path; $("#cfg-out").classList.add("hidden"); dirty();
+  document.querySelectorAll("#cfg-files button").forEach(b=>b.classList.toggle("on",b.dataset.n===name));
+}
+function dirty(){ $("#cfg-dirty").classList.toggle("hidden", $("#editor").value===cfgOrig); }
+$("#editor").addEventListener("input", dirty);
+$("#editor").addEventListener("keydown", e=>{
+  if(e.key==="Tab"){ e.preventDefault(); const t=e.target, s=t.selectionStart; t.setRangeText("\t",s,t.selectionEnd,"end"); dirty(); }
+  if((e.ctrlKey||e.metaKey)&&e.key==="s"){ e.preventDefault(); saveCfg(false); }
+});
+window.addEventListener("beforeunload", e=>{ if(cfgName && $("#editor").value!==cfgOrig){ e.preventDefault(); e.returnValue=""; } });
+async function saveCfg(check, deploy){
+  if(!cfgName) return;
+  if(deploy && !await confirmBox("Salvar e aplicar? O Zeek verifica a configuração e reinicia (alguns segundos sem captura).","Salvar e aplicar")) return;
+  const out=$("#cfg-out");
+  try{
+    if($("#editor").value!==cfgOrig){
+      const r=await api("/api/config/file",{method:"PUT",body:JSON.stringify({name:cfgName,content:$("#editor").value,mtime:cfgMtime})});
+      cfgMtime=r.mtime; cfgOrig=$("#editor").value; dirty(); toast("Salvo (backup criado).");
+    }
+    if(check){
+      const act=deploy?"deploy":"check";
+      out.classList.remove("hidden"); out.textContent=`$ zeekctl ${act}\n…executando`;
+      const r=await api("/api/control/"+act,{method:"POST"});
+      out.textContent=`$ zeekctl ${act}   (código ${r.rc})\n\n${r.output}`;
+      toast(r.rc===0?(deploy?"Configuração aplicada.":"Configuração válida."):"A verificação encontrou erros — veja a saída.", r.rc!==0);
+    }
+  }catch(e){ toast(e.message,true); }
+}
+async function showBackups(){
+  if(!cfgName) return;
+  const list=await api("/api/config/backups?name="+encodeURIComponent(cfgName));
+  modal(`<h1>Backups — ${esc(cfgName)}</h1>${list.length?`<div class="tablewrap" style="max-height:360px;margin:12px 0"><table><tbody>${list.map(b=>`<tr data-id="${esc(b.id)}"><td>${esc(b.stamp.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)$/,"$3/$2/$1 $4:$5:$6"))}</td><td class="num">${fmtB(b.size)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="muted">Nenhum backup ainda.</p>'}<div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Fechar</button></div>`);
+  document.querySelectorAll("#modal tr[data-id]").forEach(tr=>tr.onclick=async()=>{
+    const b=await api(`/api/config/backup?name=${encodeURIComponent(cfgName)}&id=${encodeURIComponent(tr.dataset.id)}`);
+    modal(`<h1>Backup ${esc(tr.dataset.id)}</h1><pre class="out" style="max-height:420px;margin:12px 0">${esc(b.content)}</pre>
+      <div class="row" style="justify-content:flex-end"><button class="btn" onclick="showBackups()">Voltar</button><button class="btn primary" id="bk-load">Carregar no editor</button></div>`, true);
+    $("#bk-load").onclick=()=>{ $("#editor").value=b.content; dirty(); closeModal(); toast("Backup carregado no editor. Salve para restaurar."); };
+  });
+}
+
+// ------------------------------------------------------------------ audit
+async function loadAudit(){
+  const rows=await api("/api/audit");
+  $("#au-body").innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.ts)}</td><td>${esc(r.user)}</td><td>${esc(r.action)}</td><td>${esc(r.detail)}</td></tr>`).join(""):`<tr><td colspan="4" class="muted">Sem registros.</td></tr>`;
+}
+
+// ------------------------------------------------------------------ boot
+api("/api/me").then(r=>start(r.user)).catch(()=>{});
+</script>
+</body>
+</html>

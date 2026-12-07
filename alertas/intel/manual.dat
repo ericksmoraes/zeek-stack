@@ -1,0 +1,5 @@
+#fields	indicator	indicator_type	meta.source	meta.desc	meta.do_notice
+# Seus indicadores (separe as colunas com TAB). Tipos: Intel::ADDR, Intel::SUBNET,
+# Intel::DOMAIN, Intel::URL, Intel::FILE_HASH, Intel::CERT_HASH, Intel::EMAIL
+# Exemplo:
+# 203.0.113.66	Intel::ADDR	manual	IP do atacante do incidente 2026-12	T
