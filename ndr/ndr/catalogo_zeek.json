@@ -1,0 +1,524 @@
+{
+ "Alertas::Acesso_Remoto": {
+  "severidade": "media",
+  "categoria": "acesso-remoto",
+  "descricao": "AnyDesk, TeamViewer, RustDesk, ScreenConnect etc. Golpistas e grupos de ransomware usam muito.",
+  "recomendacao": "Confirme se é a ferramenta oficial da TI. Se não for, investigue."
+ },
+ "Alertas::Arquivo_Baixado_Internet": {
+  "severidade": "baixa",
+  "categoria": "arquivos",
+  "descricao": "Documento ou arquivo compactado (PDF, Office, ZIP, RAR, ISO…) baixado da internet sem criptografia.",
+  "recomendacao": "Informativo. Útil para rastrear de onde veio um arquivo suspeito."
+ },
+ "Alertas::Arquivo_Enviado_Internet": {
+  "severidade": "media",
+  "categoria": "exfiltracao",
+  "descricao": "Uma máquina interna enviou um arquivo (a partir de 1 KB) para a internet sem criptografia: upload por HTTP, FTP etc. Formulários e JSON não contam.",
+  "recomendacao": "Confirme o que foi enviado (nome e hashes no alerta). Uploads por HTTPS não aparecem aqui, só nos alertas de volume."
+ },
+ "Alertas::Arquivo_Risco_Transferido": {
+  "severidade": "media",
+  "categoria": "arquivos",
+  "descricao": "Arquivo .ps1, .hta, .lnk, .iso, .vbs, .js, .one…",
+  "recomendacao": "Esses formatos são muito usados para entregar malware. Confira com o usuário."
+ },
+ "Alertas::Compartilhamento_Arquivos": {
+  "severidade": "baixa",
+  "categoria": "exfiltracao",
+  "descricao": "Acesso a mega.nz, transfer.sh, pastebin etc.",
+  "recomendacao": "Informativo. Se vier junto com Upload_Grande, é provável vazamento de dados."
+ },
+ "Alertas::Conexao_Longa": {
+  "severidade": "baixa",
+  "categoria": "c2",
+  "descricao": "Conexão com a internet aberta por mais de 12 horas.",
+  "recomendacao": "Pode ser VPN ou um app legítimo. Também pode ser um canal de controle (C2). Confira o destino."
+ },
+ "Alertas::Credencial_Texto_Claro": {
+  "severidade": "media",
+  "categoria": "credenciais",
+  "descricao": "Usuário e senha enviados sem criptografia (HTTP Basic, FTP, POP3, Telnet).",
+  "recomendacao": "Migre o sistema para HTTPS, SFTP ou SSH. Considere a senha exposta."
+ },
+ "Alertas::DCSync_Suspeito": {
+  "severidade": "critica",
+  "categoria": "credenciais",
+  "descricao": "Uma máquina que não é controlador de domínio pediu a replicação do AD. É a técnica para roubar os hashes de todas as senhas (inclusive krbtgt).",
+  "recomendacao": "Incidente provável. Isole a máquina de origem e acione a resposta a incidentes. Cadastre seus controladores de domínio em controladores_dominio."
+ },
+ "Alertas::DHCP_Servidor_Detectado": {
+  "severidade": "baixa",
+  "categoria": "rede",
+  "descricao": "Servidor DHCP visto na rede (só aparece enquanto dhcp_servidores estiver vazio).",
+  "recomendacao": "Cadastre os servidores legítimos em dhcp_servidores. A partir daí, só os desconhecidos alertam."
+ },
+ "Alertas::DHCP_Servidor_Nao_Autorizado": {
+  "severidade": "alta",
+  "categoria": "rede",
+  "descricao": "Servidor DHCP que não está na lista. Pode ser um roteador doméstico ligado na rede ou um ataque.",
+  "recomendacao": "Localize a porta do switch pelo MAC e desligue."
+ },
+ "Alertas::DNS_Consulta_Longa": {
+  "severidade": "media",
+  "categoria": "dns",
+  "descricao": "Nome de domínio anormalmente longo. É assim que dados vazam dentro de consultas DNS.",
+  "recomendacao": "Veja o domínio no campo sub. Antivírus e listas antispam também fazem isso: inclua os legítimos em dominios_ignorados."
+ },
+ "Alertas::DNS_Dinamico": {
+  "severidade": "baixa",
+  "categoria": "dns",
+  "descricao": "Acesso a domínio de DNS dinâmico (duckdns, no-ip…), muito usado por malware.",
+  "recomendacao": "Confirme se é uso legítimo, por exemplo uma câmera ou um acesso remoto próprio."
+ },
+ "Alertas::DNS_Externo_Direto": {
+  "severidade": "baixa",
+  "categoria": "dns",
+  "descricao": "Máquina consulta um DNS da internet (ex.: 8.8.8.8) em vez do DNS da empresa. Isso contorna filtros de DNS.",
+  "recomendacao": "Cadastre seus DNS internos em dns_internos. Se a política da empresa exigir, bloqueie a porta 53 de saída no firewall, exceto para os DNS internos."
+ },
+ "Alertas::DNS_NXDOMAIN_Excessivo": {
+  "severidade": "media",
+  "categoria": "malware",
+  "descricao": "Muitas consultas a domínios que não existem. É típico de malware procurando o servidor de comando (DGA).",
+  "recomendacao": "Investigue a máquina."
+ },
+ "Alertas::DNS_Tunel_Suspeito": {
+  "severidade": "alta",
+  "categoria": "exfiltracao",
+  "descricao": "Centenas de subdomínios diferentes do mesmo domínio em 5 minutos (túnel DNS).",
+  "recomendacao": "Investigue a máquina. Se o domínio for de um software legítimo (antivírus, CDN), inclua-o em dominios_ignorados."
+ },
+ "Alertas::DNS_over_HTTPS": {
+  "severidade": "baixa",
+  "categoria": "dns",
+  "descricao": "DNS cifrado que contorna o DNS da empresa (navegadores fazem isso por padrão).",
+  "recomendacao": "Desative o DoH nos navegadores por política (GPO) se quiser visibilidade de DNS."
+ },
+ "Alertas::DNS_over_TLS": {
+  "severidade": "media",
+  "categoria": "dns",
+  "descricao": "DNS cifrado que contorna o DNS da empresa (navegadores fazem isso por padrão).",
+  "recomendacao": "Desative o DoH nos navegadores por política (GPO) se quiser visibilidade de DNS."
+ },
+ "Alertas::Dispositivo_Novo": {
+  "severidade": "baixa",
+  "categoria": "inventario",
+  "descricao": "MAC nunca visto pedindo IP. Começa a valer após 7 dias de aprendizado.",
+  "recomendacao": "Confirme se é um equipamento autorizado."
+ },
+ "Alertas::Execucao_Remota_WMI": {
+  "severidade": "alta",
+  "categoria": "movimento-lateral",
+  "descricao": "Comando executado remotamente via WMI.",
+  "recomendacao": "Mesmo procedimento acima."
+ },
+ "Alertas::Executavel_Baixado": {
+  "severidade": "media",
+  "categoria": "arquivos",
+  "descricao": "Executável baixado da internet por HTTP sem criptografia. Os hashes ficam no campo sub.",
+  "recomendacao": "Consulte o hash no VirusTotal."
+ },
+ "Alertas::Executavel_Transferido_Interno": {
+  "severidade": "media",
+  "categoria": "movimento-lateral",
+  "descricao": "Executável copiado de uma máquina interna para outra (movimento lateral).",
+  "recomendacao": "Normal vindo de servidores de distribuição de software. Fora disso, investigue."
+ },
+ "Alertas::Exfiltracao_Volume_Alto": {
+  "severidade": "alta",
+  "categoria": "exfiltracao",
+  "descricao": "Um host enviou mais de 5 GB para a internet em 1 hora.",
+  "recomendacao": "Mesmo procedimento do Upload_Grande."
+ },
+ "Alertas::ICMP_Tunel_Suspeito": {
+  "severidade": "media",
+  "categoria": "exfiltracao",
+  "descricao": "Volume e tamanho de pacotes de ping anormais (túnel ICMP).",
+  "recomendacao": "Investigue a máquina."
+ },
+ "Alertas::IRC_Detectado": {
+  "severidade": "alta",
+  "categoria": "c2",
+  "descricao": "Conexão IRC, um canal clássico de controle de botnets.",
+  "recomendacao": "Quase nunca é legítimo em rede corporativa. Investigue a máquina."
+ },
+ "Alertas::Kerberoasting_Suspeito": {
+  "severidade": "alta",
+  "categoria": "credenciais",
+  "descricao": "Tickets de serviço com RC4 para vários serviços em sequência. É roubo de senha de contas de serviço.",
+  "recomendacao": "Investigue a origem. Use senhas longas nas contas de serviço e desative o RC4 no domínio."
+ },
+ "Alertas::Kerberos_Enumeracao_Usuarios": {
+  "severidade": "media",
+  "categoria": "reconhecimento",
+  "descricao": "Muitas consultas a usuários inexistentes (atacante descobrindo nomes de conta).",
+  "recomendacao": "Investigue a origem."
+ },
+ "Alertas::Kerberos_ForcaBruta": {
+  "severidade": "alta",
+  "categoria": "credenciais",
+  "descricao": "Muitas senhas erradas no Kerberos vindas da mesma máquina.",
+  "recomendacao": "Veja as contas afetadas no kerberos.log. Investigue a origem."
+ },
+ "Alertas::Mineracao_Cripto": {
+  "severidade": "alta",
+  "categoria": "malware",
+  "descricao": "Acesso a pool de mineração.",
+  "recomendacao": "Procure o minerador na máquina. Normalmente é malware."
+ },
+ "Alertas::NTLM_ForcaBruta": {
+  "severidade": "alta",
+  "categoria": "credenciais",
+  "descricao": "Muitas falhas de login NTLM.",
+  "recomendacao": "Investigue a origem."
+ },
+ "Alertas::Porta_Desconhecida": {
+  "severidade": "media",
+  "categoria": "porta-desconhecida",
+  "descricao": "Troca de dados (os dois lados enviaram algo, somando pelo menos 1 KB) entre a rede interna e a internet numa porta fora da lista de portas conhecidas. O campo sub mostra se o Zeek reconheceu o protocolo.",
+  "recomendacao": "Veja o destino na aba IPs. Se for um sistema legítimo (VPN de fornecedor, software com porta própria), acrescente a porta em portas_conhecidas. Para vigiar também o tráfego interno, mude porta_desconhecida_escopo para todos."
+ },
+ "Alertas::Porta_Nao_Padrao": {
+  "severidade": "media",
+  "categoria": "evasao",
+  "descricao": "SSH, RDP, FTP ou Telnet numa porta não usual, ou proxy SOCKS com a internet.",
+  "recomendacao": "Pode ser configuração legítima ou alguém escondendo um acesso. Confirme com o dono da máquina."
+ },
+ "Alertas::RDP_ForcaBruta": {
+  "severidade": "alta",
+  "categoria": "credenciais",
+  "descricao": "Muitas conexões RDP da mesma origem em 5 minutos.",
+  "recomendacao": "Bloqueie a origem. Se for de fora, não exponha o RDP."
+ },
+ "Alertas::SMB1_Em_Uso": {
+  "severidade": "media",
+  "categoria": "protocolo-inseguro",
+  "descricao": "Um servidor respondeu em SMBv1 (o protocolo explorado pelo WannaCry).",
+  "recomendacao": "Desative o SMBv1 no servidor. Se for um equipamento antigo (impressora, NAS), isole-o."
+ },
+ "Alertas::SMB_Compartilhamento_Admin": {
+  "severidade": "media",
+  "categoria": "movimento-lateral",
+  "descricao": "Acesso a ADMIN$ ou C$.",
+  "recomendacao": "Normal para a TI. Em outros casos é movimento lateral."
+ },
+ "Alertas::SMTP_Direto_Externo": {
+  "severidade": "media",
+  "categoria": "malware",
+  "descricao": "Máquina que não é servidor de e-mail enviando e-mail direto para a internet (bot de spam).",
+  "recomendacao": "Cadastre seus servidores de e-mail em servidores_email e investigue as outras máquinas."
+ },
+ "Alertas::SNMP_Community_Padrao": {
+  "severidade": "media",
+  "categoria": "protocolo-inseguro",
+  "descricao": "Equipamento aceita SNMP com community \"public\"/\"private\".",
+  "recomendacao": "Troque a community ou passe para SNMPv3."
+ },
+ "Alertas::SSH_Login_Externo": {
+  "severidade": "alta",
+  "categoria": "exposicao",
+  "descricao": "Login SSH bem-sucedido vindo da internet.",
+  "recomendacao": "Confirme se foi alguém autorizado. Se não foi, troque as senhas e investigue a máquina."
+ },
+ "Alertas::Scanner_Externo_Conectou": {
+  "severidade": "alta",
+  "categoria": "varredura-externa",
+  "descricao": "Um IP da internet que fez varredura nas últimas 24 horas depois conseguiu conectar numa máquina interna, ou seja, achou uma porta aberta.",
+  "recomendacao": "Veja qual serviço respondeu (porta no alerta). Se ele não deveria estar exposto, feche no firewall. Se deveria, confira nos logs desse serviço se houve login."
+ },
+ "Alertas::Servico_Remoto_Criado": {
+  "severidade": "alta",
+  "categoria": "movimento-lateral",
+  "descricao": "Serviço criado remotamente (PsExec, Impacket, ransomware se espalhando).",
+  "recomendacao": "Confirme com a TI. Cadastre as máquinas de administração em hosts_admin."
+ },
+ "Alertas::Servico_Sensivel_Exposto": {
+  "severidade": "alta",
+  "categoria": "exposicao",
+  "descricao": "Alguém da internet conseguiu acessar RDP, SMB, SSH, banco de dados, Redis, Docker, WinRM etc. em uma máquina interna.",
+  "recomendacao": "Feche a porta no firewall ou limite a origem. RDP e SMB expostos são a principal porta de entrada de ransomware."
+ },
+ "Alertas::TLD_Suspeito": {
+  "severidade": "baixa",
+  "categoria": "dns",
+  "descricao": "Domínio .top, .xyz, .zip etc., muito usados em golpes.",
+  "recomendacao": "Normalmente é só informativo. Desligue com Notice::ignored_types se fizer muito barulho."
+ },
+ "Alertas::Tarefa_Remota_Criada": {
+  "severidade": "alta",
+  "categoria": "movimento-lateral",
+  "descricao": "Tarefa agendada criada remotamente.",
+  "recomendacao": "Mesmo procedimento acima."
+ },
+ "Alertas::Telnet_Em_Uso": {
+  "severidade": "media",
+  "categoria": "protocolo-inseguro",
+  "descricao": "Sessão Telnet.",
+  "recomendacao": "Troque por SSH."
+ },
+ "Alertas::Tor_Suspeito": {
+  "severidade": "alta",
+  "categoria": "evasao",
+  "descricao": "Conexão às portas da rede Tor.",
+  "recomendacao": "Investigue. A lista de saídas do Tor também chega pelas listas de ameaças."
+ },
+ "Alertas::Tunel_Reverso": {
+  "severidade": "alta",
+  "categoria": "acesso-remoto",
+  "descricao": "Uso de ngrok, Cloudflare Tunnel e similares, que expõem uma máquina interna para a internet por fora do firewall.",
+  "recomendacao": "Quase sempre é proibido. Investigue."
+ },
+ "Alertas::Upload_Grande": {
+  "severidade": "alta",
+  "categoria": "exfiltracao",
+  "descricao": "Uma conexão enviou mais de 1 GB para a internet.",
+  "recomendacao": "Veja o destino. Backups e sincronização em nuvem são legítimos: cadastre-os em hosts_backup."
+ },
+ "Alertas::User_Agent_Ferramenta_Ataque": {
+  "severidade": "alta",
+  "categoria": "ataque-web",
+  "descricao": "sqlmap, nikto, nmap, nuclei etc. contra a sua rede.",
+  "recomendacao": "Se a origem for de fora, bloqueie. Se for interna e não for o scanner autorizado, investigue."
+ },
+ "Alertas::User_Agent_Suspeito": {
+  "severidade": "baixa",
+  "categoria": "execucao",
+  "descricao": "PowerShell, certutil, curl, python… baixando algo da internet.",
+  "recomendacao": "Comum em scripts legítimos. Desconfie quando for a estação de um usuário comum."
+ },
+ "Alertas::Varredura_Horizontal": {
+  "severidade": "media",
+  "categoria": "reconhecimento",
+  "descricao": "Uma origem testou a mesma porta em muitas máquinas (25 em 5 min; 10 se vier da internet), ou mandou ping para muitas máquinas (50 em 5 min). A categoria separa varredura-externa de varredura-interna. É assim que se procura quem tem RDP, SMB ou SSH aberto.",
+  "recomendacao": "Origem interna: trate como incidente provável (invasor ou worm mapeando a rede), a não ser que seja o scanner ou o monitoramento da TI. Nesse caso, cadastre-o em ignorar_origens. Origem externa: confirme se o firewall bloqueou."
+ },
+ "Alertas::Varredura_Vertical": {
+  "severidade": "media",
+  "categoria": "reconhecimento",
+  "descricao": "Uma origem testou muitas portas na mesma máquina (25 em 5 min; 10 se vier da internet), mapeando os serviços dela.",
+  "recomendacao": "Mesmo procedimento acima. Veja quais portas foram testadas no exemplo da mensagem."
+ },
+ "CaptureLoss::Too_Little_Traffic": {
+  "severidade": "media",
+  "categoria": "sensor",
+  "descricao": "O sensor está perdendo pacotes ou recebendo pouco tráfego.",
+  "recomendacao": "Confira a porta espelhada e a carga do servidor."
+ },
+ "CaptureLoss::Too_Much_Loss": {
+  "severidade": "media",
+  "categoria": "sensor",
+  "descricao": "O sensor está perdendo pacotes ou recebendo pouco tráfego.",
+  "recomendacao": "Confira a porta espelhada e a carga do servidor."
+ },
+ "DNS::External_Name": {
+  "severidade": "media",
+  "categoria": "dns",
+  "descricao": "Um domínio externo resolveu para um IP da sua rede. Isso pode ser um ataque de DNS rebinding.",
+  "recomendacao": "Informe seus domínios internos (--dominio-interno no instalador) para eles não entrarem nessa regra."
+ },
+ "FTP::Bruteforcing": {
+  "severidade": "alta",
+  "categoria": "credenciais",
+  "descricao": "Força bruta de FTP.",
+  "recomendacao": "Bloqueie a origem."
+ },
+ "FTP::Site_Exec_Success": {
+  "severidade": "alta",
+  "categoria": "execucao",
+  "descricao": "Um cliente conseguiu executar comando no servidor FTP (SITE EXEC).",
+  "recomendacao": "Verifique o servidor FTP: execução remota de comando é sinal de exploração. Desative o SITE EXEC."
+ },
+ "HTTP::SQL_Injection_Attacker": {
+  "severidade": "alta",
+  "categoria": "ataque-web",
+  "descricao": "Tentativas de injeção de SQL.",
+  "recomendacao": "Bloqueie o atacante e revise a aplicação vítima."
+ },
+ "HTTP::SQL_Injection_Victim": {
+  "severidade": "alta",
+  "categoria": "ataque-web",
+  "descricao": "Tentativas de injeção de SQL.",
+  "recomendacao": "Bloqueie o atacante e revise a aplicação vítima."
+ },
+ "Heartbleed::SSL_Heartbeat_Attack": {
+  "severidade": "alta",
+  "categoria": "ataque",
+  "descricao": "Ataque Heartbleed (o \"Success\" indica que funcionou).",
+  "recomendacao": "Atualize o OpenSSL do servidor e troque o certificado e as senhas."
+ },
+ "Heartbleed::SSL_Heartbeat_Attack_Success": {
+  "severidade": "critica",
+  "categoria": "ataque",
+  "descricao": "Ataque Heartbleed (o \"Success\" indica que funcionou).",
+  "recomendacao": "Atualize o OpenSSL do servidor e troque o certificado e as senhas."
+ },
+ "Heartbleed::SSL_Heartbeat_Many_Requests": {
+  "severidade": "media",
+  "categoria": "ataque",
+  "descricao": "Ataque Heartbleed (o \"Success\" indica que funcionou).",
+  "recomendacao": "Atualize o OpenSSL do servidor e troque o certificado e as senhas."
+ },
+ "Heartbleed::SSL_Heartbeat_Odd_Length": {
+  "severidade": "media",
+  "categoria": "ataque",
+  "descricao": "Ataque Heartbleed (o \"Success\" indica que funcionou).",
+  "recomendacao": "Atualize o OpenSSL do servidor e troque o certificado e as senhas."
+ },
+ "Intel::Notice": {
+  "severidade": "alta",
+  "categoria": "ameaca-conhecida",
+  "descricao": "Um host conversou com um IP, domínio, URL, hash de arquivo ou certificado que está numa lista pública de ameaças. O campo sources mostra qual lista.",
+  "recomendacao": "Veja qual máquina interna está envolvida. Se ela iniciou a conexão com um servidor de comando de botnet, isole e verifique a máquina. Se for um atacante chegando de fora, confira se o firewall bloqueou."
+ },
+ "PacketFilter::Dropped_Packets": {
+  "severidade": "media",
+  "categoria": "sensor",
+  "descricao": "O sensor descartou pacotes por falta de capacidade de processamento.",
+  "recomendacao": "Veja a perda na aba Status; aumente workers ou ajuste a memória do Zeek. Problema do sensor, não da rede."
+ },
+ "SMTP::Blocklist_Blocked_Host": {
+  "severidade": "media",
+  "categoria": "email",
+  "descricao": "Um servidor de e-mail recusou mensagens desta origem por estar em lista de bloqueio.",
+  "recomendacao": "Verifique se a máquina está enviando spam (possível infecção)."
+ },
+ "SMTP::Blocklist_Error_Message": {
+  "severidade": "media",
+  "categoria": "email",
+  "descricao": "Resposta SMTP indicando que a origem está em lista de bloqueio (RBL).",
+  "recomendacao": "Verifique se a máquina está enviando spam e por que entrou na lista."
+ },
+ "SMTP::Suspicious_Origination": {
+  "severidade": "media",
+  "categoria": "email",
+  "descricao": "E-mail com origem considerada suspeita pelo Zeek.",
+  "recomendacao": "Confira o remetente e o conteúdo da mensagem."
+ },
+ "SSH::Interesting_Hostname_Login": {
+  "severidade": "media",
+  "categoria": "exposicao",
+  "descricao": "Login SSH bem-sucedido a partir de um host com nome marcado como interessante.",
+  "recomendacao": "Confirme se o acesso era esperado."
+ },
+ "SSH::Login_By_Password_Guesser": {
+  "severidade": "critica",
+  "categoria": "credenciais",
+  "descricao": "Força bruta de SSH. O segundo indica que o atacante conseguiu entrar.",
+  "recomendacao": "No segundo caso, isole a máquina."
+ },
+ "SSH::Password_Guessing": {
+  "severidade": "alta",
+  "categoria": "credenciais",
+  "descricao": "Força bruta de SSH. O segundo indica que o atacante conseguiu entrar.",
+  "recomendacao": "No segundo caso, isole a máquina."
+ },
+ "SSL::Certificate_Expired": {
+  "severidade": "media",
+  "categoria": "tls",
+  "descricao": "Certificado de um servidor seu vencido, perto de vencer ou com data errada.",
+  "recomendacao": "Renove o certificado."
+ },
+ "SSL::Certificate_Expires_Soon": {
+  "severidade": "baixa",
+  "categoria": "tls",
+  "descricao": "Certificado de um servidor seu vencido, perto de vencer ou com data errada.",
+  "recomendacao": "Renove o certificado."
+ },
+ "SSL::Certificate_Not_Valid_Yet": {
+  "severidade": "baixa",
+  "categoria": "tls",
+  "descricao": "Certificado de um servidor seu vencido, perto de vencer ou com data errada.",
+  "recomendacao": "Renove o certificado."
+ },
+ "SSL::Invalid_Server_Cert": {
+  "severidade": "baixa",
+  "categoria": "tls",
+  "descricao": "Certificado não confiável (autoassinado, cadeia incompleta). Comum em equipamentos internos.",
+  "recomendacao": "Ignore os equipamentos conhecidos. Desconfie quando aparecer em sites da internet (possível interceptação)."
+ },
+ "SSL::Old_Version": {
+  "severidade": "baixa",
+  "categoria": "tls",
+  "descricao": "Servidor seu com chave fraca, TLS antigo ou cifra fraca.",
+  "recomendacao": "Atualize a configuração TLS do servidor."
+ },
+ "SSL::Weak_Cipher": {
+  "severidade": "baixa",
+  "categoria": "tls",
+  "descricao": "Servidor seu com chave fraca, TLS antigo ou cifra fraca.",
+  "recomendacao": "Atualize a configuração TLS do servidor."
+ },
+ "SSL::Weak_Key": {
+  "severidade": "baixa",
+  "categoria": "tls",
+  "descricao": "Servidor seu com chave fraca, TLS antigo ou cifra fraca.",
+  "recomendacao": "Atualize a configuração TLS do servidor."
+ },
+ "Scan::Address_Scan": {
+  "severidade": "media",
+  "categoria": "reconhecimento",
+  "descricao": "Varreduras do pacote simple-scan (se estiver instalado pelo zkg). Detectam o mesmo que as duas acima.",
+  "recomendacao": "Para não receber em dobro, desligue estas com Notice::ignored_types Scan::Port_Scan,Scan::Address_Scan,Scan::Random_Scan."
+ },
+ "Scan::Port_Scan": {
+  "severidade": "media",
+  "categoria": "reconhecimento",
+  "descricao": "Varreduras do pacote simple-scan (se estiver instalado pelo zkg). Detectam o mesmo que as duas acima.",
+  "recomendacao": "Para não receber em dobro, desligue estas com Notice::ignored_types Scan::Port_Scan,Scan::Address_Scan,Scan::Random_Scan."
+ },
+ "Scan::Random_Scan": {
+  "severidade": "media",
+  "categoria": "reconhecimento",
+  "descricao": "Varreduras do pacote simple-scan (se estiver instalado pelo zkg). Detectam o mesmo que as duas acima.",
+  "recomendacao": "Para não receber em dobro, desligue estas com Notice::ignored_types Scan::Port_Scan,Scan::Address_Scan,Scan::Random_Scan."
+ },
+ "Signatures::Multiple_Sig_Responders": {
+  "severidade": "alta",
+  "categoria": "assinatura",
+  "descricao": "Vários hosts responderam disparando a mesma assinatura.",
+  "recomendacao": "Veja a assinatura no signatures.log e os hosts envolvidos."
+ },
+ "Signatures::Multiple_Signatures": {
+  "severidade": "alta",
+  "categoria": "assinatura",
+  "descricao": "A mesma origem disparou várias assinaturas diferentes.",
+  "recomendacao": "Veja as assinaturas no signatures.log e investigue a origem."
+ },
+ "Signatures::Sensitive_Signature": {
+  "severidade": "alta",
+  "categoria": "assinatura",
+  "descricao": "Assinatura de tráfego: mineração de criptomoeda (Stratum) ou shell reverso (prompt do cmd/PowerShell indo para outra máquina).",
+  "recomendacao": "O shell reverso é incidente provável: isole a máquina. Na mineração, procure o processo minerador."
+ },
+ "Software::Software_Version_Change": {
+  "severidade": "baixa",
+  "categoria": "inventario",
+  "descricao": "Um software monitorado mudou de versão.",
+  "recomendacao": "Confirme se a atualização foi planejada."
+ },
+ "Software::Vulnerable_Version": {
+  "severidade": "alta",
+  "categoria": "vulnerabilidade",
+  "descricao": "Software com versão vulnerável cadastrada.",
+  "recomendacao": "Atualize o software."
+ },
+ "TeamCymruMalwareHashRegistry::Match": {
+  "severidade": "critica",
+  "categoria": "malware",
+  "descricao": "Um arquivo transferido tem hash de malware conhecido (Team Cymru).",
+  "recomendacao": "Isole a máquina que recebeu o arquivo e rode o antivírus."
+ },
+ "Traceroute::Detected": {
+  "severidade": "baixa",
+  "categoria": "reconhecimento",
+  "descricao": "Traceroute.",
+  "recomendacao": "Informativo."
+ },
+ "Weird::Activity": {
+  "severidade": "baixa",
+  "categoria": "anomalia",
+  "descricao": "Tráfego fora do padrão do protocolo (registrado no weird.log).",
+  "recomendacao": "Normalmente informativo; investigue quando concentrado num host."
+ }
+}

@@ -47,12 +47,12 @@ esac
 # ---------------------------------------------------------------- usuário e arquivos
 id $SVCUSER >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin $SVCUSER
 mkdir -p $DEST/data/backups $DEST/tls $DEST/geoip
-cp -r "$SRC"/app.py "$SRC"/static $DEST/
+cp -r "$SRC"/app.py "$SRC"/ndr_api.py "$SRC"/ndr_inv.py "$SRC"/ndr_acesso.py "$SRC"/static $DEST/
 install -m 755 "$(dirname "$SRC")/update-geoip.sh" $DEST/update-geoip.sh
 log "Criando ambiente Python"
 [[ -d $DEST/venv ]] || python3 -m venv $DEST/venv
 $DEST/venv/bin/pip install -q --upgrade pip
-$DEST/venv/bin/pip install -q "fastapi>=0.110" "uvicorn>=0.29" "maxminddb>=2.5" "scapy>=2.5"
+$DEST/venv/bin/pip install -q "fastapi>=0.110" "uvicorn>=0.29" "maxminddb>=2.5" "scapy>=2.5" "psycopg[binary,pool]>=3.2" "websockets>=12"
 
 # ---------------------------------------------------------------- permissões
 log "Ajustando permissões (sudo restrito ao zeekctl, escrita só nos arquivos de config)"

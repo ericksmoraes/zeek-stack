@@ -1,0 +1,156 @@
+# Configuração da plataforma NDR (/etc/zeek-ndr.conf) — formato TOML.
+# Depois de alterar: systemctl restart zeek-ndr-ingestor
+
+[zeek]
+logs = "/opt/zeek/logs"
+networks_cfg = "/opt/zeek/etc/networks.cfg"
+# redes_internas = ["10.0.0.0/8"]      # vazio = usa o networks.cfg do Zeek
+
+[banco]
+dsn = "postgresql://ndr:SENHA@127.0.0.1/ndr"
+
+[ingestao]
+# logs = ["conn", "dns", "http", "ssl", "x509", "notice", "files", "smb_files", "smb_mapping",
+#         "ssh", "weird", "dhcp", "software", "known_services", "ntlm", "kerberos", "intel"]
+lote = 20000            # linhas por leitura, por log
+gravar_a_cada = 10.0    # segundos entre gravações no banco
+inicio = "arquivo_atual"  # primeira execução: "arquivo_atual" ou "fim"
+
+[retencao]
+fluxos_dias = 90
+estatisticas_dias = 400
+alertas_dias = 365
+dominios_dias = 180
+
+[alertas]
+janela_dedup_horas = 24
+evidencias_max = 20
+# regras a mais que exceções genéricas (todas as regras / com *) nunca silenciam; ransomware, ameaças
+# conhecidas, C2/beaconing, túneis, correlação e as de severidade crítica já são protegidas
+protegidas_extra = []
+
+# ---------------------------------------------------------------- detecção
+[deteccao]
+aprendizado_dias = 7          # antes disso, novidades e anomalias não geram alerta
+hosts_admin = []              # ex.: ["10.100.5.0/24"] máquinas de TI (podem usar RDP/SMB/WinRM)
+servidores = []               # servidores além dos detectados (destinos com muitos clientes)
+ignorar = []                  # origens que nunca geram alerta da engine (scanner autorizado)
+
+[deteccao.beaconing]
+ativo = true
+min_conexoes = 20             # mínimo de "chamadas" para avaliar
+duracao_min_s = 3600          # período mínimo observado
+pontuacao_min = 0.85          # 0 a 1 (1 = perfeitamente periódico)
+prevalencia_max = 5           # destino usado por tantas máquinas = software legítimo
+portas_ignoradas = [53, 123]
+destinos_ignorados = []       # ex.: ["13.107.0.0/16"]
+
+[deteccao.lateral]
+ativo = true
+portas_admin = [22, 23, 135, 139, 445, 3389, 5900, 5985, 5986]
+clientes_para_servidor = 10
+
+[deteccao.ransomware]
+ativo = true
+janela_s = 300
+renomeacoes_mesma_ext = 20
+renomeacoes_total = 200
+servidores_distintos = 3
+notas_resgate = 10
+
+[deteccao.ssh]
+ativo = true
+janela_s = 600
+falhas_limite = 20
+alertar_saida_internet = true
+
+[deteccao.anomalias]
+ativo = true
+multiplicador = 3.0                 # x o maior valor normal da máquina
+min_horas_historico = 48
+min_bytes_env_ext = 209715200       # 200 MB/h
+min_destinos = 300
+min_dns = 3000
+servidor_destinos_novos = 20
+servidor_porta_nova_min_conexoes = 3
+
+[deteccao.correlacao]
+ativo = true
+regras_distintas = 3
+janela_horas = 24
+
+# ---------------------------------------------------------------- inteligência de ameaças
+[intel]
+intel_dir = "/opt/zeek/share/zeek/site/alertas/intel"   # listas que o Zeek já usa
+consulta_externa = "manual"   # desligada | manual (só a pedido) | automatica (+ alertas altos/críticos)
+dominios_internos = []        # nunca enviados para fora, ex.: ["empresa.local", "empresa.com.br"]
+limite_diario = 500           # consultas por provedor por dia
+retro_dias = 7                # procura contatos anteriores quando um indicador entra numa lista
+abuseipdb_chave = ""
+abusech_chave = ""
+# confianca = { "cins-army" = 70 }   # sobrescreve a confiança (0-100) de uma fonte
+
+[intel.misp]
+ativo = false
+url = ""                      # ex.: "https://misp.empresa.local"
+chave = ""
+verificar_tls = true
+dias = 7
+confianca = 80
+
+# ---------------------------------------------------------------- Wazuh
+[wazuh]
+# API do manager (consulta de agentes e Active Response). Crie um usuário de API só para isto.
+url = ""                       # ex.: "https://wazuh.empresa.local:55000"
+usuario = ""
+senha = ""
+verificar_tls = true           # false só se o manager usa certificado autoassinado
+comando_bloqueio = "!firewall-drop"         # agentes Linux
+comando_bloqueio_windows = "!netsh"         # agentes Windows
+comando_isolar = ""            # script de Active Response de isolamento; vazio = isolamento indisponível
+# Envio dos alertas do NDR para o Wazuh: "" (desligado) | "arquivo" (agente Wazuh no sensor) | "syslog"
+envio = ""
+arquivo = "/var/log/zeek-ndr/alertas.json"
+syslog_host = ""
+syslog_porta = 514
+syslog_protocolo = "udp"       # udp | tcp
+severidade_min = "baixa"
+# Regras para colar no manager: zeek-ndr wazuh regras
+
+# ---------------------------------------------------------------- resposta a incidentes
+[resposta]
+# recomendacao: só sugere | simulacao: monta o plano sem executar (padrão)
+# execucao: a ação fica pendente e só roda depois que um administrador aprovar
+modo = "simulacao"
+aprovador_diferente = false    # true: quem aprova não pode ser quem pediu
+webhook_url = ""               # automação externa (firewall/SOAR) para ações do tipo webhook
+webhook_segredo = ""           # assina o corpo (cabeçalho X-NDR-Assinatura, HMAC-SHA256)
+
+# ---------------------------------------------------------------- notificações
+[notificacoes]
+url_console = ""               # ex.: "https://10.0.0.5:8443" (link nas mensagens)
+limite_por_hora = 30           # por canal; o excedente vira uma mensagem de resumo
+
+[notificacoes.teams]
+url = ""                       # URL do fluxo "Quando uma solicitação de webhook for recebida" (Workflows) do canal
+severidade_min = "alta"
+
+[notificacoes.telegram]
+token = ""                     # do @BotFather
+chat_id = ""
+severidade_min = "alta"
+
+[notificacoes.email]
+servidor = ""
+porta = 587
+tls = true
+usuario = ""
+senha = ""
+de = ""
+para = []                      # ex.: ["soc@empresa.com.br"]
+severidade_min = "critica"
+
+[notificacoes.webhook]
+url = ""
+segredo = ""
+severidade_min = "media"

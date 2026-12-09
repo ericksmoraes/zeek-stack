@@ -103,32 +103,97 @@ def _sign(payload: str) -> str:
     return hmac.new(SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
 
 
-def make_session(user: str) -> str:
-    payload = f"{user}|{int(time.time()) + SESSION_HOURS * 3600}"
+# Usuários: o administrador do ambiente (CONSOLE_USER/CONSOLE_PASSWORD_HASH) é o acesso de
+# emergência (perfil admin, funciona mesmo sem o banco). Os demais ficam na tabela `usuarios`
+# da plataforma NDR; o módulo ndr_acesso preenche ACESSO["buscar"] e ACESSO["login"].
+ACESSO: dict = {"buscar": None, "login": None}
+
+# Rotas por perfil. "leitura" só consulta; "analista" trata alertas/investigações;
+# "admin" também controla o Zeek, edita configuração, usuários, chaves e aprova respostas.
+SO_ADMIN = (("POST", "/api/control/"), ("PUT", "/api/config/"), ("*", "/api/ndr/admin/"),
+            ("POST", "/api/ndr/resposta/acoes/*/aprovar"), ("POST", "/api/ndr/resposta/acoes/*/rejeitar"),
+            ("GET", "/api/audit"), ("GET", "/api/config/backup"))
+LEITURA_POST_OK = ("/api/logout", "/api/minha-senha", "/api/ndr/hunting/buscar")
+LIVRE_TROCA = ("/api/me", "/api/minha-senha", "/api/logout")
+
+
+def _casa(padrao: str, caminho: str) -> bool:
+    if "*" in padrao:
+        a, b = padrao.split("*", 1)
+        return caminho.startswith(a) and caminho.endswith(b) and "/" not in caminho[len(a):len(caminho) - len(b)]
+    return caminho.startswith(padrao)
+
+
+def permitido(perfil: str, metodo: str, caminho: str, query: dict | None = None) -> bool:
+    if perfil == "admin":
+        return True
+    if any((m == "*" or m == metodo) and _casa(p, caminho) for m, p in SO_ADMIN):
+        return False
+    if perfil == "analista":
+        return True
+    # leitura
+    if metodo not in ("GET", "HEAD") and caminho not in LEITURA_POST_OK:
+        return False
+    if caminho.startswith("/api/pcap/") and caminho != "/api/pcap/status":
+        return False
+    if caminho == "/api/ndr/intel" and str((query or {}).get("externa", "")).lower() in ("1", "true"):
+        return False
+    return perfil == "leitura"
+
+
+def make_session(user: str, versao: int = 0) -> str:
+    payload = f"{user}|{int(time.time()) + SESSION_HOURS * 3600}|{versao}"
     raw = f"{payload}|{_sign(payload)}"
     return base64.urlsafe_b64encode(raw.encode()).decode()
 
 
-def read_session(token: str | None) -> str | None:
+def _sessao(token: str | None):
     if not token:
         return None
     try:
-        user, exp, sig = base64.urlsafe_b64decode(token.encode()).decode().split("|")
+        user, exp, ver, sig = base64.urlsafe_b64decode(token.encode()).decode().split("|")
     except Exception:
         return None
-    if not hmac.compare_digest(sig, _sign(f"{user}|{exp}")) or int(exp) < time.time():
+    if not hmac.compare_digest(sig, _sign(f"{user}|{exp}|{ver}")) or int(exp) < time.time():
         return None
-    return user
+    return user, int(ver)
+
+
+def conta(user: str, versao: int) -> dict | None:
+    """Perfil da sessão, ou None se a conta não vale mais (desativada, senha trocada)."""
+    if user == USER and versao == 0 and PW_HASH:
+        return {"login": USER, "perfil": "admin", "trocar_senha": False, "emergencia": True}
+    if ACESSO["buscar"] and user != USER:
+        u = ACESSO["buscar"](user)
+        if u and u["ativo"] and u["sessao_versao"] == versao:
+            return {"login": user, "perfil": u["perfil"], "trocar_senha": u["trocar_senha"], "emergencia": False,
+                    "nome": u.get("nome")}
+    return None
+
+
+def read_session(token: str | None) -> str | None:
+    s = _sessao(token)
+    if not s:
+        return None
+    c = conta(*s)
+    return c["login"] if c else None
 
 
 def require_user(request: Request) -> str:
-    user = read_session(request.cookies.get("zc_session"))
-    if not user:
+    s = _sessao(request.cookies.get("zc_session"))
+    c = conta(*s) if s else None
+    if not c:
         raise HTTPException(401, "não autenticado")
     # Proteção CSRF: chamadas que alteram estado precisam do cabeçalho da SPA
     if request.method not in ("GET", "HEAD") and request.headers.get("x-zc") != "1":
         raise HTTPException(403, "cabeçalho ausente")
-    return user
+    caminho = request.url.path
+    if c["trocar_senha"] and caminho not in LIVRE_TROCA:
+        raise HTTPException(403, "troque a sua senha antes de continuar")
+    if not permitido(c["perfil"], request.method, caminho, dict(request.query_params)):
+        raise HTTPException(403, f"seu perfil ({c['perfil']}) não permite esta ação")
+    request.state.conta = c
+    return c["login"]
 
 
 _fails: dict[str, list[float]] = collections.defaultdict(list)
@@ -146,19 +211,31 @@ def login(body: LoginIn, request: Request, response: Response):
     _fails[ip] = [t for t in _fails[ip] if now - t < 300]
     if len(_fails[ip]) >= 5:
         raise HTTPException(429, "muitas tentativas; aguarde 5 minutos")
-    if not PW_HASH:
-        raise HTTPException(500, "CONSOLE_PASSWORD_HASH não configurado")
-    ok_user = hmac.compare_digest(body.user, USER)
-    if not (verify_password(body.password, PW_HASH) and ok_user):
+    conta_ok, versao = None, 0
+    if hmac.compare_digest(body.user, USER):
+        if PW_HASH and verify_password(body.password, PW_HASH):
+            conta_ok = {"login": USER, "perfil": "admin", "trocar_senha": False}
+    elif ACESSO["login"]:
+        try:
+            u = ACESSO["login"](body.user, body.password)
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(503, "banco de usuários indisponível; use o administrador de emergência")
+        if u:
+            conta_ok, versao = u, u["sessao_versao"]
+    else:
+        verify_password(body.password, PW_HASH or "x:1:x:x")   # tempo parecido para usuário inexistente
+    if not conta_ok:
         _fails[ip].append(now)
         audit("-", "login_falhou", f"{body.user}@{ip}")
         raise HTTPException(401, "usuário ou senha inválidos")
     response.set_cookie(
-        "zc_session", make_session(USER), httponly=True, samesite="strict",
+        "zc_session", make_session(conta_ok["login"], versao), httponly=True, samesite="strict",
         secure=request.url.scheme == "https", max_age=SESSION_HOURS * 3600,
     )
-    audit(USER, "login", ip)
-    return {"user": USER}
+    audit(conta_ok["login"], "login", ip)
+    return {"user": conta_ok["login"], "perfil": conta_ok["perfil"], "trocar_senha": conta_ok["trocar_senha"]}
 
 
 @app.post("/api/logout")
@@ -168,8 +245,10 @@ def logout(response: Response):
 
 
 @app.get("/api/me")
-def me(user: str = Depends(require_user)):
-    return {"user": user}
+def me(request: Request, user: str = Depends(require_user)):
+    c = request.state.conta
+    return {"user": user, "perfil": c["perfil"], "trocar_senha": c["trocar_senha"],
+            "emergencia": c["emergencia"], "nome": c.get("nome")}
 
 
 # --------------------------------------------------------------------------
@@ -1865,6 +1944,20 @@ def index():
 @app.get("/static/world.json")
 def world():
     return FileResponse(STATIC / "world.json", headers={"Cache-Control": "max-age=86400"})
+
+
+# ---------------------------------------------------------------- plataforma NDR (PostgreSQL)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ndr_api  # noqa: E402
+
+ndr_api.registrar(app, require_user, audit, read_session, GEO)
+import ndr_inv  # noqa: E402
+
+ndr_inv.registrar(app, require_user, audit, GEO,
+                  {"files_between": files_between, "iter_file": iter_file, "parse_line": parse_line})
+import ndr_acesso  # noqa: E402
+
+ndr_acesso.registrar(app, require_user, audit, ACESSO, make_session, SESSION_HOURS, USER)
 
 
 @app.middleware("http")

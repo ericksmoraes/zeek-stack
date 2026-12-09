@@ -148,6 +148,78 @@ details.ly td{white-space:normal;word-break:break-all;max-width:none}
 .conv.s{background:#121d2e;border-color:#338ced;color:#cfe3ff}
 .pk-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 input[type=datetime-local],input[type=number]{background:var(--bg);border:1px solid var(--line-2);border-radius:7px;padding:6px 10px;outline:none;color:var(--text);color-scheme:dark}
+.g6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g7{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.h2note{text-transform:none;letter-spacing:0;font-weight:400;color:var(--faint);margin-left:6px}
+.ndr-status{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:14px 16px}
+.ndr-status .big{font-size:18px;font-weight:600}
+.ndr-status.critico{border-color:#6b2a2a;background:linear-gradient(90deg,#2a1212,var(--surface) 60%)}
+.ndr-status.atencao{border-color:#5e4710;background:linear-gradient(90deg,#261d07,var(--surface) 60%)}
+.ndr-status.normal{border-color:#1f5a27;background:linear-gradient(90deg,#0f2413,var(--surface) 60%)}
+.svc{font-size:12px;color:var(--muted)}
+.live{font-size:12px;font-weight:500;margin-left:8px;vertical-align:3px}
+.live.on{color:#53c556}.live.off{color:var(--faint)}
+.navbadge{margin-left:auto;background:var(--crit);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;font-weight:600}
+.blist .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:5px 4px;border-radius:6px;cursor:pointer}
+.blist .it:hover{background:var(--surface-2)}
+.blist .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blist .vl{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px}
+.blist .tr{grid-column:1/3;height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+.blist .tr i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.lg span{display:inline-flex;align-items:center;gap:5px}
+.chart svg{width:100%;height:auto;display:block}
+.meter{display:inline-block;width:70px;height:6px;background:var(--surface-2);border-radius:3px;vertical-align:middle;margin-right:6px;overflow:hidden}
+.meter i{display:block;height:100%}
+.lote{position:sticky;top:0;z-index:5;margin-top:10px;background:#1c3d63;border:1px solid var(--accent);border-radius:8px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mn-form{display:flex;gap:10px;flex-wrap:wrap;padding:12px}
+.mn-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.mn-form input{width:140px}
+.stt{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.stt.novo{color:#9ecbff;border-color:#24507f}.stt.em_investigacao{color:var(--warn);border-color:#5e4710}
+.stt.confirmado{color:#ff8a8a;border-color:#6b2a2a}.stt.falso_positivo,.stt.encerrado{color:var(--faint)}
+.stt.mitigado{color:#53c556;border-color:#1f5a27}
+.tq{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line-2);border-radius:4px;padding:0 4px;margin-right:3px;text-decoration:none}
+a.tq:hover{color:var(--text);border-color:var(--faint)}
+.rec{background:#10233a;border:1px solid #24507f;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13px}
+.ev{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}
+.ev b{color:var(--muted);font-weight:500}
+.hist{border-left:2px solid var(--line-2);margin-left:4px;padding-left:12px}
+.hist div{margin-bottom:6px;font-size:12.5px}
+tr.sel td{background:#16283d}
+#dt-lista td.al,#mn-anorm td.al{font-family:var(--sans);font-size:13px}
+#dt-lista tbody tr,#vg-risco tbody tr,#mn-susp tbody tr,#mn-anorm tbody tr{cursor:pointer}
+td.cb,th.cb{width:28px;text-align:center}
+.sev-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.ht-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+@media(max-width:1200px){.ht-grid{grid-template-columns:1fr}}
+.tl{position:relative;margin-left:8px;border-left:2px solid var(--line-2);padding-left:16px}
+.tl .ti{position:relative;margin-bottom:10px;font-size:13px}
+.tl .ti::before{content:"";position:absolute;left:-23px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--c,#6c6f76);border:2px solid var(--surface)}
+.tl .ti .q{color:var(--faint);font-size:11.5px}
+.ed{width:100%;min-height:70px;background:var(--bg);border:1px solid var(--line-2);border-radius:7px;padding:8px;resize:vertical}
+.hr24{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:4px}
+.hr24 i{height:14px;border-radius:2px;background:var(--surface-2)}
+.hr24 i.on{background:#338ced}
+.lgch{all:unset;cursor:pointer;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line-2);color:var(--muted)}
+.lgch.on{background:#1c3d63;border-color:var(--accent);color:var(--text)}
+details.lg2{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--surface)}
+details.lg2>summary{cursor:pointer;padding:10px 14px;font-weight:600}
+details.lg2 .tablewrap{border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+#gf-res svg{width:100%;height:auto;display:block}
+#gf-res circle.no{cursor:pointer}
+body.p-leitura .so-escrita, body:not(.p-admin) .so-admin{display:none!important}
+.perfil{font-size:11px;padding:0 7px;border-radius:99px;border:1px solid var(--line-2);color:var(--muted);margin-left:4px}
+.plano{background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:10px;font-size:12.5px;margin:8px 0}
+.plano li{margin:2px 0}
+.chave-nova{font-family:var(--mono);font-size:12.5px;word-break:break-all;background:var(--bg);border:1px dashed var(--accent);border-radius:8px;padding:10px;margin:10px 0}
+.saude .it{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.saude .it:last-child{border-bottom:0}
+.saude .it .nm{flex:1}
+.grid>*{min-width:0}
+.card,.ev,.drawer,.modal,.hist,.plano,.rec,.blist{overflow-wrap:anywhere}
+td,th{overflow-wrap:normal}
+.tagx{display:inline-block;font-size:11px;padding:0 7px;border-radius:99px;background:#1c3d63;color:#9ecbff;margin-right:3px}
 </style>
 </head>
 <body>
@@ -167,16 +239,24 @@ input[type=datetime-local],input[type=number]{background:var(--bg);border:1px so
 <div id="app" class="hidden">
   <nav>
     <div class="brand"><div class="brand-mark">Z</div><div><b>Zeek Console</b><small id="ver">—</small></div></div>
+    <button class="tab ndr hidden" data-tab="visao">◆ Visão geral</button>
+    <button class="tab ndr hidden" data-tab="deteccoes">⚑ Detecções <span class="navbadge hidden" id="nav-novos"></span></button>
+    <button class="tab ndr hidden" data-tab="monit">≋ Monitoramento</button>
+    <button class="tab ndr hidden" data-tab="invest">⌕ Investigações</button>
+    <button class="tab ndr hidden" data-tab="ativos">▣ Ativos</button>
+    <button class="tab ndr hidden" data-tab="hunt">⌖ Threat hunting</button>
+    <button class="tab ndr hidden" data-tab="excecoes">⊘ Exceções</button>
+    <button class="tab ndr hidden" data-tab="resposta">⛨ Resposta <span class="navbadge hidden" id="nav-pend"></span></button>
+    <button class="tab ndr hidden so-admin" data-tab="admin">⚙ Administração</button>
     <button class="tab" data-tab="status">● Status e controle</button>
     <button class="tab" data-tab="dash">▦ Dashboard</button>
-    <button class="tab" data-tab="alertas">⚠ Alertas</button>
     <button class="tab" data-tab="ips">◍ IPs e origens</button>
     <button class="tab" data-tab="logs">☰ Logs</button>
     <button class="tab" data-tab="pcap">⇅ Pacotes</button>
     <button class="tab" data-tab="config">✎ Configuração</button>
-    <button class="tab" data-tab="audit">⏱ Auditoria</button>
+    <button class="tab so-admin" data-tab="audit">⏱ Auditoria</button>
     <div class="spacer"></div>
-    <div class="who"><span id="who"></span> · <a href="#" onclick="logout();return false">sair</a></div>
+    <div class="who"><span id="who"></span><span class="perfil" id="who-perfil"></span> · <a href="#" onclick="trocarSenha();return false">senha</a> · <a href="#" onclick="logout();return false">sair</a></div>
   </nav>
   <main>
 
@@ -191,7 +271,7 @@ input[type=datetime-local],input[type=number]{background:var(--bg);border:1px so
         <div class="tablewrap" style="border:0"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Estado</th><th>PID</th><th>Desde</th></tr></thead><tbody id="st-nodes"></tbody></table></div>
         <div id="st-netstats" style="margin-top:14px"></div>
       </div>
-      <div class="card">
+      <div class="card so-admin">
         <h2>Controle</h2>
         <div class="row" style="margin-bottom:12px">
           <button class="btn primary" onclick="ctl('deploy')" title="Verifica, instala a config e reinicia">Aplicar config (deploy)</button>
@@ -203,6 +283,7 @@ input[type=datetime-local],input[type=number]{background:var(--bg);border:1px so
         <pre class="out" id="ctl-out">Saída do zeekctl aparece aqui.</pre>
       </div>
     </div>
+    <div class="card hidden" id="st-saude" style="margin-top:14px"></div>
   </section>
 
   <!-- DASHBOARD -->
@@ -225,31 +306,10 @@ input[type=datetime-local],input[type=number]{background:var(--bg);border:1px so
       <svg id="timeline" role="img" aria-label="Linha do tempo"></svg>
     </div>
     <div class="card" style="margin-top:14px">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0 0 12px">Alertas (notice.log)</h2><a href="#" onclick="go('alertas');return false">ver todos →</a></div>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0 0 12px" id="dash-al-tit">Alertas (notice.log)</h2><a href="#" id="dash-al-link" onclick="go(ndrDisponivel?'deteccoes':'logs');return false">ver todos →</a></div>
       <div id="dash-notices"></div>
     </div>
     <div class="grid g3" style="margin-top:14px" id="dash-tops"></div>
-  </section>
-
-  <!-- ALERTAS -->
-  <section id="tab-alertas" class="hidden">
-    <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h1>Alertas</h1><p class="sub">Filtre por severidade, categoria ou tipo. Clique num alerta para ver os registros dos logs ligados a ele.</p></div>
-      <div class="row">
-        <div class="seg" id="al-win"><button data-m="60">1 h</button><button data-m="1440" class="on">24 h</button><button data-m="10080">7 dias</button><button data-m="43200">30 dias</button></div>
-        <button class="btn" onclick="loadAlertas()">Atualizar</button>
-      </div>
-    </div>
-    <div class="card" style="margin-bottom:14px">
-      <div class="row" style="margin-bottom:10px"><span class="muted" style="width:90px">Severidade</span><div class="row" id="al-sev" style="gap:6px"></div></div>
-      <div class="row" style="align-items:flex-start;margin-bottom:10px"><span class="muted" style="width:90px;padding-top:5px">Categoria</span><div class="row" id="al-cat" style="gap:6px;flex:1"></div></div>
-      <div class="row"><span class="muted" style="width:90px">Tipo / busca</span>
-        <select id="al-tipo" style="min-width:280px"></select>
-        <input id="al-q" type="text" placeholder="IP, texto da mensagem, domínio, hash…" style="flex:1;min-width:240px">
-        <button class="btn hidden" id="al-limpar">Limpar filtros</button></div>
-    </div>
-    <div class="muted" id="al-info" style="font-size:12px;margin-bottom:8px"></div>
-    <div class="tablewrap" style="max-height:calc(100vh - 330px)"><table><thead><tr><th>Quando</th><th>Severidade</th><th>Categoria</th><th>Tipo</th><th>Mensagem</th><th>Origem</th><th>Destino</th></tr></thead><tbody id="al-body"></tbody></table></div>
   </section>
 
   <!-- IPS -->
@@ -370,6 +430,153 @@ input[type=datetime-local],input[type=number]{background:var(--bg);border:1px so
     </div>
   </section>
 
+  <!-- VISÃO GERAL (NDR) -->
+  <section id="tab-visao" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1>Visão geral</h1><p class="sub" id="vg-sub">Carregando…</p></div>
+      <div class="row">
+        <div class="seg" id="vg-win"><button data-h="24" class="on">24 h</button><button data-h="168">7 dias</button><button data-h="720">30 dias</button></div>
+        <label class="muted" style="font-size:12px">Atualizar
+          <select id="vg-auto"><option value="0">desligado</option><option value="30">a cada 30 s</option><option value="60" selected>a cada 1 min</option><option value="300">a cada 5 min</option></select></label>
+      </div>
+    </div>
+    <div id="vg-status" class="card ndr-status"></div>
+    <div class="grid g6" id="vg-tiles" style="margin-top:14px"></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h2>Evolução dos alertas</h2><div id="vg-evol"></div></div>
+      <div class="card"><h2>Distribuição MITRE ATT&CK</h2><div id="vg-mitre"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h2>Top 10 máquinas por risco</h2><div id="vg-risco"></div></div>
+      <div class="card"><h2>Principais ameaças</h2><div id="vg-princ"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Mapa de comunicações <span class="h2note">máquinas internas → países de destino, por volume</span></h2><div id="vg-mapa"></div></div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><h2>Incidentes críticos abertos</h2><div id="vg-crit"></div></div>
+      <div class="card"><h2>IPs suspeitos</h2><div id="vg-ips"></div></div>
+      <div class="card"><h2>Domínios suspeitos</h2><div id="vg-dom"></div></div>
+    </div>
+  </section>
+
+  <!-- DETECÇÕES (NDR) -->
+  <section id="tab-deteccoes" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1>Detecções <span id="dt-live" class="live off" title="atualização em tempo real">● ao vivo</span></h1>
+        <p class="sub">Alertas do Zeek e da engine NDR, agrupados e deduplicados, com status e responsável.</p></div>
+      <div class="row"><button class="btn" onclick="abrirIntel()">Consultar IP/domínio…</button><button class="btn" onclick="loadDeteccoes()">Atualizar</button></div>
+    </div>
+    <div class="card" style="padding:12px">
+      <div class="row" style="gap:14px">
+        <div class="seg" id="dt-win"><button data-h="24" class="on">24 h</button><button data-h="168">7 dias</button><button data-h="720">30 dias</button></div>
+        <div class="row" id="dt-sev" style="gap:6px"></div>
+        <select id="dt-status"><option value="abertos">Abertos</option><option value="">Todos os status</option><option value="novo">Novo</option><option value="em_investigacao">Em investigação</option><option value="confirmado">Confirmado</option><option value="falso_positivo">Falso positivo</option><option value="mitigado">Mitigado</option><option value="encerrado">Encerrado</option></select>
+        <select id="dt-origem"><option value="">Zeek e NDR</option><option value="zeek">Só Zeek</option><option value="ndr">Só engine NDR</option></select>
+        <input type="text" id="dt-q" placeholder="IP, rede ou texto (nome, regra, técnica)" style="width:260px">
+        <div class="seg" id="dt-agr"><button data-a="" class="on">Lista</button><button data-a="regra">Por regra</button><button data-a="src">Por origem</button></div>
+      </div>
+      <div class="row" id="dt-extra" style="margin-top:8px"></div>
+    </div>
+    <div id="dt-lote" class="lote hidden so-escrita"></div>
+    <div id="dt-lista" style="margin-top:12px"></div>
+  </section>
+
+  <!-- MONITORAMENTO (NDR) -->
+  <section id="tab-monit" class="hidden">
+    <h1>Monitoramento de rede</h1>
+    <p class="sub">Resumo das conexões (por hora) guardado pela plataforma. Para o registro bruto de cada conexão, use a aba Logs.</p>
+    <form class="card mn-form" id="mn-form" onsubmit="event.preventDefault();loadMonit()">
+      <label>Período<select name="horas"><option value="1">1 hora</option><option value="6">6 horas</option><option value="24" selected>24 horas</option><option value="168">7 dias</option></select></label>
+      <label>Origem<input type="text" name="src" placeholder="IP ou rede"></label>
+      <label>Destino<input type="text" name="dst" placeholder="IP ou rede"></label>
+      <label>Porta<input type="text" name="porta" placeholder="ex.: 445" style="width:80px"></label>
+      <label>Protocolo<select name="proto"><option value="">todos</option><option>tcp</option><option>udp</option><option>icmp</option></select></label>
+      <label>Serviço<input type="text" name="servico" placeholder="ssl, dns, smb…" style="width:110px"></label>
+      <label>Nome da máquina<input type="text" name="hostname" placeholder="NB-0123" style="width:130px"></label>
+      <label>Severidade (suspeitas)<select name="severidade"><option value="">todas</option><option value="critica,alta">crítica e alta</option><option value="critica">só crítica</option></select></label>
+      <div class="row" style="align-self:flex-end"><button class="btn primary">Aplicar</button><button type="button" class="btn" onclick="$('#mn-form').reset();loadMonit()">Limpar</button></div>
+    </form>
+    <div class="grid g7" id="mn-tiles" style="margin-top:14px"></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h2>Conexões por hora</h2><div id="mn-conn"></div></div>
+      <div class="card"><h2>Tráfego de entrada e saída (internet)</h2><div id="mn-traf"></div></div>
+    </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><h2>Protocolos</h2><div id="mn-proto"></div></div>
+      <div class="card"><h2>Portas mais acessadas</h2><div id="mn-portas"></div></div>
+      <div class="card"><h2>Máquinas internas por volume</h2><div id="mn-hosts"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Conexões suspeitas <span class="h2note">conversas entre IPs que têm alertas no período</span></h2><div id="mn-susp"></div></div>
+    <div class="card" style="margin-top:14px"><h2>Máquinas com comportamento anormal <span class="h2note">beaconing, anomalias de baseline, lateral e correlação</span></h2><div id="mn-anorm"></div></div>
+  </section>
+
+  <!-- INVESTIGAÇÕES (NDR) -->
+  <section id="tab-invest" class="hidden">
+    <div id="inv-lista-view">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><h1>Investigações</h1><p class="sub">Incidentes: alertas reunidos com linha do tempo, máquinas, IPs, domínios, notas e relatório.</p></div>
+        <div class="row"><select id="inv-status"><option value="abertos">Abertas</option><option value="">Todas</option><option value="novo">Novo</option><option value="em_investigacao">Em investigação</option><option value="confirmado">Confirmado</option><option value="falso_positivo">Falso positivo</option><option value="mitigado">Mitigado</option><option value="encerrado">Encerrado</option></select>
+          <input type="text" id="inv-q" placeholder="título ou IP" style="width:180px"><button class="btn primary" onclick="novaInvestigacao([])">Nova investigação</button></div>
+      </div>
+      <div id="inv-lista"></div>
+    </div>
+    <div id="inv-det-view" class="hidden"></div>
+  </section>
+
+  <!-- ATIVOS (NDR) -->
+  <section id="tab-ativos" class="hidden">
+    <h1>Ativos</h1>
+    <p class="sub">Inventário automático das máquinas internas vistas pelo Zeek (DHCP, DNS, NTLM, Kerberos, navegadores, serviços). Cada informação mostra de onde veio.</p>
+    <div class="grid g6" id="at-resumo"></div>
+    <div class="card row" style="margin-top:14px;padding:12px">
+      <input type="text" id="at-q" placeholder="IP, rede, nome, MAC, usuário ou tag" style="width:260px">
+      <input type="text" id="at-so" placeholder="sistema (Windows, Linux…)" style="width:170px">
+      <input type="text" id="at-svc" placeholder="serviço/porta (445, ssh…)" style="width:170px">
+      <select id="at-novos"><option value="">todos</option><option value="1">novos (24 h)</option><option value="7">novos (7 dias)</option></select>
+      <select id="at-ordem"><option value="risco">maior risco</option><option value="volume">maior volume</option><option value="recentes">mais novos</option><option value="ultimo">última atividade</option><option value="ip">IP</option></select>
+    </div>
+    <div id="at-lista" style="margin-top:12px"></div>
+  </section>
+
+  <!-- THREAT HUNTING (NDR) -->
+  <section id="tab-hunt" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1>Threat hunting</h1><p class="sub">Busca em todos os logs do Zeek (até 72 h de registros brutos) e no resumo de conexões da plataforma (até 30 dias).</p></div>
+      <div class="seg" id="ht-modo"><button data-m="busca" class="on">Busca</button><button data-m="seq">Sequência entre máquinas</button><button data-m="grafo">Quem fala com quem</button></div>
+    </div>
+    <div id="ht-busca">
+      <div class="ht-grid">
+        <form class="card mn-form" id="ht-form" onsubmit="event.preventDefault();hunt()">
+          <label>Procurar por<select name="tipo"><option value="ioc">Indicador (detecta o tipo)</option><option value="ip">IP</option><option value="dominio">Domínio</option><option value="porta">Porta</option><option value="hash">Hash de arquivo</option><option value="host">Nome da máquina</option><option value="texto">Texto livre</option></select></label>
+          <label style="flex:1;min-width:240px">Valor<input type="text" name="valor" placeholder="45.33.32.156, evil.com, 4444, sha256…" style="width:100%" required></label>
+          <label>Período<select name="horas"><option value="1">1 hora</option><option value="6">6 horas</option><option value="24" selected>24 horas</option><option value="72">3 dias</option><option value="168">7 dias</option><option value="720">30 dias</option></select></label>
+          <label>Protocolo<select name="protocolo"><option value="">todos</option><option>tcp</option><option>udp</option><option>icmp</option></select></label>
+          <div style="flex-basis:100%"><div class="muted" style="font-size:12px;margin-bottom:4px">Tipos de evento (logs) — nenhum marcado = todos</div><div class="row" id="ht-logs" style="gap:6px"></div></div>
+          <div class="row" style="flex-basis:100%;justify-content:flex-end"><button type="button" class="btn" onclick="salvarConsulta()">Salvar consulta</button><button class="btn primary" id="ht-go">Buscar</button></div>
+        </form>
+        <div class="card"><h2>Consultas salvas</h2><div id="ht-salvas" class="empty">—</div></div>
+      </div>
+      <div id="ht-res" style="margin-top:14px"></div>
+    </div>
+    <div id="ht-seq" class="hidden">
+      <form class="card mn-form" onsubmit="event.preventDefault();sequencia()">
+        <label>Máquina A<input type="text" id="sq-a" placeholder="10.100.20.17" required></label>
+        <label>Máquina B (opcional)<input type="text" id="sq-b" placeholder="45.33.32.156"></label>
+        <label>Período<select id="sq-h"><option value="1">1 hora</option><option value="6">6 horas</option><option value="24" selected>24 horas</option><option value="72">3 dias</option></select></label>
+        <div class="row" style="align-self:flex-end"><button class="btn primary">Reconstruir</button></div>
+      </form>
+      <div id="sq-res" style="margin-top:14px"></div>
+    </div>
+    <div id="ht-grafo" class="hidden">
+      <form class="card mn-form" onsubmit="event.preventDefault();grafo($('#gf-ip').value)">
+        <label>IP<input type="text" id="gf-ip" placeholder="10.100.20.17" required></label>
+        <label>Período<select id="gf-h"><option value="1">1 hora</option><option value="24" selected>24 horas</option><option value="168">7 dias</option></select></label>
+        <label>Alcance<select id="gf-s"><option value="1">vizinhos diretos</option><option value="2">+ vizinhos internos dos vizinhos</option></select></label>
+        <div class="row" style="align-self:flex-end"><button class="btn primary">Desenhar</button></div>
+      </form>
+      <div class="card" style="margin-top:14px"><div id="gf-res" class="empty">Informe um IP. Clique num nó para centralizar nele; clique duplo abre a ficha.</div></div>
+    </div>
+  </section>
+
   <!-- CONFIG -->
   <section id="tab-config" class="hidden">
     <h1>Configuração</h1>
@@ -381,15 +588,52 @@ input[type=datetime-local],input[type=number]{background:var(--bg);border:1px so
           <div class="mono muted" id="cfg-path">—</div>
           <div class="row">
             <span id="cfg-dirty" class="badge warn hidden">● não salvo</span>
-            <button class="btn" onclick="showBackups()">Backups</button>
-            <button class="btn" onclick="saveCfg(false)">Salvar</button>
-            <button class="btn" onclick="saveCfg(true)">Salvar e verificar</button>
-            <button class="btn primary" onclick="saveCfg(true,true)">Salvar e aplicar</button>
+            <button class="btn so-admin" onclick="showBackups()">Backups</button>
+            <button class="btn so-admin" onclick="saveCfg(false)">Salvar</button>
+            <button class="btn so-admin" onclick="saveCfg(true)">Salvar e verificar</button>
+            <button class="btn primary so-admin" onclick="saveCfg(true,true)">Salvar e aplicar</button>
           </div>
         </div>
         <textarea id="editor" spellcheck="false"></textarea>
         <pre class="out hidden" id="cfg-out" style="margin-top:10px"></pre>
       </div>
+    </div>
+  </section>
+
+  <!-- EXCEÇÕES -->
+  <section id="tab-excecoes" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1>Exceções (não alertar)</h1>
+        <p class="sub">IPs, redes e hostnames que não geram alertas: servidores de backup, scanners autorizados, sistemas de atualização. Vale para todas as detecções (Zeek e NDR), notificações e Wazuh, em até 1 minuto. O tráfego continua registrado e pesquisável.</p></div>
+      <div class="row so-escrita"><button class="btn" onclick="sugerirExcecoes()">Sugerir a partir do histórico…</button><button class="btn primary" onclick="novaExcecao()">Nova exceção</button></div>
+    </div>
+    <div id="ex-lista"></div>
+  </section>
+
+  <!-- RESPOSTA -->
+  <section id="tab-resposta" class="hidden">
+    <h1>Resposta a incidentes</h1>
+    <p class="sub" id="rp-modo"></p>
+    <div class="row" style="margin-bottom:10px">
+      <select id="rp-status" onchange="loadResposta()"><option value="">Todas (30 dias)</option><option value="pendente">Pendentes de aprovação</option><option value="executada">Executadas</option><option value="falhou">Falharam</option><option value="simulada">Simuladas</option><option value="rejeitada">Rejeitadas</option></select>
+      <button class="btn" onclick="loadResposta()">Atualizar</button>
+    </div>
+    <div id="rp-lista"></div>
+  </section>
+
+  <!-- ADMINISTRAÇÃO -->
+  <section id="tab-admin" class="hidden">
+    <h1>Administração</h1>
+    <p class="sub">Usuários da console, perfis de acesso e chaves da API externa. Toda alteração fica na auditoria.</p>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Usuários</h2><button class="btn primary" onclick="novoUsuario()">Novo usuário</button></div>
+      <p class="muted" style="font-size:12.5px">Perfis: <b>Administrador</b> (tudo, inclusive controle do Zeek, configuração, usuários e aprovação de respostas) · <b>Analista</b> (trata alertas, investigações, hunting, pacotes, pede respostas) · <b>Leitura</b> (só consulta). O administrador de emergência (<span id="ad-emerg" class="mono"></span>) é definido no servidor e funciona mesmo sem o banco.</p>
+      <div id="ad-usuarios"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Chaves da API externa</h2><button class="btn primary" onclick="novaChave()">Nova chave</button></div>
+      <p class="muted" style="font-size:12.5px">Para SIEM, SOAR e scripts: <span class="mono">Authorization: Bearer &lt;chave&gt;</span> em <span class="mono">/api/v1/alertas</span>, <span class="mono">/api/v1/alertas/{id}</span> (PATCH com chave de analista), <span class="mono">/api/v1/incidentes</span>, <span class="mono">/api/v1/ativos</span>, <span class="mono">/api/v1/indicadores?valor=</span>, <span class="mono">/api/v1/saude</span>. Limite de 120 requisições por minuto por chave.</p>
+      <div id="ad-chaves"></div>
     </div>
   </section>
 
@@ -427,15 +671,16 @@ async function api(path, opts={}){
 }
 
 function modal(html, wide){ const m=$("#modal"); m.innerHTML=`<div class="modal ${wide?"wide":""}">${html}</div>`; m.classList.remove("hidden"); }
-function closeModal(){ $("#modal").classList.add("hidden"); }
-$("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+function closeModal(){ modalFixo=false; $("#modal").classList.add("hidden"); }
+let modalFixo=false;
+$("#modal").addEventListener("click", e=>{ if(e.target.id==="modal" && !modalFixo) closeModal(); });
 function confirmBox(text, okLabel="Confirmar"){
   return new Promise(res=>{
     modal(`<p style="margin-top:0">${text}</p><div class="row" style="justify-content:flex-end"><button class="btn" id="cb-no">Cancelar</button><button class="btn primary" id="cb-ok">${esc(okLabel)}</button></div>`);
     $("#cb-no").onclick=()=>{closeModal();res(false)}; $("#cb-ok").onclick=()=>{closeModal();res(true)};
   });
 }
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeModal(); $("#drawer").classList.add("hidden"); }});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !modalFixo){ closeModal(); $("#drawer").classList.add("hidden"); }});
 
 // ------------------------------------------------------------------ auth
 function showLogin(){ $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); $("#lu").focus(); }
@@ -450,17 +695,30 @@ async function logout(){ await api("/api/logout",{method:"POST"}).catch(()=>{});
 let current="status", timers=[];
 document.querySelectorAll("nav .tab").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function go(tab){
+  if(tab==="alertas") tab=ndrDisponivel?"deteccoes":"logs";
   current=tab;
   document.querySelectorAll("nav .tab").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
   document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden", s.id!=="tab-"+tab));
-  ({status:loadStatus, dash:()=>loadDash(), alertas:loadAlertas, ips:loadIps, logs:()=>{ const p=pendingLogs; pendingLogs=null; initLogs(p); }, config:initConfig, audit:loadAudit, pcap:()=>{ const p=pendingPcap; pendingPcap=null; loadPcap().then(()=>p&&pkAbrir(p)); }})[tab]();
+  if(tab==="deteccoes"){ novosAlertas=0; } atualizarBadgeNovos();
+  ({visao:()=>loadVisao(), deteccoes:()=>loadDeteccoes(), monit:loadMonit,
+    invest:()=>{ const p=pendInvest; pendInvest=null; p?abrirInvestigacao(p):loadInvest(); }, ativos:loadAtivos, hunt:loadHunt, status:loadStatus, dash:()=>loadDash(), ips:loadIps, logs:()=>{ const p=pendingLogs; pendingLogs=null; initLogs(p); }, config:initConfig, audit:loadAudit, resposta:loadResposta, admin:loadAdmin, excecoes:loadExcecoes, pcap:()=>{ const p=pendingPcap; pendingPcap=null; loadPcap().then(()=>p&&pkAbrir(p)); }})[tab]();
   location.hash=tab;
 }
-function start(user){
-  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#who").textContent=user;
+const PERFIL_NOME={admin:"Administrador",analista:"Analista",leitura:"Leitura"};
+let perfil="leitura";
+async function start(user){
+  let me={user, perfil:"leitura"}; try{ me=await api("/api/me"); }catch(_){}
+  perfil=me.perfil; document.body.classList.remove("p-admin","p-analista","p-leitura"); document.body.classList.add("p-"+perfil);
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#who").textContent=me.user;
+  $("#who-perfil").textContent=PERFIL_NOME[perfil]; $("#who-perfil").title=me.emergencia?"administrador de emergência (definido no servidor)":"";
+  if(me.trocar_senha){ trocarSenha(true); return; }
   timers.forEach(clearInterval);
   timers=[ setInterval(()=>current==="status"&&loadStatus(),10000), setInterval(()=>current==="dash"&&loadDash(),60000) ];
-  go((location.hash||"#status").slice(1).split("?")[0] || "status");
+  iniciarNdr().then(ok=>{
+    const h=(location.hash||"").slice(1).split("?")[0];
+    const ndrTabs=["visao","deteccoes","monit","invest","ativos","hunt","resposta","admin","excecoes"], adm=["admin","audit"];
+    go(h && !(ndrTabs.includes(h) && !ok) && !(adm.includes(h) && perfil!=="admin") ? h : (ok?"visao":"status"));
+  });
 }
 
 // ------------------------------------------------------------------ status
@@ -474,6 +732,7 @@ function stateBadge(s){
   return `<span class="badge warn">! ${esc(s||"?")}</span>`;
 }
 async function loadStatus(){
+  if(ndrDisponivel) loadSaude();
   let s; try{ s=await api("/api/status"); }catch(e){ $("#st-tiles").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
   $("#ver").textContent = (s.version||"").replace(/^zeek version /,"Zeek ");
   const nodes=s.nodes||[], up=nodes.filter(n=>n.status==="running").length;
@@ -532,22 +791,36 @@ async function loadDash(){
   $("#dash-sub").textContent="Carregando…";
   try{ dashData=await api("/api/dashboard?minutes="+dashMin); }catch(e){ $("#dash-sub").innerHTML=`<span class="err">${esc(e.message)}</span>`; return; }
   const d=dashData, t=d.totals;
+  // com a plataforma NDR, os alertas do dashboard vêm de Detecções (agrupados, com exceções aplicadas)
+  let nd=null;
+  if(ndrDisponivel){ const h=Math.max(1,Math.ceil(dashMin/60));
+    try{ const [l,g]=await Promise.all([api(`/api/ndr/alertas?horas=${h}&limit=100`), api(`/api/ndr/alertas?horas=${h}&agrupar=regra&limit=10`)]); nd={l,g,h}; }catch(_){} }
   $("#dash-sub").textContent=`Janela: últimos ${dashMin>=1440?dashMin/1440+" dia(s)":dashMin>=60?dashMin/60+" h":dashMin+" min"} · gerado ${new Date(d.generated*1000).toLocaleTimeString("pt-BR")}`+(d.sampled?" · ⚠ volume muito alto, dados parciais":"");
   $("#dash-tiles").innerHTML =
       tile("Conexões", fmtN(t.conns), "registros no conn.log")
     + tile("Volume", fmtB(t.bytes), "bytes de payload (orig+resp)")
     + tile("Hosts únicos", fmtN(t.hosts), "origem e destino")
-    + tile("Alertas", fmtN(t.notices), sevResumo(d.notice_sev||{}), (d.notice_sev||{}).critica||(d.notice_sev||{}).alta?`<span class="badge crit">✕ críticos/altos</span>`:t.notices?`<span class="badge warn">! revisar</span>`:`<span class="badge good">✓ nenhum</span>`)
+    + (nd ? tile("Detecções", fmtN(nd.l.total), sevResumo(nd.l.facetas.severidade||{}).replace("notice.log","nenhuma"), (nd.l.facetas.severidade||{}).critica||(nd.l.facetas.severidade||{}).alta?`<span class="badge crit">✕ críticas/altas</span>`:nd.l.total?`<span class="badge warn">! revisar</span>`:`<span class="badge good">✓ nenhuma</span>`)
+          : tile("Alertas", fmtN(t.notices), sevResumo(d.notice_sev||{}), (d.notice_sev||{}).critica||(d.notice_sev||{}).alta?`<span class="badge crit">✕ críticos/altos</span>`:t.notices?`<span class="badge warn">! revisar</span>`:`<span class="badge good">✓ nenhum</span>`))
     + tile("Anomalias", fmtN(t.weird), "weird.log")
     + tile("DNS NXDOMAIN", fmtN(t.nxdomain), "consultas sem resposta");
   drawTimeline();
+  if(nd){
+    $("#dash-al-tit").textContent=`Detecções (${dashMin<60?"última hora":"janela"}, Zeek e NDR)`;
+    $("#dash-notices").innerHTML = nd.l.linhas.length
+      ? `<div class="tablewrap" style="max-height:300px"><table><thead><tr><th>Última</th><th>Severidade</th><th>Status</th><th>Detecção</th><th>Origem</th><th>Destino</th><th class="num">Ocorrências</th></tr></thead><tbody>${
+          nd.l.linhas.map(a=>`<tr data-nid="${a.id}"><td>${esc(fmtTs(a.ultimo))}</td><td>${sevBadge(a.severidade)}</td><td>${sttBadge(a.status)}</td><td style="white-space:normal;min-width:280px">${esc(a.nome)}</td><td>${a.src?`<span class="ipl" data-ip="${esc(a.src)}">${esc(a.src)}</span>`:""}</td><td>${a.dst?`<span class="ipl" data-ip="${esc(a.dst)}">${esc(a.dst)}</span>`:""}</td><td class="num">${fmtN(a.contagem)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty">Nenhuma detecção nesta janela.</div>`;
+    document.querySelectorAll("#dash-notices tr[data-nid]").forEach(tr=>tr.onclick=e=>{ if(!e.target.closest("[data-ip]")) openNdrAlerta(+tr.dataset.nid); });
+  } else
   $("#dash-notices").innerHTML = d.notices.length
     ? `<div class="tablewrap" style="max-height:300px"><table><thead><tr><th>Quando</th><th>Severidade</th><th>Tipo</th><th>Mensagem</th><th>Origem</th><th>Destino</th></tr></thead><tbody>${
         d.notices.slice(0,100).map((n,i)=>`<tr data-ni="${i}"><td>${esc(fmtTs(n.ts))}</td><td>${sevBadge(n.severidade)}</td><td class="mono">${esc((n.note||"").replace(/^Alertas::/,""))}</td><td style="white-space:normal;min-width:320px">${esc(n.msg)}</td><td>${n.src?`<span class="ipl" data-ip="${esc(n.src)}">${esc(n.src)}</span>`:""}</td><td>${n.dst?`<span class="ipl" data-ip="${esc(n.dst)}">${esc(n.dst)}</span>`:""}</td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty">Nenhum alerta nesta janela.</div>`;
   document.querySelectorAll("#dash-notices tr[data-ni]").forEach(tr=>tr.onclick=()=>openAlerta(d.notices[+tr.dataset.ni]));
+  const porRegra = nd ? nd.g.grupos.map(x=>({key:x.nome, value:x.alertas, regra:x.chave})) : null;
   const tops=[
-    ["Alertas por categoria", d.notice_cat||[], "notice", "categoria"],
+    nd ? ["Detecções por regra", porRegra, "ndr", "regra"] : ["Alertas por categoria", d.notice_cat||[], "notice", "categoria"],
     ["Origens (conexões)", d.top_src, "conn", "id.orig_h"],
     ["Origens (volume)", d.top_src_bytes, "conn", "id.orig_h", true],
     ["Destinos", d.top_dst, "conn", "id.resp_h"],
@@ -557,7 +830,7 @@ async function loadDash(){
     ["Domínios DNS", d.dns, "dns", "query"],
     ["TLS (SNI)", d.tls, "ssl", "server_name"],
     ["Hosts HTTP", d.http, "http", "host"],
-    ["Tipos de alerta", d.notice_types, "notice", "note"],
+    ...(nd ? [] : [["Tipos de alerta", d.notice_types, "notice", "note"]]),
     ["Anomalias (weird)", d.weird, "weird", "name"],
   ];
   $("#dash-tops").innerHTML = tops.map(([title, items, log, field, isBytes])=>{
@@ -565,6 +838,7 @@ async function loadDash(){
     const rows = items.length ? items.map(i=>{
       let q;
       if(field==="port"){ const [p,proto]=i.key.split("/"); q=`id.resp_p=${p} proto=${proto}`; }
+      else if(log==="ndr") q=i.regra;
       else if(field==="service" && i.key==="(desconhecido)") q="";
       else q=`${field}=${/\s/.test(i.key)?JSON.stringify(i.key):i.key}`;
       const ipAttr = (field==="id.orig_h"||field==="id.resp_h") ? `data-ip="${esc(i.key)}"` : "";
@@ -574,7 +848,8 @@ async function loadDash(){
     }).join("") : `<div class="empty">Sem dados nesta janela.</div>`;
     return `<div class="card"><h2>${esc(title)}</h2><div class="bars">${rows}</div></div>`;
   }).join("");
-  document.querySelectorAll("#dash-tops .bar").forEach(b=>b.onclick=()=>openLogs(b.dataset.log, b.dataset.q));
+  document.querySelectorAll("#dash-tops .bar").forEach(b=>b.onclick=()=>b.dataset.log==="ndr"
+    ? abrirDeteccoes({regra:b.dataset.q, rotulo:b.title.split(":")[0], status:""}) : openLogs(b.dataset.log, b.dataset.q));
 }
 function drawTimeline(){
   const d=dashData; if(!d) return;
@@ -975,48 +1250,6 @@ const CAT_NOMES={exposicao:"Exposição",credenciais:"Credenciais","protocolo-in
   anomalia:"Anomalia",ataque:"Ataque",outros:"Sem categoria"};
 const catNome=c=>CAT_NOMES[c||"outros"]||c;
 const SEV_LISTA=[["critica","Crítica"],["alta","Alta"],["media","Média"],["baixa","Baixa"]];
-let alMin=1440, alSev=new Set(), alCat=new Set(), alTipo="", alQ="", alData=null, alTimer=null, alIniciado=false;
-
-function iniciarAlertas(){
-  if(alIniciado) return; alIniciado=true;
-  document.querySelectorAll("#al-win button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#al-win button").forEach(x=>x.classList.toggle("on",x===b)); alMin=+b.dataset.m; loadAlertas(); });
-  $("#al-q").addEventListener("input", e=>{ clearTimeout(alTimer); alTimer=setTimeout(()=>{ alQ=e.target.value.trim(); loadAlertas(); }, 350); });
-  $("#al-tipo").onchange=e=>{ alTipo=e.target.value; loadAlertas(); };
-  $("#al-limpar").onclick=()=>{ alSev.clear(); alCat.clear(); alTipo=""; alQ=""; $("#al-q").value=""; loadAlertas(); };
-}
-async function loadAlertas(){
-  iniciarAlertas();
-  const p=new URLSearchParams({minutes:alMin, limit:1000});
-  if(alSev.size) p.set("severidade",[...alSev].join(","));
-  if(alCat.size) p.set("categoria",[...alCat].join(","));
-  if(alTipo) p.set("tipo",alTipo);
-  if(alQ) p.set("q",alQ);
-  $("#al-info").textContent="Carregando…";
-  let d; try{ d=alData=await api("/api/alertas?"+p); }catch(e){ $("#al-info").innerHTML=`<span class="err">${esc(e.message)}</span>`; return; }
-  // severidades
-  $("#al-sev").innerHTML=SEV_LISTA.map(([k,l])=>{ const n=d.severidades[k]||0, on=alSev.has(k);
-    return `<button class="fchip ${on?"on":""} sev-${k}" data-sev="${k}" ${n?"":"disabled"}>${sevBadge(k)} <b>${fmtN(n)}</b></button>`; }).join("");
-  document.querySelectorAll("#al-sev [data-sev]").forEach(b=>b.onclick=()=>{ const k=b.dataset.sev; alSev.has(k)?alSev.delete(k):alSev.add(k); loadAlertas(); });
-  // categorias
-  $("#al-cat").innerHTML = d.categorias.length ? d.categorias.map(c=>`<button class="fchip ${alCat.has(c.key)?"on":""}" data-cat="${esc(c.key)}">${esc(catNome(c.key))} <b>${fmtN(c.value)}</b></button>`).join("")
-    : `<span class="muted">Nenhum alerta neste período.</span>`;
-  document.querySelectorAll("#al-cat [data-cat]").forEach(b=>b.onclick=()=>{ const k=b.dataset.cat; alCat.has(k)?alCat.delete(k):alCat.add(k); alTipo=""; loadAlertas(); });
-  // tipos
-  $("#al-tipo").innerHTML=`<option value="">Todos os tipos (${fmtN(d.tipos.reduce((a,t)=>a+t.value,0))})</option>`+
-    d.tipos.map(t=>`<option value="${esc(t.key)}" ${t.key===alTipo?"selected":""}>${esc(t.key.replace(/^Alertas::/,""))} (${fmtN(t.value)})</option>`).join("");
-  const filtros = alSev.size||alCat.size||alTipo||alQ;
-  $("#al-limpar").classList.toggle("hidden", !filtros);
-  $("#al-info").textContent=`${fmtN(d.matched)} de ${fmtN(d.total)} alerta(s)`+(d.matched>d.rows.length?` · mostrando os ${fmtN(d.rows.length)} mais recentes`:"")+" · clique num alerta para ver os registros relacionados";
-  $("#al-body").innerHTML = d.rows.length ? d.rows.map((r,i)=>`<tr data-al="${i}">
-      <td>${esc(fmtTs(r.ts))}</td><td>${sevBadge(r.severidade)}</td><td>${esc(catNome(r.categoria))}</td>
-      <td class="mono">${esc((r.note||"").replace(/^Alertas::/,""))}</td>
-      <td style="white-space:normal;min-width:340px">${esc(r.msg)}</td>
-      <td>${r.src?`<span class="ipl" data-ip="${esc(r.src)}">${esc(r.src)}</span>`:""}</td>
-      <td>${r.dst?`<span class="ipl" data-ip="${esc(r.dst)}">${esc(r.dst)}</span>`:""}</td></tr>`).join("")
-    : `<tr><td colspan="7" class="muted">Nenhum alerta com esses filtros.</td></tr>`;
-  document.querySelectorAll("#al-body tr[data-al]").forEach(tr=>tr.onclick=()=>openAlerta(d.rows[+tr.dataset.al]));
-}
-
 function tabelaRegistros(tipo, recs){
   const todas=[...new Set(recs.flatMap(r=>Object.keys(r)))];
   let cols=(DEFAULT_COLS[tipo]||[]).filter(c=>todas.includes(c));
@@ -1091,6 +1324,13 @@ async function loadLogs(){
   if(!logCols.length) logCols=r.columns.slice(0,10);
   $("#lg-info").textContent=`${fmtN(r.rows.length)} registro(s), mais recentes primeiro · ${fmtN(r.scanned)} linhas lidas`+(r.truncated?" · ⚠ limite de leitura atingido, refine o filtro":"");
   renderLogs();
+}
+// SO com a confiança: baixa leva "?"; "manual" foi informado por alguém
+function soTxt(x){ if(!x||!x.so) return ""; return x.so+(x.so_confianca==="baixa"?" (?)":""); }
+function fmtEv(v){
+  if(Array.isArray(v)){ const t=v.slice(0,40).map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(", "); return v.length>40?`${t} … e mais ${v.length-40}`:t; }
+  if(v&&typeof v==="object") return JSON.stringify(v).replace(/,"/g,', "');
+  return v;
 }
 function cell(c,v){
   if(v==null) return "";
@@ -1248,6 +1488,649 @@ $("#pk-file").addEventListener("change", async e=>{
   }catch(err){ toast(err.message,true); }
 });
 
+// ------------------------------------------------------------------ plataforma NDR: utilidades
+const SEV_COR={critica:"#dc3c3d",alta:"#f0782d",media:"#fbb315",baixa:"#7d8088",info:"#4a4d55"};
+const SEV_NOME={critica:"Crítica",alta:"Alta",media:"Média",baixa:"Baixa",info:"Info"};
+const SEV_N={4:"critica",3:"alta",2:"media",1:"baixa"};
+const STT_NOME={novo:"Novo",em_investigacao:"Em investigação",confirmado:"Confirmado",falso_positivo:"Falso positivo",mitigado:"Mitigado",encerrado:"Encerrado"};
+const SERIE_COR=["#338ced","#a371f7"];
+let ndrDisponivel=false;
+const sttBadge = s => `<span class="stt ${esc(s)}">${esc(STT_NOME[s]||s)}</span>`;
+const sevDot = s => `<span class="sev-dot" style="background:${SEV_COR[s]||"#777"}"></span>`;
+const ipLink = (ip, nome) => ip ? `<span class="ipl" data-ip="${esc(ip)}">${esc(ip)}</span>${nome?` <span class="muted" style="font-size:12px">${esc(nome)}</span>`:""}` : `<span class="muted">—</span>`;
+function mitreUrl(id){ return "https://attack.mitre.org/techniques/"+id.replace(".","/")+"/"; }
+function lsGet(k,d){ try{ return localStorage.getItem(k) ?? d; }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function tipShow(e, html){ const t=$("#tip"); t.innerHTML=html; t.style.left=Math.min(e.clientX+14, innerWidth-260)+"px"; t.style.top=(e.clientY-12)+"px"; t.classList.remove("hidden"); }
+function tipHide(){ $("#tip").classList.add("hidden"); }
+function fmtHora(t, passo){ const d=new Date(t*1000); return passo>=86400 ? d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}) : d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit"})+"h"; }
+
+function legenda(itens){ return `<div class="lg">${itens.map(([n,c])=>`<span><i class="sw" style="background:${c}"></i>${esc(n)}</span>`).join("")}</div>`; }
+
+// barras empilhadas por período (uma escala; legenda sempre presente)
+function graficoBarras(el, buckets, chaves, cores, nomes, opts={}){
+  const W=640, H=opts.h||190, pl=44, pr=8, pt=8, pb=24, n=buckets.length;
+  if(!n){ el.innerHTML=`<div class="empty">Sem dados no período.</div>`; return; }
+  const tot=buckets.map(b=>chaves.reduce((s,k)=>s+(b[k]||0),0)), max=Math.max(1,...tot);
+  const bw=(W-pl-pr)/n, gap=Math.min(2, bw*0.2), y=v=>pt+(H-pt-pb)*(1-v/max);
+  let g="";
+  [0,0.5,1].forEach(f=>{ const v=max*f, yy=y(v); g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#2c2e33"/><text x="${pl-6}" y="${yy+4}" text-anchor="end" fill="#6c6f76" font-size="10.5">${esc((opts.fmt||fmtN)(Math.round(v)))}</text>`; });
+  buckets.forEach((b,i)=>{
+    let acc=0; const x=pl+i*bw+gap/2, w=Math.max(1,bw-gap);
+    chaves.forEach((k,j)=>{ const v=b[k]||0; if(!v) return; const y1=y(acc+v), y0=y(acc); acc+=v;
+      g+=`<rect x="${x}" y="${y1}" width="${w}" height="${Math.max(0.5,y0-y1-(acc<tot[i]?1:0))}" fill="${cores[j]}" rx="${w>6?1.5:0}"/>`; });
+    g+=`<rect class="hit" x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent" data-i="${i}"/>`;
+  });
+  const step=Math.max(1,Math.ceil(n/7));
+  for(let i=0;i<n;i+=step){ const xx=pl+i*bw+bw/2, an=xx>W-40?"end":xx<pl+30?"start":"middle"; g+=`<text x="${xx}" y="${H-6}" text-anchor="${an}" fill="#6c6f76" font-size="10.5">${esc(opts.rotulo(buckets[i]))}</text>`; }
+  el.innerHTML=legenda(chaves.map((k,j)=>[nomes[j],cores[j]]))+`<div class="chart"><svg viewBox="0 0 ${W} ${H}">${g}</svg></div>`;
+  el.querySelectorAll("rect.hit").forEach(r=>{
+    r.onmousemove=e=>{ const b=buckets[+r.dataset.i]; r.setAttribute("fill","#ffffff0c");
+      tipShow(e, `<b>${esc(opts.rotulo(b,true))}</b><br>`+chaves.map((k,j)=>`<i class="sw" style="background:${cores[j]}"></i> ${esc(nomes[j])}: <b>${esc((opts.fmt||fmtN)(b[k]||0))}</b>`).join("<br>")); };
+    r.onmouseleave=()=>{ r.setAttribute("fill","transparent"); tipHide(); };
+    if(opts.onclick) r.onclick=()=>opts.onclick(buckets[+r.dataset.i]);
+  });
+}
+
+// linhas (mesma unidade, uma escala) com régua vertical no hover
+function graficoLinhas(el, pontos, series, opts={}){
+  const W=640, H=opts.h||190, pl=58, pr=10, pt=8, pb=24, n=pontos.length;
+  if(n<2){ el.innerHTML=`<div class="empty">Sem dados suficientes no período.</div>`; return; }
+  const max=Math.max(1,...series.flatMap(s=>pontos.map(p=>p[s.k]||0)));
+  const x=i=>pl+(W-pl-pr)*i/(n-1), y=v=>pt+(H-pt-pb)*(1-v/max);
+  let g="";
+  [0,0.5,1].forEach(f=>{ const yy=y(max*f); g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#2c2e33"/><text x="${pl-6}" y="${yy+4}" text-anchor="end" fill="#6c6f76" font-size="10.5">${esc(opts.fmt(max*f))}</text>`; });
+  series.forEach((s,j)=>{ g+=`<path d="${pontos.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(p[s.k]||0).toFixed(1)).join("")}" fill="none" stroke="${s.cor}" stroke-width="2" stroke-linejoin="round"/>`; });
+  const step=Math.max(1,Math.ceil(n/7));
+  for(let i=0;i<n;i+=step){ const an=x(i)>W-40?"end":x(i)<pl+30?"start":"middle"; g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${an}" fill="#6c6f76" font-size="10.5">${esc(opts.rotulo(pontos[i]))}</text>`; }
+  g+=`<line id="rg" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="#9b9da3" stroke-dasharray="3 3" visibility="hidden"/>`;
+  series.forEach((s,j)=>g+=`<circle class="pt" data-j="${j}" r="4" fill="${s.cor}" stroke="#191919" stroke-width="2" visibility="hidden"/>`);
+  g+=`<rect class="hit" x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}" fill="transparent"/>`;
+  el.innerHTML=legenda(series.map(s=>[s.nome,s.cor]))+`<div class="chart"><svg viewBox="0 0 ${W} ${H}">${g}</svg></div>`;
+  const svg=el.querySelector("svg"), hit=el.querySelector("rect.hit"), rg=el.querySelector("#rg");
+  hit.onmousemove=e=>{ const r=svg.getBoundingClientRect(), px=(e.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(n-1,Math.round((px-pl)/(W-pl-pr)*(n-1)))), p=pontos[i];
+    rg.setAttribute("x1",x(i)); rg.setAttribute("x2",x(i)); rg.setAttribute("visibility","visible");
+    el.querySelectorAll("circle.pt").forEach(c=>{ const s=series[+c.dataset.j]; c.setAttribute("cx",x(i)); c.setAttribute("cy",y(p[s.k]||0)); c.setAttribute("visibility","visible"); });
+    tipShow(e, `<b>${esc(opts.rotulo(p,true))}</b><br>`+series.map(s=>`<i class="sw" style="background:${s.cor}"></i> ${esc(s.nome)}: <b>${esc(opts.fmt(p[s.k]||0))}</b>`).join("<br>")); };
+  hit.onmouseleave=()=>{ rg.setAttribute("visibility","hidden"); el.querySelectorAll("circle.pt").forEach(c=>c.setAttribute("visibility","hidden")); tipHide(); };
+}
+
+// lista com barra proporcional
+function listaBarras(el, itens, {valor, rotulo, detalhe, fmt=fmtN, cor, clique}={}){
+  if(!itens.length){ el.innerHTML=`<div class="empty">Nada no período.</div>`; return; }
+  const max=Math.max(1,...itens.map(valor));
+  el.innerHTML=`<div class="blist">${itens.map((it,i)=>`<div class="it" data-i="${i}"><div class="lb">${rotulo(it)}</div><div class="vl">${esc(fmt(valor(it)))}</div>${detalhe?`<div class="muted" style="grid-column:1/3;font-size:11.5px;margin-top:-2px">${detalhe(it)}</div>`:""}<div class="tr"><i style="width:${(100*valor(it)/max).toFixed(1)}%;${cor?`background:${cor(it)}`:""}"></i></div></div>`).join("")}</div>`;
+  if(clique) el.querySelectorAll(".it").forEach(d=>d.onclick=e=>{ if(!e.target.closest("[data-ip]")) clique(itens[+d.dataset.i]); });
+}
+
+// ------------------------------------------------------------------ visão geral
+let vgHoras=24, vgTimer=null;
+document.querySelectorAll("#vg-win button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#vg-win button").forEach(x=>x.classList.toggle("on",x===b)); vgHoras=+b.dataset.h; loadVisao(); });
+$("#vg-auto").value=lsGet("vg-auto","60");
+$("#vg-auto").onchange=()=>{ lsSet("vg-auto",$("#vg-auto").value); agendarVisao(); };
+function agendarVisao(){ clearInterval(vgTimer); const s=+$("#vg-auto").value; if(s) vgTimer=setInterval(()=>current==="visao"&&!document.hidden&&loadVisao(true), s*1000); }
+async function loadVisao(silencioso){
+  if(!silencioso) $("#vg-sub").textContent="Carregando…";
+  let d, est;
+  try{ [d, est]=await Promise.all([api("/api/ndr/resumo?horas="+vgHoras), api("/api/ndr/estado")]); }
+  catch(e){ $("#vg-sub").innerHTML=`<span class="err">${esc(e.message)}</span>`; return; }
+  $("#vg-sub").textContent=`Últimas ${vgHoras>=48?vgHoras/24+" dias":vgHoras+" horas"} · atualizado às ${new Date(d.gerado*1000).toLocaleTimeString("pt-BR")}`;
+  // status geral
+  const st={critico:["Crítico","Há incidentes críticos em aberto."],atencao:["Atenção","Há alertas altos em aberto."],normal:["Normal","Nenhum alerta crítico ou alto em aberto."]}[d.status_geral];
+  const svc=Object.entries(est.servicos||{}).map(([n,s])=>{ const ok=s.segundos<(n==="motor"?900:120);
+    return `<span class="svc">${ok?'<span class="badge good">✓</span>':'<span class="badge crit">✕</span>'} ${n==="ingestor"?"ingestão":"motor de detecção"}: ${ok?"ativo":"sem sinal há "+ago(s.ts)}${s.atraso_bytes>50e6?` · ${fmtB(s.atraso_bytes)} a processar`:""}${s.horas_pendentes?` · ${s.horas_pendentes} h na fila`:""}</span>`; }).join("");
+  $("#vg-status").className="card ndr-status "+d.status_geral;
+  $("#vg-status").innerHTML=`<div><div class="big">${st[0]}</div><div class="muted" style="font-size:13px">${st[1]}</div></div><div style="flex:1"></div><div class="row" style="gap:14px">${svc}</div>`;
+  // indicadores
+  const al=d.alertas, tot=k=>Object.values(al).reduce((s,v)=>s+v[k],0);
+  const crit=(al.critica||{}).abertos||0;
+  $("#vg-tiles").innerHTML=
+      tile("Eventos analisados", fmtN(d.eventos), "registros do Zeek no período")
+    + tile("Ameaças detectadas", fmtN(tot("total")), ["critica","alta","media","baixa"].filter(k=>al[k]).map(k=>`${al[k].total} ${SEV_NOME[k].toLowerCase()}`).join(" · ")||"nenhuma")
+    + tile("Incidentes críticos", fmtN(crit), "alertas críticos em aberto", crit?`<span class="badge crit">✕ agir</span>`:`<span class="badge good">✓</span>`)
+    + tile("Em investigação", fmtN(d.hosts_investigacao), "máquinas com alerta em investigação")
+    + tile("IPs suspeitos", fmtN(d.ips_suspeitos.length), "externos em alertas altos/críticos")
+    + tile("Domínios suspeitos", fmtN(d.dominios_suspeitos.length), "consultados e em listas de ameaças");
+  // evolução (empilhado por severidade)
+  const mapa={}; d.evolucao.forEach(r=>{ (mapa[r.t] ||= {t:r.t})[r.severidade]=r.n; });
+  const ini=Math.floor((Date.now()/1000-vgHoras*3600)/d.passo)*d.passo, fim=Date.now()/1000, bks=[];
+  for(let t=ini; t<=fim; t+=d.passo) bks.push(mapa[t]||{t});
+  const ks=["critica","alta","media","baixa"];
+  graficoBarras($("#vg-evol"), bks, ks, ks.map(k=>SEV_COR[k]), ks.map(k=>SEV_NOME[k]),
+    {rotulo:(b,l)=>l?new Date(b.t*1000).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):fmtHora(b.t,d.passo)});
+  // MITRE: táticas na ordem da matriz
+  const tat={}; d.mitre.forEach(r=>{ const t=(tat[r.tatica_id] ||= {id:r.tatica_id,nome:r.tatica,total:0,tec:[]}); t.total+=r.alertas; t.tec.push(r); });
+  const tats=Object.values(tat).sort((a,b)=>a.id.localeCompare(b.id));
+  const ORD=["TA0043","TA0042","TA0001","TA0002","TA0003","TA0004","TA0005","TA0006","TA0007","TA0008","TA0009","TA0011","TA0010","TA0040"];
+  tats.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
+  listaBarras($("#vg-mitre"), tats, {valor:t=>t.total, rotulo:t=>`${esc(t.nome)} <span class="tq">${esc(t.id)}</span>`,
+    detalhe:t=>t.tec.slice(0,3).map(x=>`<a class="tq" href="${mitreUrl(x.tecnica_id)}" target="_blank" rel="noopener" title="${esc(x.tecnica)}">${esc(x.tecnica_id)}</a>${esc(x.tecnica)} (${x.alertas})`).join(" · "),
+    fmt:v=>fmtN(v)+" alerta"+(v>1?"s":""), cor:()=>"#a371f7", clique:t=>abrirDeteccoes({tatica:t.id, rotulo:"tática "+t.nome})});
+  // risco
+  $("#vg-risco").innerHTML = d.risco.length ? `<table><thead><tr><th>Máquina</th><th>Risco</th><th>Alertas</th><th>Última atividade</th></tr></thead><tbody>${d.risco.map(r=>{
+      const c=r.risco>=70?SEV_COR.critica:r.risco>=40?SEV_COR.alta:r.risco>=15?SEV_COR.media:SEV_COR.baixa;
+      return `<tr data-q="${esc(r.ip)}"><td>${ipLink(r.ip)}<div class="muted" style="font-size:11.5px">${esc([r.hostname,soTxt(r)].filter(Boolean).join(" · ")||"sem nome identificado")}</div></td><td><span class="meter"><i style="width:${r.risco}%;background:${c}"></i></span><b>${Math.round(r.risco)}</b></td><td class="num">${fmtN(r.alertas)}</td><td>${esc(ago(r.ultimo))} atrás</td></tr>`; }).join("")}</tbody></table>`
+    : `<div class="empty">Nenhuma máquina com risco no momento.</div>`;
+  $("#vg-risco").querySelectorAll("tr[data-q]").forEach(tr=>tr.onclick=e=>{ if(!e.target.closest("[data-ip]")) abrirDeteccoes({q:tr.dataset.q, rotulo:tr.dataset.q}); });
+  listaBarras($("#vg-princ"), d.principais, {valor:p=>p.alertas, rotulo:p=>`${sevDot(SEV_N[p.sev])}${esc(p.nome)}`,
+    detalhe:p=>`${fmtN(p.ocorrencias)} ocorrência(s) · ${fmtN(p.origens)} origem(ns)`, fmt:v=>fmtN(v)+" alerta"+(v>1?"s":""),
+    cor:p=>SEV_COR[SEV_N[p.sev]], clique:p=>abrirDeteccoes({regra:p.regra, rotulo:p.nome})});
+  desenharMapaComunicacoes($("#vg-mapa"), d.mapa);
+  $("#vg-crit").innerHTML = d.criticos_abertos.length ? `<div class="blist">${d.criticos_abertos.map(a=>`<div class="it" data-id="${a.id}"><div class="lb">${sevDot("critica")}${esc(a.nome)}</div><div class="vl">${esc(ago(a.ultimo))}</div><div class="muted" style="grid-column:1/3;font-size:12px">${esc(a.src||"")}${a.dst?" → "+esc(a.dst):""} · ${sttBadge(a.status)}</div></div>`).join("")}</div>`
+    : `<div class="empty">Nenhum incidente crítico em aberto.</div>`;
+  $("#vg-crit").querySelectorAll("[data-id]").forEach(x=>x.onclick=()=>openNdrAlerta(+x.dataset.id));
+  $("#vg-ips").innerHTML = d.ips_suspeitos.length ? `<div class="blist">${d.ips_suspeitos.map(i=>`<div class="it"><div class="lb">${sevDot(SEV_N[i.sev])}${ipLink(i.ip)} ${i.pais?isoPill(i.pais):""}${i.em_lista?' <span class="badge crit" style="font-size:10.5px;padding:0 6px">lista</span>':""}</div><div class="vl">${fmtN(i.alertas)}</div><div class="muted" style="grid-column:1/3;font-size:11.5px">${esc(i.org||"")}${i.org?" · ":""}${esc(i.ultimo_alerta||"")}</div></div>`).join("")}</div>`
+    : `<div class="empty">Nenhum IP externo em alertas altos/críticos.</div>`;
+  $("#vg-dom").innerHTML = d.dominios_suspeitos.length ? `<div class="blist">${d.dominios_suspeitos.map(x=>`<div class="it" data-dom="${esc(x.nome)}"><div class="lb mono">${esc(x.nome)}</div><div class="vl">${fmtN(x.consultas)} consulta(s)</div><div class="muted" style="grid-column:1/3;font-size:11.5px">${esc(x.fontes)} · confiança ${x.confianca} · ${esc(x.descricao||"")}</div></div>`).join("")}</div>`
+    : `<div class="empty">Nenhum domínio consultado está em listas de ameaças.</div>`;
+  $("#vg-dom").querySelectorAll("[data-dom]").forEach(x=>x.onclick=()=>abrirIntel(x.dataset.dom));
+}
+
+// mapa de comunicações: máquinas internas (esq.) -> países (dir.), espessura = volume
+function desenharMapaComunicacoes(el, links){
+  if(!links.length){ el.innerHTML=`<div class="empty">Sem tráfego para a internet no período.</div>`; return; }
+  const porSrc={}, porPais={};
+  links.forEach(l=>{ porSrc[l.src]=(porSrc[l.src]||0)+l.bytes; porPais[l.pais]=(porPais[l.pais]||0)+l.bytes; });
+  const srcs=Object.entries(porSrc).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
+  const paises=Object.entries(porPais).sort((a,b)=>b[1]-a[1]).slice(0,9).map(x=>x[0]);
+  const OUT="__outros", agg={};
+  links.forEach(l=>{ const s=srcs.includes(l.src)?l.src:OUT, p=paises.includes(l.pais)?l.pais:OUT; const k=s+"|"+p; (agg[k] ||= {s,p,bytes:0,conexoes:0}); agg[k].bytes+=l.bytes; agg[k].conexoes+=l.conexoes; });
+  const L=[...srcs, ...(Object.values(agg).some(a=>a.s===OUT)?[OUT]:[])], R=[...paises, ...(Object.values(agg).some(a=>a.p===OUT)?[OUT]:[])];
+  const W=760, rowH=26, H=Math.max(L.length,R.length)*rowH+20, xl=190, xr=W-190;
+  const yL=i=>14+i*(H-28)/Math.max(1,L.length-1||1)*(L.length>1?1:0)+ (L.length===1?(H-28)/2:0);
+  const yR=i=>14+i*(H-28)/Math.max(1,R.length-1||1)*(R.length>1?1:0)+ (R.length===1?(H-28)/2:0);
+  const maxB=Math.max(...Object.values(agg).map(a=>a.bytes));
+  const nome=s=>s===OUT?"outras máquinas":s, pnome=p=>p===OUT?"outros países":p==="??"?"país desconhecido":countryName(p)+" ("+p+")";
+  let g="";
+  Object.values(agg).sort((a,b)=>a.bytes-b.bytes).forEach(a=>{ const y1=yL(L.indexOf(a.s)), y2=yR(R.indexOf(a.p)), w=1+9*Math.sqrt(a.bytes/maxB);
+    g+=`<path class="lk" d="M${xl} ${y1} C ${(xl+xr)/2} ${y1}, ${(xl+xr)/2} ${y2}, ${xr} ${y2}" fill="none" stroke="#338ced" stroke-opacity="${0.18+0.5*a.bytes/maxB}" stroke-width="${w.toFixed(1)}" data-k="${esc(a.s+"|"+a.p)}"/>`; });
+  L.forEach((s,i)=>g+=`<text x="${xl-10}" y="${yL(i)+4}" text-anchor="end" fill="${s===OUT?"#6c6f76":"#e8e8e6"}" font-size="12" font-family="monospace" ${s!==OUT?`data-ip="${esc(s)}" style="cursor:pointer"`:""}>${esc(nome(s))}</text><text x="${xl-10}" y="${yL(i)+16}" text-anchor="end" fill="#6c6f76" font-size="10">${fmtB(porSrc[s]||Object.values(agg).filter(a=>a.s===s).reduce((t,a)=>t+a.bytes,0))}</text><circle cx="${xl}" cy="${yL(i)}" r="3.5" fill="#338ced"/>`);
+  R.forEach((p,i)=>g+=`<circle cx="${xr}" cy="${yR(i)}" r="3.5" fill="#338ced"/><text x="${xr+10}" y="${yR(i)+4}" fill="${p===OUT?"#6c6f76":"#e8e8e6"}" font-size="12">${esc(pnome(p))}</text><text x="${xr+10}" y="${yR(i)+16}" fill="#6c6f76" font-size="10">${fmtB(porPais[p]||Object.values(agg).filter(a=>a.p===p).reduce((t,a)=>t+a.bytes,0))}</text>`);
+  el.innerHTML=`<div class="chart"><svg viewBox="0 0 ${W} ${H+8}">${g}</svg></div>`;
+  el.querySelectorAll("path.lk").forEach(p=>{ const a=agg[p.dataset.k];
+    p.onmousemove=e=>{ p.setAttribute("stroke","#7fb6f5"); tipShow(e, `<b>${esc(nome(a.s))} → ${esc(pnome(a.p))}</b><br>${fmtB(a.bytes)} · ${fmtN(a.conexoes)} conexões`); };
+    p.onmouseleave=()=>{ p.setAttribute("stroke","#338ced"); tipHide(); }; });
+}
+
+// ------------------------------------------------------------------ detecções (gestão de alertas)
+const dt={horas:24, sev:new Set(), status:"abertos", origem:"", q:"", agrupar:"", regra:null, tatica:null, rotulo:null, offset:0, linhas:[], sel:new Set()};
+document.querySelectorAll("#dt-win button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#dt-win button").forEach(x=>x.classList.toggle("on",x===b)); dt.horas=+b.dataset.h; loadDeteccoes(); });
+document.querySelectorAll("#dt-agr button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#dt-agr button").forEach(x=>x.classList.toggle("on",x===b)); dt.agrupar=b.dataset.a; loadDeteccoes(); });
+$("#dt-status").onchange=()=>{ dt.status=$("#dt-status").value; loadDeteccoes(); };
+$("#dt-origem").onchange=()=>{ dt.origem=$("#dt-origem").value; loadDeteccoes(); };
+let dtQT=null; $("#dt-q").oninput=()=>{ clearTimeout(dtQT); dtQT=setTimeout(()=>{ dt.q=$("#dt-q").value.trim(); loadDeteccoes(); }, 400); };
+function abrirDeteccoes(f={}){
+  Object.assign(dt, {regra:f.regra||null, tatica:f.tatica||null, rotulo:f.rotulo||null, q:f.q||"", agrupar:"", status:f.status??"abertos"});
+  $("#dt-q").value=dt.q; $("#dt-status").value=dt.status;
+  document.querySelectorAll("#dt-agr button").forEach(x=>x.classList.toggle("on",x.dataset.a===""));
+  if(current==="deteccoes") loadDeteccoes(); else go("deteccoes");
+}
+function dtParams(extra={}){
+  const p=new URLSearchParams({horas:dt.horas, status:dt.status, ...extra});
+  if(dt.sev.size) p.set("severidade",[...dt.sev].join(","));
+  if(dt.origem) p.set("origem",dt.origem); if(dt.q) p.set("q",dt.q);
+  if(dt.regra) p.set("regra",dt.regra); if(dt.tatica) p.set("tatica",dt.tatica);
+  if(dt.agrupar) p.set("agrupar",dt.agrupar);
+  return p;
+}
+async function loadDeteccoes(mais){
+  novosAlertas=0; atualizarBadgeNovos();
+  if(!mais){ dt.offset=0; dt.linhas=[]; dt.sel.clear(); }
+  let d; try{ d=await api("/api/ndr/alertas?"+dtParams({offset:dt.offset, limit:100})); }
+  catch(e){ $("#dt-lista").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
+  // filtros de severidade com contagem
+  $("#dt-sev").innerHTML=["critica","alta","media","baixa"].map(k=>`<button class="fchip ${dt.sev.has(k)?"on":""}" data-s="${k}">${sevDot(k)}${SEV_NOME[k]} <b>${fmtN(d.facetas.severidade[k]||0)}</b></button>`).join("");
+  $("#dt-sev").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ dt.sev.has(b.dataset.s)?dt.sev.delete(b.dataset.s):dt.sev.add(b.dataset.s); loadDeteccoes(); });
+  $("#dt-extra").innerHTML=(dt.regra||dt.tatica)?`<button class="fchip on" id="dt-limpa">filtro: ${esc(dt.rotulo||dt.regra||dt.tatica)} ✕</button>`:"";
+  $("#dt-extra").innerHTML+=`<span class="muted" style="font-size:12px">${Object.entries(d.facetas.status).map(([k,v])=>`${STT_NOME[k]||k}: ${fmtN(v)}`).join(" · ")}</span>`;
+  if($("#dt-limpa")) $("#dt-limpa").onclick=()=>{ dt.regra=dt.tatica=dt.rotulo=null; loadDeteccoes(); };
+  if(d.grupos){ desenharGrupos(d); return; }
+  dt.linhas=dt.linhas.concat(d.linhas); dt.offset=dt.linhas.length;
+  if(!dt.linhas.length){ $("#dt-lista").innerHTML=`<div class="card empty">Nenhum alerta com esses filtros.</div>`; atualizarLote(); return; }
+  $("#dt-lista").innerHTML=`<div class="tablewrap"><table><thead><tr><th class="cb"><input type="checkbox" id="dt-all"></th><th>Severidade</th><th>Status</th><th>Alerta</th><th>Origem → destino</th><th class="num">Ocorr.</th><th>Última</th><th>Responsável</th><th>MITRE</th></tr></thead><tbody>${
+    dt.linhas.map(a=>`<tr data-id="${a.id}" class="${dt.sel.has(a.id)?"sel":""}"><td class="cb"><input type="checkbox" ${dt.sel.has(a.id)?"checked":""}></td><td>${sevBadge(a.severidade)}</td><td>${sttBadge(a.status)}</td>
+      <td class="al" style="white-space:normal;min-width:280px"><b>${esc(a.nome)}</b> <span class="tq">${a.origem==="ndr"?"NDR":"Zeek"}</span><div class="muted" style="font-size:12px">${esc(a.descricao||"")}</div></td>
+      <td>${ipLink(a.src)}${a.dst?` → ${ipLink(a.dst)}`:""}${a.porta!=null?`<span class="muted">:${a.porta}/${esc(a.proto||"")}</span>`:""}</td>
+      <td class="num">${fmtN(a.contagem)}</td><td title="${esc(fmtTs(a.ultimo))}">${esc(ago(a.ultimo))}</td><td>${esc(a.responsavel||"")}</td>
+      <td>${(a.tecnicas||[]).slice(0,3).map(t=>`<span class="tq">${esc(t)}</span>`).join("")}</td></tr>`).join("")}</tbody></table></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><span class="muted" style="font-size:12px">${fmtN(dt.linhas.length)} de ${fmtN(d.total)} alerta(s)</span>${dt.linhas.length<d.total?`<button class="btn" id="dt-mais">Mostrar mais</button>`:""}</div>`;
+  if($("#dt-mais")) $("#dt-mais").onclick=()=>loadDeteccoes(true);
+  $("#dt-all").onchange=e=>{ dt.linhas.forEach(a=>e.target.checked?dt.sel.add(a.id):dt.sel.delete(a.id)); loadDeteccoesSoTabela(); };
+  $("#dt-lista").querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=e=>{
+    const id=+tr.dataset.id;
+    if(e.target.closest("td.cb")){ const cb=tr.querySelector("input"); if(e.target!==cb) cb.checked=!cb.checked; cb.checked?dt.sel.add(id):dt.sel.delete(id); tr.classList.toggle("sel",cb.checked); atualizarLote(); return; }
+    if(e.target.closest("[data-ip]")) return;
+    openNdrAlerta(id); });
+  atualizarLote();
+}
+function loadDeteccoesSoTabela(){ $("#dt-lista").querySelectorAll("tr[data-id]").forEach(tr=>{ const on=dt.sel.has(+tr.dataset.id); tr.classList.toggle("sel",on); tr.querySelector("input").checked=on; }); atualizarLote(); }
+function desenharGrupos(d){
+  const g=d.grupos;
+  $("#dt-lista").innerHTML = g.length ? `<div class="tablewrap"><table><thead><tr><th>Severidade máx.</th><th>${dt.agrupar==="regra"?"Regra":"Origem"}</th><th class="num">Alertas</th><th class="num">Abertos</th><th class="num">Ocorrências</th><th class="num">Origens</th><th class="num">Destinos</th><th>Última</th></tr></thead><tbody>${
+    g.map((x,i)=>`<tr data-i="${i}"><td>${sevBadge(SEV_N[x.sev])}</td><td class="al"><b>${dt.agrupar==="regra"?esc(x.nome):ipLink(x.chave)}</b>${dt.agrupar==="regra"?`<div class="muted mono" style="font-size:11px">${esc(x.chave)}</div>`:""}</td><td class="num">${fmtN(x.alertas)}</td><td class="num">${fmtN(x.abertos)}</td><td class="num">${fmtN(x.ocorrencias)}</td><td class="num">${fmtN(x.origens)}</td><td class="num">${fmtN(x.destinos)}</td><td>${esc(ago(x.ultimo))}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="card empty">Nenhum alerta com esses filtros.</div>`;
+  $("#dt-lista").querySelectorAll("tr[data-i]").forEach(tr=>tr.onclick=e=>{ if(e.target.closest("[data-ip]")) return; const x=g[+tr.dataset.i];
+    abrirDeteccoes(dt.agrupar==="regra"?{regra:x.chave, rotulo:x.nome, status:dt.status}:{q:x.chave, rotulo:x.chave, status:dt.status}); });
+  atualizarLote();
+}
+function atualizarLote(){
+  const n=dt.sel.size, el=$("#dt-lote");
+  el.classList.toggle("hidden", !n);
+  if(!n) return;
+  el.innerHTML=`<b>${n} selecionado(s)</b><span style="flex:1"></span>
+    <button class="btn" data-st="em_investigacao">Em investigação</button><button class="btn" data-st="confirmado">Confirmar</button>
+    <button class="btn" data-st="falso_positivo">Falso positivo</button><button class="btn" data-st="mitigado">Mitigado</button><button class="btn" data-st="encerrado">Encerrar</button>
+    <button class="btn" data-resp="1">Assumir</button><button class="btn primary" data-inv="nova">Abrir investigação</button><button class="btn" data-inv="add">Adicionar à investigação…</button><button class="btn" data-limpa="1">Limpar seleção</button>`;
+  el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+    if(b.dataset.limpa){ dt.sel.clear(); loadDeteccoesSoTabela(); return; }
+    if(b.dataset.inv){ const ids=[...dt.sel]; const prim=dt.linhas.find(a=>a.id===ids[0]);
+      return b.dataset.inv==="nova" ? novaInvestigacao(ids, prim?`${prim.nome}${prim.src?" — "+prim.src:""}`:"") : adicionarAInvestigacao(ids); }
+    const corpo={ids:[...dt.sel]}; if(b.dataset.st) corpo.status=b.dataset.st; if(b.dataset.resp) corpo.responsavel=$("#who").textContent;
+    try{ const r=await api("/api/ndr/alertas/lote",{method:"POST",body:JSON.stringify(corpo)}); toast(`${r.alterados} alerta(s) atualizado(s).`); loadDeteccoes(); }
+    catch(e){ toast(e.message,true); } });
+}
+
+// detalhe do alerta
+async function openNdrAlerta(id){
+  const dr=$("#drawer"); dr.className="drawer wide"; dr.innerHTML=`<div class="muted">Carregando…</div>`;
+  let d; try{ d=await api("/api/ndr/alertas/"+id); }catch(e){ dr.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+  const a=d.alerta, ativos=Object.fromEntries(d.ativos.map(x=>[x.ip,x]));
+  const quem=ip=>{ if(!ip) return "—"; const at=ativos[ip], g=d.geo[ip];
+    return ipLink(ip)+(at?` <span class="muted">${esc([at.hostname,soTxt(at)].filter(Boolean).join(" · "))}${at.risco?` · risco ${Math.round(at.risco)}`:""}</span>`:"")+(g?` <span class="muted">${g.pais?isoPill(g.pais):""}${esc(g.org||"")}</span>`:""); };
+  const ev=(a.evidencias||[]).slice(-6).reverse();
+  const evHtml=ev.map(e=>`<div class="ev">${Object.entries(e).map(([k,v])=>`<div><b>${esc(k==="ts"?"quando":k)}:</b> ${esc(k==="ts"?fmtTs(v):fmtEv(v))}</div>`).join("")}</div>`).join("");
+  const enr=a.enriquecimento?Object.entries(a.enriquecimento).map(([ip,r])=>`<div class="ev"><b>${esc(ip)}</b> ${r.malicioso?'<span class="badge crit">malicioso</span>':'<span class="badge mute">sem registro</span>'}<div class="muted" style="font-size:12px">${Object.entries(r.externos||{}).map(([p,x])=>`${esc(p)}: ${esc(x.pontuacao!=null?"pontuação "+x.pontuacao:x.encontrado?"encontrado":x.erro?"erro":"nada")}`).join(" · ")}</div></div>`).join(""):"";
+  dr.innerHTML=`
+    <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+      <div>${sevBadge(a.severidade)} ${sttBadge(a.status)} <span class="tq">${a.origem==="ndr"?"engine NDR":"Zeek"}</span> <span class="muted" style="font-size:12px">#${a.id}</span>
+        <h1 style="margin:8px 0 2px">${esc(a.nome)}</h1><div class="muted mono" style="font-size:11.5px">${esc(a.regra)}</div></div>
+      <button class="btn" onclick="$('#drawer').classList.add('hidden')">Fechar</button></div>
+    <p style="margin:10px 0">${esc(a.descricao||"")}</p>
+    ${a.regra_descricao&&a.regra_descricao!==a.descricao?`<p class="muted" style="font-size:13px;margin-top:0">${esc(a.regra_descricao)}</p>`:""}
+    <table style="margin-bottom:8px"><tbody>
+      <tr><th style="width:150px">Origem</th><td>${quem(a.src)}</td></tr>
+      <tr><th>Destino</th><td>${quem(a.dst)}${a.porta!=null?` <span class="muted">porta ${a.porta}/${esc(a.proto||"")}</span>`:""}</td></tr>
+      <tr><th>Ocorrências</th><td>${fmtN(a.contagem)} · primeira ${esc(fmtTs(a.primeiro))} · última ${esc(fmtTs(a.ultimo))}</td></tr>
+      <tr><th>Categoria</th><td>${esc(a.categoria||"—")}</td></tr>
+      <tr><th>MITRE ATT&CK</th><td>${(a.mitre||[]).length?a.mitre.map(m=>`<div><span class="muted">${esc(m.tatica)} (${esc(m.tatica_id)}) ›</span> <a class="tq" href="${mitreUrl(m.subtecnica_id||m.tecnica_id)}" target="_blank" rel="noopener">${esc(m.subtecnica_id||m.tecnica_id)}</a>${esc(m.tecnica)}${m.subtecnica?" › "+esc(m.subtecnica):""}</div>`).join(""):'<span class="muted">não se aplica</span>'}</td></tr>
+    </tbody></table>
+    ${a.recomendacao?`<div class="rec"><b>Recomendação de investigação</b><br>${esc(a.recomendacao)}</div>`:""}
+    <div class="row" style="margin:8px 0 14px">
+      ${a.incidente_id?`<button class="btn primary" id="na-inv">Investigação #${a.incidente_id}</button>`:`<button class="btn so-escrita" id="na-nova">Abrir investigação</button><button class="btn so-escrita" id="na-add">Adicionar à investigação…</button>`}
+      <button class="btn" id="na-pk">⇅ Pacotes</button>
+      <button class="btn so-escrita" id="na-exc">⊘ Não alertar mais…</button>
+      ${[a.src,a.dst].filter(ip=>ip&&!ativos[ip]).map(ip=>`<button class="btn" data-intel="${esc(ip)}">Consultar ${esc(ip)}</button>`).join("")}
+      ${a.uids&&a.uids.length?`<button class="btn" id="na-uid">Registros da conexão</button>`:""}
+    </div>
+    <div class="card" style="padding:12px;margin-bottom:14px" id="na-resposta"><h2 style="margin-bottom:6px">Resposta</h2><div class="muted">Carregando recomendações…</div></div>
+    <div class="card so-escrita" style="padding:12px;margin-bottom:14px">
+      <h2 style="margin-bottom:8px">Tratamento</h2>
+      <div class="row">
+        <select id="na-st">${Object.entries(STT_NOME).map(([k,v])=>`<option value="${k}" ${k===a.status?"selected":""}>${v}</option>`).join("")}</select>
+        <input type="text" id="na-resp" placeholder="responsável" value="${esc(a.responsavel||"")}" style="width:160px">
+        <button class="btn" onclick="$('#na-resp').value=$('#who').textContent">Assumir</button>
+      </div>
+      <textarea id="na-nota" placeholder="Anotação (o que foi verificado, conclusão…)" style="width:100%;margin-top:8px;min-height:60px;background:var(--bg);border:1px solid var(--line-2);border-radius:7px;padding:8px"></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" id="na-salvar">Salvar</button></div>
+    </div>
+    ${enr?`<h2>Inteligência de ameaças</h2>${enr}`:""}
+    <h2>Evidências ${a.evidencias&&a.evidencias.length>6?`<span class="h2note">6 mais recentes de ${a.evidencias.length}</span>`:""}</h2>${evHtml||'<div class="empty">Sem evidências registradas.</div>'}
+    <h2 style="margin-top:14px">Alertas relacionados <span class="h2note">mesmos IPs, ±24 h</span></h2>
+    ${d.relacionados.length?`<div class="blist">${d.relacionados.map(r=>`<div class="it" data-id="${r.id}"><div class="lb">${sevDot(r.severidade)}${esc(r.nome)}</div><div class="vl">${esc(ago(r.ultimo))}</div><div class="muted" style="grid-column:1/3;font-size:12px">${esc(r.src||"")}${r.dst?" → "+esc(r.dst):""} · ${sttBadge(r.status)}</div></div>`).join("")}</div>`:'<div class="empty">Nenhum.</div>'}
+    <h2 style="margin-top:14px">Histórico</h2>
+    <div class="hist">${d.historico.length?d.historico.map(h=>`<div><span class="muted">${esc(fmtTs(h.ts))} · ${esc(h.usuario)}</span><br>${h.campo==="nota"?`📝 ${esc(h.para)}`:h.campo.startsWith("resposta")?`⛨ ${esc(h.campo)}: ${esc(h.para)}`:`${esc(h.campo==="status"?"status":"responsável")}: ${esc(h.campo==="status"?(STT_NOME[h.de]||h.de||"—"):(h.de||"—"))} → <b>${esc(h.campo==="status"?(STT_NOME[h.para]||h.para):(h.para||"—"))}</b>`}</div>`).join(""):'<div class="muted">Sem alterações.</div>'}</div>`;
+  dr.classList.remove("hidden");
+  $("#na-salvar").onclick=async()=>{
+    try{ const r=await api("/api/ndr/alertas/"+id,{method:"PATCH",body:JSON.stringify({status:$("#na-st").value, responsavel:$("#na-resp").value, nota:$("#na-nota").value})});
+      toast(r.mudancas.length?"Alerta atualizado.":"Nada mudou."); openNdrAlerta(id); if(current==="deteccoes") loadDeteccoes(); }
+    catch(e){ toast(e.message,true); } };
+  if($("#na-inv")) $("#na-inv").onclick=()=>{ dr.classList.add("hidden"); pendInvest=a.incidente_id; current==="invest"?abrirInvestigacao(a.incidente_id):go("invest"); };
+  if($("#na-nova")) $("#na-nova").onclick=()=>novaInvestigacao([a.id], `${a.nome}${a.src?" — "+a.src:""}`);
+  if($("#na-add")) $("#na-add").onclick=()=>adicionarAInvestigacao([a.id]);
+  $("#na-pk").onclick=()=>pkDeAlerta({ts:a.ultimo, uid:(a.uids||[])[0], src:a.src, dst:a.dst, p:a.porta, note:a.regra});
+  $("#na-exc").onclick=()=>novaExcecao({alerta:a, ativos});
+  if($("#na-uid")) $("#na-uid").onclick=()=>{ dr.classList.add("hidden"); pivot(a.uids[0]); };
+  dr.querySelectorAll("[data-intel]").forEach(b=>b.onclick=()=>abrirIntel(b.dataset.intel));
+  dr.querySelectorAll(".blist [data-id]").forEach(x=>x.onclick=()=>openNdrAlerta(+x.dataset.id));
+  carregarResposta(a);
+}
+
+// consulta de inteligência (local sempre; externa só com clique explícito)
+async function abrirIntel(valor){
+  modal(`<div class="row" style="justify-content:space-between"><h1 style="margin:0">Consultar indicador</h1><button class="btn" onclick="closeModal()">Fechar</button></div>
+    <form class="row" style="margin:12px 0" id="in-form"><input type="text" id="in-v" value="${esc(valor||"")}" placeholder="IP, domínio ou hash" style="flex:1"><button class="btn primary">Consultar base local</button><button type="button" class="btn" id="in-ext">Consultar serviços externos</button></form>
+    <p class="muted" style="font-size:12px;margin:0 0 10px">A consulta externa envia o valor ao AbuseIPDB/abuse.ch e fica registrada em seu nome. IPs internos e domínios internos nunca são enviados.</p>
+    <div id="in-res"></div>`, true);
+  const run=async ext=>{ const v=$("#in-v").value.trim(); if(!v) return; $("#in-res").innerHTML=`<div class="muted">Consultando…</div>`;
+    try{ const r=await api(`/api/ndr/intel?valor=${encodeURIComponent(v)}&externa=${ext?1:0}`);
+      const loc=r.locais.length?`<table><thead><tr><th>Indicador</th><th>Fonte</th><th>Confiança</th><th>Descrição</th><th>Válido até</th></tr></thead><tbody>${r.locais.map(i=>`<tr><td class="mono">${esc(i.valor)}</td><td>${esc(i.fonte)}</td><td class="num">${i.confianca}</td><td style="white-space:normal">${esc(i.descricao||"")}</td><td>${i.valido?esc(new Date(i.expira).toLocaleDateString("pt-BR")):'<span class="muted">vencido</span>'}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">Não está em nenhuma lista local.</div>`;
+      const ex=Object.entries(r.externos).map(([p,x])=>`<div class="ev"><b>${esc(p)}</b>${x._cache?' <span class="muted">(cache)</span>':""} ${x.malicioso?'<span class="badge crit">malicioso</span>':x.erro?'<span class="badge warn">erro</span>':'<span class="badge good">sem registro</span>'}<pre class="out" style="max-height:180px;margin-top:6px">${esc(JSON.stringify(x,null,1))}</pre></div>`).join("");
+      $("#in-res").innerHTML=`<h2>Base local</h2>${loc}${ex?`<h2 style="margin-top:12px">Serviços externos</h2>${ex}`:""}${r.avisos.length?`<p class="muted" style="font-size:12.5px">${r.avisos.map(esc).join("<br>")}</p>`:""}`; }
+    catch(e){ $("#in-res").innerHTML=`<p class="err">${esc(e.message)}</p>`; } };
+  $("#in-form").onsubmit=e=>{ e.preventDefault(); run(false); };
+  $("#in-ext").onclick=()=>run(true);
+  if(valor) run(false);
+}
+
+// ------------------------------------------------------------------ tempo real (WebSocket)
+let ws=null, novosAlertas=0, wsTent=0;
+function atualizarBadgeNovos(){ const b=$("#nav-novos"); b.textContent=novosAlertas; b.classList.toggle("hidden", !novosAlertas || current==="deteccoes"); }
+function conectarTempoReal(){
+  if(!ndrDisponivel || (ws && ws.readyState<2)) return;
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/api/ndr/eventos");
+  ws.onopen=()=>{ wsTent=0; $("#dt-live").className="live on"; };
+  ws.onclose=()=>{ $("#dt-live").className="live off"; setTimeout(conectarTempoReal, Math.min(60000, 2000*2**(wsTent++))); };
+  ws.onmessage=e=>{ let a; try{ a=JSON.parse(e.data); }catch(_){ return; }
+    novosAlertas++; atualizarBadgeNovos();
+    if(a.severidade==="critica"||a.severidade==="alta") toast(`Novo alerta ${a.severidade==="critica"?"crítico":"alto"}: ${a.nome}${a.src?" ("+a.src+")":""}`, a.severidade==="critica");
+    if(current==="deteccoes"){ clearTimeout(dtQT); dtQT=setTimeout(()=>{ if(!dt.sel.size && dt.linhas.length<=100) loadDeteccoes(); }, 1500); }
+    if(current==="visao") loadVisao(true); };
+}
+setInterval(()=>{ if(ws&&ws.readyState===1) ws.send("ping"); }, 30000);
+
+// ------------------------------------------------------------------ monitoramento
+async function loadMonit(){
+  const f=new FormData($("#mn-form")), p=new URLSearchParams();
+  for(const [k,v] of f.entries()) if(String(v).trim()) p.set(k,String(v).trim());
+  $("#mn-tiles").innerHTML=`<div class="muted">Carregando…</div>`;
+  let d; try{ d=await api("/api/ndr/monitoramento?"+p); }
+  catch(e){ $("#mn-tiles").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
+  if(d.vazio){ $("#mn-tiles").innerHTML=`<div class="card empty">${esc(d.motivo)}</div>`; return; }
+  const t=d.totais;
+  $("#mn-tiles").innerHTML=tile("Conexões", fmtN(t.conexoes), `${fmtN(t.falhas)} sem resposta/recusadas`)
+    + tile("Volume", fmtB(t.bytes), "total no período")
+    + tile("IPs internos", fmtN(t.ips_internos), "distintos")
+    + tile("IPs externos", fmtN(t.ips_externos), "distintos")
+    + tile("Saída (upload)", fmtB(t.saida), "interno → internet")
+    + tile("Entrada (download)", fmtB(t.entrada), "internet → interno")
+    + tile("Tráfego interno", fmtB(t.interno), "entre máquinas da rede");
+  const serie=d.serie.map(s=>({...s, ok:s.conexoes-s.falhas}));
+  graficoBarras($("#mn-conn"), serie, ["ok","falhas"], ["#338ced","#7d8088"], ["Respondidas","Sem resposta/recusadas"],
+    {rotulo:(b,l)=>l?new Date(b.t*1000).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):fmtHora(b.t,3600)});
+  graficoLinhas($("#mn-traf"), d.serie, [{k:"saida",nome:"Saída (upload)",cor:SERIE_COR[0]},{k:"entrada",nome:"Entrada (download)",cor:SERIE_COR[1]}],
+    {fmt:v=>fmtB(v), rotulo:(b,l)=>l?new Date(b.t*1000).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):fmtHora(b.t,3600)});
+  const filtrar=(campo,valor)=>{ $("#mn-form")[campo].value=valor; loadMonit(); };
+  listaBarras($("#mn-proto"), d.protocolos, {valor:x=>x.conexoes, rotulo:x=>esc(x.chave), detalhe:x=>fmtB(x.bytes),
+    clique:x=>!x.chave.includes(" ")&&filtrar("servico",x.chave)});
+  listaBarras($("#mn-portas"), d.portas, {valor:x=>x.conexoes, rotulo:x=>`<span class="mono">${esc(x.chave)}</span> ${x.servico?`<span class="muted">${esc(x.servico)}</span>`:""}`,
+    detalhe:x=>`${fmtB(x.bytes)} · ${fmtN(x.origens)} origem(ns)`, clique:x=>{ const [po,pr]=x.chave.split("/"); $("#mn-form").proto.value=pr; filtrar("porta",po); }});
+  listaBarras($("#mn-hosts"), d.hosts, {valor:x=>x.bytes, fmt:fmtB, rotulo:x=>ipLink(x.chave, x.hostname), detalhe:x=>fmtN(x.conexoes)+" conexões",
+    clique:x=>filtrar("src",x.chave)});
+  $("#mn-susp").innerHTML = d.suspeitas.length ? `<div class="tablewrap" style="max-height:360px"><table><thead><tr><th>Severidade</th><th>Origem</th><th>Destino</th><th>Porta</th><th class="num">Conexões</th><th class="num">Volume</th><th>Alerta</th></tr></thead><tbody>${
+      d.suspeitas.map(s=>`<tr data-q="${esc(s.src)}"><td>${sevBadge(SEV_N[s.sev])}</td><td>${ipLink(s.src,s.src_nome)}</td><td>${ipLink(s.dst,s.dst_nome)}</td><td class="mono">${s.dport}/${esc(s.proto)}</td><td class="num">${fmtN(s.conexoes)}</td><td class="num">${fmtB(s.bytes)}</td><td style="white-space:normal">${esc(s.alerta||"")}${s.alertas>1?` <span class="muted">+${s.alertas-1}</span>`:""}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">Nenhuma conversa com alerta neste recorte.</div>`;
+  $("#mn-susp").querySelectorAll("tr[data-q]").forEach(tr=>tr.onclick=e=>{ if(!e.target.closest("[data-ip]")) abrirDeteccoes({q:tr.dataset.q, rotulo:tr.dataset.q, status:""}); });
+  $("#mn-anorm").innerHTML = d.anormais.length ? `<table><thead><tr><th>Máquina</th><th>Risco</th><th>Detecções</th><th>Última</th></tr></thead><tbody>${
+      d.anormais.map(a=>`<tr data-q="${esc(a.ip)}"><td>${ipLink(a.ip,a.hostname)}</td><td class="num">${Math.round(a.risco)}</td><td style="white-space:normal">${a.deteccoes.map(esc).join(" · ")}</td><td>${esc(ago(a.ultimo))}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty">Nenhuma máquina com comportamento anormal no período.</div>`;
+  $("#mn-anorm").querySelectorAll("tr[data-q]").forEach(tr=>tr.onclick=e=>{ if(!e.target.closest("[data-ip]")) abrirDeteccoes({q:tr.dataset.q, rotulo:tr.dataset.q, status:""}); });
+}
+
+async function iniciarNdr(){
+  try{ const e=await api("/api/ndr/estado"); ndrDisponivel=!!e.disponivel; }catch(_){ ndrDisponivel=false; }
+  document.querySelectorAll("nav .tab.ndr").forEach(b=>b.classList.toggle("hidden", !ndrDisponivel));
+  if(ndrDisponivel){ agendarVisao(); conectarTempoReal(); contarPendentes(); }
+  return ndrDisponivel;
+}
+
+let pendInvest=null;
+// ------------------------------------------------------------------ investigações (incidentes)
+let invAtual=null;
+$("#inv-status").onchange=()=>loadInvest();
+let invQT=null; $("#inv-q").oninput=()=>{ clearTimeout(invQT); invQT=setTimeout(loadInvest,400); };
+async function loadInvest(){
+  $("#inv-det-view").classList.add("hidden"); $("#inv-lista-view").classList.remove("hidden"); invAtual=null;
+  const p=new URLSearchParams({status:$("#inv-status").value}); if($("#inv-q").value.trim()) p.set("q",$("#inv-q").value.trim());
+  let d; try{ d=await api("/api/ndr/incidentes?"+p); }catch(e){ $("#inv-lista").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
+  $("#inv-lista").innerHTML = d.incidentes.length ? `<div class="tablewrap"><table><thead><tr><th>#</th><th>Severidade</th><th>Status</th><th>Título</th><th>Responsável</th><th class="num">Alertas</th><th class="num">IPs</th><th>Período dos eventos</th><th>Atualizada</th></tr></thead><tbody>${
+    d.incidentes.map(i=>`<tr data-id="${i.id}"><td class="num">${i.id}</td><td>${sevBadge(i.severidade)}</td><td>${sttBadge(i.status)}</td><td class="al"><b>${esc(i.titulo)}</b><div class="muted" style="font-size:11.5px">aberta por ${esc(i.criado_por)} em ${esc(fmtTs(i.criado))}</div></td><td>${esc(i.responsavel||"")}</td><td class="num">${fmtN(i.alertas)}</td><td class="num">${fmtN(i.ips)}</td><td>${i.inicio?esc(fmtTs(i.inicio))+" → "+esc(fmtTs(i.fim)):'<span class="muted">—</span>'}</td><td>${esc(ago(i.atualizado))}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="card empty">Nenhuma investigação ${$("#inv-status").value==="abertos"?"aberta":"com esse filtro"}. Abra uma a partir dos alertas na aba Detecções (selecione e clique em "Abrir investigação").</div>`;
+  $("#inv-lista").querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>abrirInvestigacao(+tr.dataset.id));
+}
+function novaInvestigacao(ids, tituloSugerido){
+  modal(`<h1 style="margin-top:0">Nova investigação</h1>
+    <label class="muted" style="font-size:12px">Título</label><input type="text" id="ni-t" style="width:100%;margin:4px 0 10px" value="${esc(tituloSugerido||"")}">
+    <label class="muted" style="font-size:12px">Descrição (o que se sabe até agora)</label><textarea id="ni-d" class="ed" style="margin-top:4px"></textarea>
+    <p class="muted" style="font-size:12.5px">${ids.length?`${ids.length} alerta(s) serão vinculados e marcados como "em investigação".`:"Sem alertas por enquanto: adicione depois pela própria investigação."}</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="ni-ok">Abrir investigação</button></div>`);
+  $("#ni-t").focus();
+  $("#ni-ok").onclick=async()=>{ try{ const r=await api("/api/ndr/incidentes",{method:"POST",body:JSON.stringify({titulo:$("#ni-t").value,descricao:$("#ni-d").value,alertas:ids})});
+    closeModal(); $("#drawer").classList.add("hidden"); dt.sel.clear(); toast(`Investigação #${r.id} aberta.`); pendInvest=r.id; go("invest"); }catch(e){ toast(e.message,true); } };
+}
+async function adicionarAInvestigacao(ids){
+  let d; try{ d=await api("/api/ndr/incidentes?status=abertos"); }catch(e){ return toast(e.message,true); }
+  if(!d.incidentes.length) return novaInvestigacao(ids);
+  modal(`<h1 style="margin-top:0">Adicionar ${ids.length} alerta(s) a uma investigação</h1><div class="blist">${d.incidentes.map(i=>`<div class="it" data-id="${i.id}"><div class="lb">${sevDot(i.severidade)}#${i.id} ${esc(i.titulo)}</div><div class="vl">${fmtN(i.alertas)} alertas</div></div>`).join("")}</div>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn" id="aa-nova">Nova investigação…</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+  $("#modal").querySelectorAll("[data-id]").forEach(x=>x.onclick=async()=>{ try{ const r=await api(`/api/ndr/incidentes/${x.dataset.id}/alertas`,{method:"POST",body:JSON.stringify({adicionar:ids})});
+    closeModal(); dt.sel.clear(); toast(`${r.adicionados} alerta(s) adicionados à investigação #${x.dataset.id}.`); if(current==="deteccoes") loadDeteccoes(); if(invAtual==+x.dataset.id) abrirInvestigacao(invAtual); }catch(e){ toast(e.message,true); } });
+  $("#aa-nova").onclick=()=>novaInvestigacao(ids);
+}
+const TL_COR={alerta:null,recorrencia:null,nota:"#338ced",mudanca:"#6c6f76"};
+async function abrirInvestigacao(id){
+  invAtual=id;
+  $("#inv-lista-view").classList.add("hidden"); const v=$("#inv-det-view"); v.classList.remove("hidden"); v.innerHTML=`<div class="muted">Carregando…</div>`;
+  let d; try{ d=await api("/api/ndr/incidentes/"+id); }catch(e){ v.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+  const i=d.incidente;
+  v.innerHTML=`
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><button class="btn" onclick="loadInvest()">← Investigações</button>
+        <h1 style="margin:12px 0 2px">#${i.id} · <span id="iv-tit">${esc(i.titulo)}</span></h1>
+        <p class="sub">${sevBadge(i.severidade)} ${sttBadge(i.status)} · aberta por ${esc(i.criado_por)} em ${esc(fmtTs(i.criado))}${d.periodo.inicio?` · eventos de ${esc(fmtTs(d.periodo.inicio))} a ${esc(fmtTs(d.periodo.fim))}`:""}</p></div>
+      <div class="row"><a class="btn" href="/api/ndr/incidentes/${id}/relatorio" download>⬇ Relatório (HTML)</a><a class="btn" href="/api/ndr/incidentes/${id}/relatorio?formato=json" download>JSON</a><button class="btn" id="iv-add">Adicionar alertas…</button></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>Tratamento</h2>
+        <div class="row" style="margin-bottom:8px">
+          <input type="text" id="iv-t" value="${esc(i.titulo)}" style="flex:1">
+          <select id="iv-sev">${["critica","alta","media","baixa"].map(k=>`<option value="${k}" ${k===i.severidade?"selected":""}>${SEV_NOME[k]}</option>`).join("")}</select>
+          <select id="iv-st">${Object.entries(STT_NOME).map(([k,n])=>`<option value="${k}" ${k===i.status?"selected":""}>${n}</option>`).join("")}</select>
+          <input type="text" id="iv-resp" value="${esc(i.responsavel||"")}" placeholder="responsável" style="width:130px">
+        </div>
+        <label class="muted" style="font-size:12px">Descrição</label><textarea id="iv-desc" class="ed">${esc(i.descricao||"")}</textarea>
+        <label class="muted" style="font-size:12px">Conclusão</label><textarea id="iv-conc" class="ed" placeholder="O que aconteceu, impacto, ações tomadas…">${esc(i.conclusao||"")}</textarea>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><label class="muted" style="font-size:12.5px"><input type="checkbox" id="iv-prop"> aplicar o status também aos ${d.alertas.length} alerta(s)</label><button class="btn primary" id="iv-salvar">Salvar</button></div>
+      </div>
+      <div class="card">
+        <h2>Notas do analista</h2>
+        <textarea id="iv-nota" class="ed" placeholder="Registre o que foi verificado…"></textarea>
+        <div class="row" style="justify-content:flex-end;margin:6px 0 10px"><button class="btn" id="iv-nota-ok">Adicionar nota</button></div>
+        <h2>MITRE ATT&CK</h2>
+        ${d.mitre.length?d.mitre.map(m=>`<div style="font-size:12.5px;margin-bottom:3px"><span class="muted">${esc(m.tatica)} ›</span> <a class="tq" href="${mitreUrl(m.subtecnica_id||m.tecnica_id)}" target="_blank" rel="noopener">${esc(m.subtecnica_id||m.tecnica_id)}</a>${esc(m.subtecnica||m.tecnica)} <span class="muted">(${m.alertas})</span></div>`).join(""):'<div class="empty">Nenhuma técnica.</div>'}
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h2>Linha do tempo</h2><div class="tl" style="max-height:520px;overflow:auto">${d.linha_do_tempo.map(x=>`<div class="ti" style="--c:${TL_COR[x.tipo]||SEV_COR[x.severidade]||"#6c6f76"}"><div class="q">${esc(fmtTs(x.ts))}${x.usuario?" · "+esc(x.usuario):""}</div>${x.tipo==="alerta"||x.tipo==="recorrencia"?`<a href="#" data-al="${x.id}">${esc(x.texto)}</a>${x.src?` <span class="muted mono" style="font-size:11.5px">${esc(x.src)}${x.dst?" → "+esc(x.dst):""}</span>`:""}`:x.tipo==="nota"?`📝 ${esc(x.texto)}`:`<span class="muted">${esc(x.texto)}</span>`}</div>`).join("")||'<div class="empty">Vazia.</div>'}</div></div>
+      <div>
+        <div class="card"><h2>Máquinas internas</h2>${d.hosts.length?`<table><tbody>${d.hosts.map(h=>`<tr data-at="${esc(h.ip)}"><td>${ipLink(h.ip)}</td><td class="al">${esc(h.hostname||"")} <span class="muted">${esc(soTxt(h))}</span></td><td class="muted">${esc(Object.keys(h.usuarios||{}).slice(0,3).join(", "))}</td><td>${h.risco?`risco ${Math.round(h.risco)}`:""}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">Nenhuma.</div>'}</div>
+        <div class="card" style="margin-top:14px"><h2>IPs externos</h2>${d.ips_externos.length?`<table><tbody>${d.ips_externos.map(x=>`<tr><td>${ipLink(x.ip)} ${x.pais?isoPill(x.pais):""}</td><td class="al">${esc(x.org||"")}</td><td class="al">${x.indicadores.map(z=>`<span class="badge crit" style="font-size:10.5px">${esc(z.fonte)} ${z.confianca}</span>`).join(" ")||'<span class="muted">sem listas</span>'}</td><td><button class="btn" data-intel="${esc(x.ip)}" style="padding:3px 8px">consultar</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">Nenhum.</div>'}</div>
+        <div class="card" style="margin-top:14px"><h2>Domínios</h2>${d.dominios.length?`<table><tbody>${d.dominios.map(x=>`<tr><td class="mono">${esc(x.nome)}</td><td class="al muted">${esc(x.origem)}</td><td><button class="btn" data-intel="${esc(x.nome)}" style="padding:3px 8px">consultar</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">Nenhum identificado.</div>'}</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Alertas (${d.alertas.length})</h2>${d.alertas.length?`<div class="tablewrap" style="border:0"><table><thead><tr><th>Sev.</th><th>Status</th><th>Alerta</th><th>Origem → destino</th><th class="num">Ocorr.</th><th>Primeira</th><th>Última</th><th></th></tr></thead><tbody>${d.alertas.map(a=>`<tr data-id="${a.id}"><td>${sevBadge(a.severidade)}</td><td>${sttBadge(a.status)}</td><td class="al"><b>${esc(a.nome)}</b><div class="muted" style="font-size:12px">${esc((a.descricao||"").slice(0,160))}</div></td><td>${ipLink(a.src)}${a.dst?" → "+ipLink(a.dst):""}${a.porta!=null?`<span class="muted">:${a.porta}</span>`:""}</td><td class="num">${fmtN(a.contagem)}</td><td>${esc(fmtTs(a.primeiro))}</td><td>${esc(fmtTs(a.ultimo))}</td><td><button class="btn" data-rm="${a.id}" style="padding:3px 8px" title="tirar da investigação">✕</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Nenhum alerta vinculado.</div>'}</div>
+    <div class="card" style="margin-top:14px"><h2>Conexões entre os IPs envolvidos <span class="h2note">resumo por hora, ±1 h do período</span></h2>${d.conexoes.length?`<div class="tablewrap" style="border:0;max-height:320px"><table><thead><tr><th>Origem</th><th>Destino</th><th>Porta</th><th>Serviço</th><th class="num">Conexões</th><th class="num">Enviado</th><th class="num">Recebido</th><th>De</th><th>Até</th></tr></thead><tbody>${d.conexoes.map(c=>`<tr><td>${ipLink(c.src)}</td><td>${ipLink(c.dst)}</td><td class="mono">${c.dport}/${esc(c.proto)}</td><td>${esc(c.servico||"")}</td><td class="num">${fmtN(c.conexoes)}</td><td class="num">${fmtB(c.bytes_env)}</td><td class="num">${fmtB(c.bytes_rec)}</td><td>${esc(fmtTs(c.inicio))}</td><td>${esc(fmtTs(c.fim))}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Nenhuma conexão registrada entre os IPs envolvidos.</div>'}</div>`;
+  $("#iv-salvar").onclick=async()=>{ try{ const r=await api("/api/ndr/incidentes/"+id,{method:"PATCH",body:JSON.stringify({titulo:$("#iv-t").value,severidade:$("#iv-sev").value,status:$("#iv-st").value,responsavel:$("#iv-resp").value,descricao:$("#iv-desc").value,conclusao:$("#iv-conc").value,propagar:$("#iv-prop").checked})});
+    toast(r.mudancas.length||$("#iv-prop").checked?"Investigação atualizada.":"Nada mudou."); abrirInvestigacao(id); }catch(e){ toast(e.message,true); } };
+  $("#iv-nota-ok").onclick=async()=>{ if(!$("#iv-nota").value.trim()) return; try{ await api(`/api/ndr/incidentes/${id}/notas`,{method:"POST",body:JSON.stringify({texto:$("#iv-nota").value})}); abrirInvestigacao(id); }catch(e){ toast(e.message,true); } };
+  $("#iv-add").onclick=()=>{ abrirDeteccoes({}); toast("Selecione os alertas e use \"Adicionar à investigação\"."); };
+  v.querySelectorAll("[data-al]").forEach(a=>a.onclick=e=>{ e.preventDefault(); openNdrAlerta(+a.dataset.al); });
+  v.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=e=>{ if(e.target.closest("[data-ip],[data-rm]")) return; openNdrAlerta(+tr.dataset.id); });
+  v.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{ if(!await confirmBox("Tirar este alerta da investigação?","Tirar")) return;
+    try{ await api(`/api/ndr/incidentes/${id}/alertas`,{method:"POST",body:JSON.stringify({remover:[+b.dataset.rm]})}); abrirInvestigacao(id); }catch(e){ toast(e.message,true); } });
+  v.querySelectorAll("tr[data-at]").forEach(tr=>tr.onclick=e=>{ if(!e.target.closest("[data-ip]")) openAtivo(tr.dataset.at); });
+  v.querySelectorAll("[data-intel]").forEach(b=>b.onclick=()=>abrirIntel(b.dataset.intel));
+}
+
+// ------------------------------------------------------------------ ativos
+let atQT=null;
+["#at-q","#at-so","#at-svc"].forEach(s=>$(s).oninput=()=>{ clearTimeout(atQT); atQT=setTimeout(loadAtivos,400); });
+["#at-novos","#at-ordem"].forEach(s=>$(s).onchange=()=>loadAtivos());
+async function loadAtivos(){
+  const p=new URLSearchParams({ordem:$("#at-ordem").value});
+  if($("#at-q").value.trim()) p.set("q",$("#at-q").value.trim()); if($("#at-so").value.trim()) p.set("so",$("#at-so").value.trim());
+  if($("#at-svc").value.trim()) p.set("servico",$("#at-svc").value.trim()); if($("#at-novos").value) p.set("novos_dias",$("#at-novos").value);
+  let d; try{ d=await api("/api/ndr/ativos?"+p); }catch(e){ $("#at-lista").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
+  const r=d.resumo;
+  $("#at-resumo").innerHTML=tile("Ativos (30 dias)", fmtN(r.total), "máquinas internas vistas")+tile("Ativos nas últimas 24 h", fmtN(r.ativos_24h), "com tráfego")
+    +tile("Novos (7 dias)", fmtN(r.novos_7d), "vistos pela primeira vez", r.novos_7d?`<span class="badge warn">! revisar</span>`:"")+tile("Com risco", fmtN(r.com_risco), "com alertas recentes")
+    +tile("Sem nome", fmtN(r.sem_nome), "sem DHCP/DNS/NTLM");
+  $("#at-lista").innerHTML = d.linhas.length ? `<div class="tablewrap"><table><thead><tr><th>IP</th><th>Nome</th><th>MAC</th><th>Sistema</th><th>Serviços oferecidos</th><th>Tipo</th><th>Primeira vez</th><th>Última atividade</th><th class="num">Volume</th><th>Risco</th></tr></thead><tbody>${
+    d.linhas.map(a=>{ const c=a.risco>=70?SEV_COR.critica:a.risco>=40?SEV_COR.alta:a.risco>=15?SEV_COR.media:SEV_COR.baixa;
+      return `<tr data-at="${esc(a.ip)}"><td>${ipLink(a.ip)}</td><td class="al">${esc(a.hostname||"")}${a.hostname?` <span class="muted" style="font-size:11px">${esc(a.hostname_fonte)}</span>`:'<span class="muted">—</span>'}${(a.tags||[]).map(t=>`<span class="tagx">${esc(t)}</span>`).join("")}</td><td>${esc(a.mac||"")}</td><td class="al">${esc(soTxt(a))}${a.so?` <span class="muted" style="font-size:11px">${esc(a.so_fonte)}</span>`:""}</td><td>${esc(a.servicos||"")}${a.n_servicos>6?` <span class="muted">+${a.n_servicos-6}</span>`:""}</td><td>${a.clientes>=10?`<span class="badge mute">servidor · ${a.clientes} clientes</span>`:""}</td><td>${esc(fmtTs(a.primeiro))}</td><td>${esc(ago(a.ultimo))}</td><td class="num">${fmtB(a.bytes_env+a.bytes_rec)}</td><td>${a.risco?`<span class="meter"><i style="width:${a.risco}%;background:${c}"></i></span>${Math.round(a.risco)}`:'<span class="muted">0</span>'}</td></tr>`; }).join("")}</tbody></table></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">${fmtN(d.linhas.length)} de ${fmtN(d.total)}</div>` : `<div class="card empty">Nenhum ativo com esses filtros.</div>`;
+  $("#at-lista").querySelectorAll("tr[data-at]").forEach(tr=>tr.onclick=e=>{ if(!e.target.closest("[data-ip]")) openAtivo(tr.dataset.at); });
+}
+async function openAtivo(ip){
+  const dr=$("#drawer"); dr.className="drawer wide"; dr.innerHTML=`<div class="muted">Carregando…</div>`; dr.classList.remove("hidden");
+  let d; try{ d=await api("/api/ndr/ativos/"+encodeURIComponent(ip)); }catch(e){ dr.innerHTML=`<p class="err">${esc(e.message)}</p><button class="btn" onclick="openIp('${esc(ip)}')">Ver tráfego nos logs</button>`; return; }
+  const a=d.ativo, pf=d.perfil, horas=new Set(pf.horas_do_dia||[]);
+  const svcs=Object.entries(a.servicos||{}), soft=Object.entries(a.software||{}), usr=Object.entries(a.usuarios||{}).sort((x,y)=>y[1]-x[1]);
+  dr.innerHTML=`
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div class="mono" style="font-size:20px;font-weight:600">${esc(a.ip)}</div><div style="margin-top:2px">${esc(a.hostname||"sem nome identificado")} <span class="badge mute">${esc(pf.tipo)}${pf.clientes?` · ${pf.clientes} clientes`:""}</span></div></div>
+      <button class="btn" onclick="$('#drawer').classList.add('hidden')">Fechar</button></div>
+    <div class="row" style="margin:12px 0">
+      <button class="btn" onclick="huntIp('${esc(a.ip)}')">Threat hunting</button><button class="btn" onclick="grafo('${esc(a.ip)}')">Quem fala com quem</button>
+      <button class="btn" onclick="openIp('${esc(a.ip)}')">Tráfego nos logs</button><button class="btn" onclick="pkDeIp('${esc(a.ip)}')">⇅ Pacotes (5 min)</button>
+      <button class="btn" onclick="abrirDeteccoes({q:'${esc(a.ip)}',rotulo:'${esc(a.ip)}',status:''})">Alertas</button></div>
+    <table><tbody>
+      <tr><th style="width:150px">Nome</th><td>${esc(a.hostname||"—")} <span class="muted">${esc(a.hostname_fonte||"")}</span></td></tr>
+      <tr><th>MAC</th><td>${esc(a.mac||"—")} <span class="muted">${esc(a.mac_fonte||"")}</span></td></tr>
+      <tr><th>Sistema</th><td>${esc(a.so||"não identificado")} <span class="muted">${a.so_fonte==="manual"?"informado manualmente":a.so?esc("evidência: "+a.so_fonte+" · confiança "+({alta:"alta",media:"média",baixa:"baixa"}[a.so_confianca]||"—")):"sem evidência suficiente"}</span>
+        ${Object.keys(a.so_votos||{}).length?`<details style="margin-top:4px"><summary class="muted" style="font-size:12px">evidências (votos)</summary><div style="font-size:12px">${Object.entries(a.so_votos).sort((x,y)=>((y[1]["software"]||0)*5+(y[1]["ssh"]||0)*4+(y[1]["user-agent"]||0))-((x[1]["software"]||0)*5+(x[1]["ssh"]||0)*4+(x[1]["user-agent"]||0))).map(([so,v])=>`<div>${esc(so)}: ${["software","ssh","user-agent"].filter(f=>v[f]).map(f=>`${esc(f)} ${fmtN(v[f])}`).join(", ")} <span class="muted">· último ${esc(fmtTs(v.ultimo))}</span></div>`).join("")}</div></details>`:""}</td></tr>
+      <tr><th>Primeira vez / última</th><td>${esc(fmtTs(a.primeiro))} · ${esc(fmtTs(a.ultimo))}</td></tr>
+      <tr><th>Volume total</th><td>${fmtB(a.bytes_env)} enviados · ${fmtB(a.bytes_rec)} recebidos · ${fmtN(a.conexoes)} conexões</td></tr>
+      <tr><th>Usuários vistos</th><td class="al">${usr.length?usr.slice(0,8).map(([u,t])=>`${esc(u)} <span class="muted" style="font-size:11px">${esc(ago(t))}</span>`).join(" · "):"—"}</td></tr>
+      <tr><th>Risco</th><td>${Math.round(a.risco)} ${Object.entries(d.risco_por_severidade).map(([s,n])=>`<span class="muted">${n} ${SEV_NOME[s].toLowerCase()}</span>`).join(" · ")}</td></tr>
+    </tbody></table>
+    <h2 style="margin-top:14px">Perfil de comportamento <span class="h2note">últimos 7 dias, por hora</span></h2>
+    <div class="grid g4">${tile("Conexões/hora", fmtN(pf.conexoes_media), "máximo "+fmtN(pf.conexoes_max))}${tile("Destinos/hora", fmtN(pf.destinos_media), "máximo "+fmtN(pf.destinos_max))}${tile("Envio à internet/hora", fmtB(pf.envio_medio), "máximo "+fmtB(pf.envio_max))}${tile("DNS/hora", fmtN(pf.dns_media), "máximo "+fmtN(pf.dns_max))}</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Horas do dia com atividade (${fmtN(pf.horas_ativas)} h ativas na semana)</div>
+    <div class="hr24">${Array.from({length:24},(_,h)=>`<i class="${horas.has(h)?"on":""}" title="${h}h"></i>`).join("")}</div>
+    <div id="at-ativ" style="margin-top:10px"></div>
+    <div class="grid g2" style="margin-top:10px">
+      <div><h2>Serviços que oferece</h2>${svcs.length?svcs.map(([k,v])=>`<div style="font-size:12.5px"><span class="mono">${esc(k)}</span> ${esc(v.servico||"")} <span class="muted">desde ${esc(fmtTs(v.primeiro))}</span></div>`).join(""):'<div class="empty">Nenhum.</div>'}</div>
+      <div><h2>Portas que usa (cliente, 7 dias)</h2>${d.portas_cliente.length?d.portas_cliente.map(x=>`<div style="font-size:12.5px"><span class="mono">${x.dport}/${esc(x.proto)}</span> ${esc(x.servico||"")} <span class="muted">${fmtN(x.conexoes)}</span></div>`).join(""):'<div class="empty">Nenhuma.</div>'}</div>
+    </div>
+    <h2 style="margin-top:14px">Com quem conversou (24 h)</h2>
+    ${d.pares.length?`<table><tbody>${d.pares.map(x=>`<tr><td>${x.saida?"→":"←"} ${ipLink(x.par)} ${x.pais?isoPill(x.pais):""}</td><td class="al muted">${esc(x.org||"")}</td><td class="mono">${x.portas.join(", ")}</td><td class="num">${fmtN(x.conexoes)}</td><td class="num">${fmtB(x.bytes)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">Sem conexões nas últimas 24 h.</div>'}
+    ${soft.length?`<h2 style="margin-top:14px">Software identificado</h2>${soft.map(([n,v])=>`<div style="font-size:12.5px">${esc(n)} ${esc(v.versao||"")} <span class="muted">${esc(v.tipo||"")}</span></div>`).join("")}`:""}
+    <h2 style="margin-top:14px">Alertas</h2>
+    ${d.alertas.length?`<div class="blist">${d.alertas.slice(0,15).map(r=>`<div class="it" data-id="${r.id}"><div class="lb">${sevDot(r.severidade)}${esc(r.nome)}</div><div class="vl">${esc(ago(r.ultimo))}</div><div class="muted" style="grid-column:1/3;font-size:12px">${esc(r.src||"")}${r.dst?" → "+esc(r.dst):""} · ${sttBadge(r.status)}</div></div>`).join("")}</div>`:'<div class="empty">Nenhum alerta.</div>'}
+    <div class="card" style="padding:12px;margin-top:14px">
+      <h2>Identificação manual</h2>
+      <div class="row"><input type="text" id="at-nome" placeholder="nome da máquina" value="${esc(a.hostname_fonte==="manual"?a.hostname:"")}" style="width:200px"><input type="text" id="at-so-man" placeholder="sistema (ex.: Windows Server 2019)" value="${esc(a.so_fonte==="manual"?a.so:"")}" style="width:230px" title="deixe vazio para usar o identificado automaticamente"><input type="text" id="at-tags" placeholder="tags separadas por vírgula" value="${esc((a.tags||[]).join(", "))}" style="flex:1"></div>
+      <textarea id="at-notas" class="ed" style="margin-top:8px" placeholder="Notas (dono, função, criticidade…)">${esc(a.notas||"")}</textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" id="at-salvar">Salvar</button></div>
+    </div>`;
+  if(d.atividade.length>1) graficoLinhas($("#at-ativ"), d.atividade, [{k:"conexoes",nome:"Conexões por hora",cor:SERIE_COR[0]}], {h:140, fmt:v=>fmtN(Math.round(v)), rotulo:(b,l)=>l?fmtTs(b.t):fmtHora(b.t,3600)});
+  dr.querySelectorAll(".blist [data-id]").forEach(x=>x.onclick=()=>openNdrAlerta(+x.dataset.id));
+  $("#at-salvar").onclick=async()=>{ try{ await api("/api/ndr/ativos/"+encodeURIComponent(ip),{method:"PATCH",body:JSON.stringify({hostname:$("#at-nome").value,so:$("#at-so-man").value,tags:$("#at-tags").value.split(",").map(t=>t.trim()).filter(Boolean),notas:$("#at-notas").value})});
+    toast("Ativo atualizado."); openAtivo(ip); if(current==="ativos") loadAtivos(); }catch(e){ toast(e.message,true); } };
+}
+
+// ------------------------------------------------------------------ threat hunting
+const HT_LOGS=["conn","dns","http","ssl","x509","files","notice","smb_files","smb_mapping","ssh","ntlm","kerberos","dhcp","weird","intel","software"];
+const htSel=new Set();
+$("#ht-logs").innerHTML=HT_LOGS.map(l=>`<button type="button" class="lgch" data-l="${l}">${l}</button>`).join("");
+$("#ht-logs").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ htSel.has(b.dataset.l)?htSel.delete(b.dataset.l):htSel.add(b.dataset.l); b.classList.toggle("on"); });
+document.querySelectorAll("#ht-modo button").forEach(b=>b.onclick=()=>modoHunt(b.dataset.m));
+function modoHunt(m){ document.querySelectorAll("#ht-modo button").forEach(x=>x.classList.toggle("on",x.dataset.m===m));
+  ["busca","seq","grafo"].forEach(k=>$("#ht-"+k).classList.toggle("hidden",k!==m)); }
+function huntConsulta(){ const f=$("#ht-form"); return {tipo:f.tipo.value, valor:f.valor.value.trim(), horas:+f.horas.value, protocolo:f.protocolo.value||null, logs:[...htSel]}; }
+function huntIp(ip){ $("#drawer").classList.add("hidden"); go("hunt"); modoHunt("busca"); const f=$("#ht-form"); f.tipo.value="ip"; f.valor.value=ip; hunt(); }
+async function loadHunt(){ modoHunt(document.querySelector("#ht-modo button.on").dataset.m); carregarSalvas(); }
+async function carregarSalvas(){
+  let d; try{ d=await api("/api/ndr/hunting/consultas"); }catch(e){ return; }
+  $("#ht-salvas").className=d.consultas.length?"":"empty";
+  $("#ht-salvas").innerHTML=d.consultas.length?`<div class="blist">${d.consultas.map(c=>`<div class="it" data-id="${c.id}"><div class="lb">${esc(c.nome)}</div><div class="vl"><a href="#" data-del="${c.id}" title="apagar">✕</a></div><div class="muted" style="grid-column:1/3;font-size:11.5px">${esc(c.consulta.tipo)}: ${esc(c.consulta.valor)} · ${c.consulta.horas} h · ${esc(c.criado_por)}</div></div>`).join("")}</div>`:"Nenhuma ainda.";
+  $("#ht-salvas").querySelectorAll("[data-id]").forEach(x=>x.onclick=e=>{ if(e.target.dataset.del) return;
+    const c=d.consultas.find(z=>z.id==x.dataset.id).consulta, f=$("#ht-form"); f.tipo.value=c.tipo; f.valor.value=c.valor; f.horas.value=String(c.horas); f.protocolo.value=c.protocolo||"";
+    htSel.clear(); (c.logs||[]).forEach(l=>htSel.add(l)); $("#ht-logs").querySelectorAll("[data-l]").forEach(b=>b.classList.toggle("on",htSel.has(b.dataset.l))); hunt(); });
+  $("#ht-salvas").querySelectorAll("[data-del]").forEach(a=>a.onclick=async e=>{ e.preventDefault(); if(!await confirmBox("Apagar esta consulta salva?","Apagar")) return; await api("/api/ndr/hunting/consultas/"+a.dataset.del,{method:"DELETE"}).catch(()=>{}); carregarSalvas(); });
+}
+async function salvarConsulta(){
+  const c=huntConsulta(); if(!c.valor) return toast("Preencha a busca antes de salvar.",true);
+  modal(`<h1 style="margin-top:0">Salvar consulta</h1><input type="text" id="sc-n" placeholder="nome" style="width:100%"><input type="text" id="sc-d" placeholder="descrição (opcional)" style="width:100%;margin-top:8px">
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="sc-ok">Salvar</button></div>`);
+  $("#sc-n").focus();
+  $("#sc-ok").onclick=async()=>{ try{ await api("/api/ndr/hunting/consultas",{method:"POST",body:JSON.stringify({nome:$("#sc-n").value,descricao:$("#sc-d").value,consulta:c})}); closeModal(); carregarSalvas(); toast("Consulta salva."); }catch(e){ toast(e.message,true); } };
+}
+const COLS_LOG={conn:["proto","service","conn_state","orig_bytes","resp_bytes"],dns:["query","qtype_name","rcode_name","answers"],http:["method","host","uri","status_code","user_agent"],
+  ssl:["server_name","version","established"],files:["filename","mime_type","total_bytes","sha256"],notice:["note","msg"],smb_files:["action","path","name"],smb_mapping:["path","share_type"],
+  ssh:["auth_success","auth_attempts","client","server"],ntlm:["username","hostname","domainname","success"],kerberos:["request_type","client","service","success"],dhcp:["host_name","mac","assigned_addr"],
+  x509:["certificate.subject","certificate.issuer"],weird:["name","addl"],intel:["seen.indicator","sources"],software:["name","unparsed_version"]};
+async function hunt(){
+  const c=huntConsulta(); if(!c.valor) return;
+  $("#ht-go").disabled=true; $("#ht-res").innerHTML=`<div class="card muted">Procurando em ${c.logs.length||"todos os"} log(s)… (até 25 s)</div>`;
+  let d; try{ d=await api("/api/ndr/hunting/buscar",{method:"POST",body:JSON.stringify(c)}); }catch(e){ $("#ht-res").innerHTML=`<div class="card err">${esc(e.message)}</div>`; $("#ht-go").disabled=false; return; }
+  $("#ht-go").disabled=false;
+  const r=d.resumo, logsAch=Object.entries(d.logs);
+  let h=`<div class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(d.tipo)}</b>: <span class="mono">${esc(d.valores.join(", "))}</span> <span class="muted">· registros brutos das últimas ${d.horas_logs} h${d.parcial?" · ⚠ busca interrompida pelo tempo limite: resultados parciais":""}</span></div>
+    <div class="row">${logsAch.map(([l,x])=>`<a class="lgch on" href="#ht-l-${l}">${l} ${fmtN(x.total)}</a>`).join("")||'<span class="muted">nada nos logs</span>'}</div></div></div>`;
+  if(r.indicadores&&r.indicadores.length) h+=`<div class="card" style="margin-top:10px"><h2>Listas de ameaças</h2>${r.indicadores.map(i=>`<div><span class="badge ${i.valido?"crit":"mute"}">${esc(i.fonte)} · ${i.confianca}</span> <span class="mono">${esc(i.valor)}</span> ${esc(i.descricao||"")}</div>`).join("")}</div>`;
+  if(r.alertas&&r.alertas.length) h+=`<div class="card" style="margin-top:10px"><h2>Alertas relacionados</h2><div class="blist">${r.alertas.map(a=>`<div class="it" data-id="${a.id}"><div class="lb">${sevDot(a.severidade)}${esc(a.nome)} <span class="muted mono" style="font-size:11.5px">${esc(a.src||"")}${a.dst?" → "+esc(a.dst):""}</span></div><div class="vl">${esc(ago(a.ultimo))}</div></div>`).join("")}</div></div>`;
+  if(r.conexoes&&r.conexoes.length) h+=`<details class="lg2" open style="margin-top:10px"><summary>Resumo de conexões no período (${fmtN(r.conexoes.length)} pares)</summary><div class="tablewrap" style="max-height:340px"><table><thead><tr><th>Origem</th><th>Destino</th><th>Porta</th><th>Serviço</th><th class="num">Conexões</th><th class="num">Sem resposta</th><th class="num">Enviado</th><th class="num">Recebido</th><th>De</th><th>Até</th></tr></thead><tbody>${r.conexoes.map(x=>`<tr><td>${ipLink(x.src)}</td><td>${ipLink(x.dst)}</td><td class="mono">${x.dport}/${esc(x.proto)}</td><td>${esc(x.servico||"")}</td><td class="num">${fmtN(x.conexoes)}</td><td class="num">${fmtN(x.falhas)}</td><td class="num">${fmtB(x.bytes_env)}</td><td class="num">${fmtB(x.bytes_rec)}</td><td>${esc(fmtTs(x.inicio))}</td><td>${esc(fmtTs(x.fim))}</td></tr>`).join("")}</tbody></table></div></details>`;
+  if(r.dominio&&r.dominio.length) h+=`<div class="card" style="margin-top:10px"><h2>Domínios na base</h2>${r.dominio.map(x=>`<div class="mono" style="font-size:12.5px">${esc(x.nome)} <span class="muted">${fmtN(x.consultas)} consultas · primeira vez ${esc(fmtTs(x.primeiro))}${x.nxdomain?` · ${fmtN(x.nxdomain)} NXDOMAIN`:""}</span></div>`).join("")}</div>`;
+  logsAch.forEach(([l,x])=>{ const cols=COLS_LOG[l]||[];
+    h+=`<details class="lg2" id="ht-l-${l}" ${logsAch.length<=3?"open":""} style="margin-top:10px"><summary>${esc(l)} · ${fmtN(x.total)} registro(s)${x.total>x.registros.length?` (mostrando ${x.registros.length})`:""}</summary><div class="tablewrap" style="max-height:380px"><table><thead><tr><th>Quando</th><th>Origem</th><th>Destino</th>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}<th>uid</th></tr></thead><tbody>${
+      x.registros.map(rg=>`<tr><td>${esc(fmtTs(rg.ts))}</td><td>${ipLink(rg["id.orig_h"]||rg.src||rg.host||rg.assigned_addr)}</td><td>${rg["id.resp_h"]||rg.dst?ipLink(rg["id.resp_h"]||rg.dst):""}${rg["id.resp_p"]!=null?`<span class="muted">:${rg["id.resp_p"]}</span>`:""}</td>${cols.map(c=>`<td title="${esc(Array.isArray(rg[c])?rg[c].join(", "):rg[c]??"")}">${esc(Array.isArray(rg[c])?rg[c].join(", "):rg[c]??"")}</td>`).join("")}<td>${rg.uid?`<a href="#" class="mono" data-uid="${esc(rg.uid)}">${esc(rg.uid)}</a>`:""}</td></tr>`).join("")}</tbody></table></div></details>`; });
+  $("#ht-res").innerHTML=h;
+  $("#ht-res").querySelectorAll("[data-id]").forEach(x=>x.onclick=()=>openNdrAlerta(+x.dataset.id));
+  $("#ht-res").querySelectorAll("[data-uid]").forEach(a=>a.onclick=e=>{ e.preventDefault(); pivot(a.dataset.uid); });
+}
+async function sequencia(){
+  const p=new URLSearchParams({a:$("#sq-a").value.trim(), horas:$("#sq-h").value}); if($("#sq-b").value.trim()) p.set("b",$("#sq-b").value.trim());
+  $("#sq-res").innerHTML=`<div class="card muted">Reconstruindo…</div>`;
+  let d; try{ d=await api("/api/ndr/hunting/sequencia?"+p); }catch(e){ $("#sq-res").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
+  const cor={conn:"#338ced",dns:"#2bb3a3",http:"#9ecbff",ssl:"#a371f7",files:"#fbb315",notice:"#dc3c3d",smb_files:"#f0782d",ssh:"#f0782d",kerberos:"#7d8088",ntlm:"#7d8088"};
+  $("#sq-res").innerHTML = d.eventos.length ? `<div class="card"><h2>${fmtN(d.eventos.length)} evento(s) em ordem${d.parcial?" · resultados parciais (tempo limite)":""}</h2>
+    <div class="tl" style="max-height:640px;overflow:auto">${d.eventos.map(ev=>`<div class="ti" style="--c:${cor[ev.log]||"#6c6f76"}"><div class="q">${esc(fmtTs(ev.ts))} · <b>${esc(ev.log)}</b> · <span class="mono">${esc(ev.src||"")}${ev.dst?" → "+esc(ev.dst):""}${ev.porta!=null?":"+ev.porta:""}</span>${ev.uid?` · <a href="#" data-uid="${esc(ev.uid)}" class="mono">${esc(ev.uid)}</a>`:""}</div>${esc(ev.resumo)}</div>`).join("")}</div></div>`
+    : `<div class="card empty">Nenhum registro entre essas máquinas no período.</div>`;
+  $("#sq-res").querySelectorAll("[data-uid]").forEach(a=>a.onclick=e=>{ e.preventDefault(); pivot(a.dataset.uid); });
+}
+// grafo radial: o IP no centro, os vizinhos em volta; espessura = volume, cor = interno/externo, anel = alertas
+async function grafo(ip){
+  if(current!=="hunt"){ $("#drawer").classList.add("hidden"); go("hunt"); }
+  modoHunt("grafo"); $("#gf-ip").value=ip;
+  $("#gf-res").className=""; $("#gf-res").innerHTML=`<div class="muted">Desenhando…</div>`;
+  let d; try{ d=await api(`/api/ndr/hunting/grafo?ip=${encodeURIComponent(ip)}&horas=${$("#gf-h").value}&saltos=${$("#gf-s").value}`); }
+  catch(e){ $("#gf-res").innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+  if(!d.arestas.length){ $("#gf-res").innerHTML=`<div class="empty">Sem conexões no período.</div>`; return; }
+  const W=900, H=620, cx=W/2, cy=H/2, pos={}, nos=Object.fromEntries(d.nos.map(n=>[n.ip,n]));
+  const viz=[...new Set(d.arestas.filter(a=>a.src===d.centro||a.dst===d.centro).map(a=>a.src===d.centro?a.dst:a.src))];
+  pos[d.centro]={x:cx,y:cy};
+  viz.forEach((ip,i)=>{ const ang=2*Math.PI*i/viz.length-Math.PI/2; pos[ip]={x:cx+Math.cos(ang)*230,y:cy+Math.sin(ang)*230,ang}; });
+  const seg=d.nos.map(n=>n.ip).filter(ip=>!pos[ip]);
+  seg.forEach((ip,i)=>{ const pai=d.arestas.find(a=>a.dst===ip&&pos[a.src]&&a.src!==d.centro); const base=pai?pos[pai.src]:{ang:2*Math.PI*i/Math.max(1,seg.length)};
+    const ang=(base.ang||0)+(i%5-2)*0.12; pos[ip]={x:cx+Math.cos(ang)*300,y:cy+Math.sin(ang)*290}; });
+  const agg={}; d.arestas.forEach(a=>{ const k=a.src+"|"+a.dst; (agg[k] ||= {src:a.src,dst:a.dst,bytes:0,conexoes:0,falhas:0,serv:[]}); const g=agg[k]; g.bytes+=a.bytes; g.conexoes+=a.conexoes; g.falhas+=a.falhas; g.serv.push(`${a.dport}/${a.proto}${a.servico?" "+a.servico:""}`); });
+  const maxB=Math.max(1,...Object.values(agg).map(a=>a.bytes));
+  let g=`<defs><marker id="gfa" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9b9da3"/></marker></defs>`;
+  Object.values(agg).forEach((a,i)=>{ const p1=pos[a.src], p2=pos[a.dst]; if(!p1||!p2) return; const dx=p2.x-p1.x, dy=p2.y-p1.y, L=Math.hypot(dx,dy)||1, r=14;
+    g+=`<line class="ar" data-i="${i}" x1="${p1.x+dx/L*r}" y1="${p1.y+dy/L*r}" x2="${p2.x-dx/L*(r+3)}" y2="${p2.y-dy/L*(r+3)}" stroke="${a.falhas>=a.conexoes?"#7d8088":"#338ced"}" stroke-opacity=".55" stroke-width="${(1+7*Math.sqrt(a.bytes/maxB)).toFixed(1)}" ${a.falhas>=a.conexoes?'stroke-dasharray="4 3"':""} marker-end="url(#gfa)"/>`; });
+  Object.entries(pos).forEach(([ip,p])=>{ const n=nos[ip]||{ip}, c=n.interno?"#338ced":"#a371f7", r=ip===d.centro?16:11;
+    // rótulo do lado de fora (longe do centro), para as linhas não passarem por cima
+    const ux=(p.x-cx)/(Math.hypot(p.x-cx,p.y-cy)||1), uy=(p.y-cy)/(Math.hypot(p.x-cx,p.y-cy)||1);
+    let tx=p.x, ty=p.y+r+13, an="middle";
+    if(ip!==d.centro){ if(ux>0.35){ tx=p.x+r+6; ty=p.y+1; an="start"; } else if(ux<-0.35){ tx=p.x-r-6; ty=p.y+1; an="end"; } else if(uy<0){ ty=p.y-r-18; } }
+    g+=`<g><circle class="no" data-ip2="${esc(ip)}" cx="${p.x}" cy="${p.y}" r="${r}" fill="${c}" fill-opacity=".85" stroke="${n.alertas?"#dc3c3d":"#191919"}" stroke-width="${n.alertas?3:2}"/>
+      <text x="${tx}" y="${ty}" text-anchor="${an}" fill="#e8e8e6" font-size="11" font-family="monospace" paint-order="stroke" stroke="#191919" stroke-width="3">${esc(ip)}</text>
+      <text x="${tx}" y="${ty+12}" text-anchor="${an}" fill="#9b9da3" font-size="10" paint-order="stroke" stroke="#191919" stroke-width="3">${esc((n.hostname||n.org||(n.pais?countryName(n.pais):"")||"").slice(0,26))}</text></g>`; });
+  $("#gf-res").innerHTML=legenda([["Interno","#338ced"],["Externo","#a371f7"],["Com alertas (anel)","#dc3c3d"],["Sem resposta (tracejado)","#7d8088"]])+`<svg viewBox="0 0 ${W} ${H}">${g}</svg><div class="muted" style="font-size:12px">Clique num nó para centralizar nele; clique duplo abre a ficha (ativo interno) ou o tráfego (externo).</div>`;
+  const lista=Object.values(agg);
+  $("#gf-res").querySelectorAll("line.ar").forEach(l=>{ const a=lista[+l.dataset.i];
+    l.onmousemove=e=>tipShow(e, `<b>${esc(a.src)} → ${esc(a.dst)}</b><br>${fmtN(a.conexoes)} conexões · ${fmtB(a.bytes)}<br><span class="muted">${esc([...new Set(a.serv)].slice(0,6).join(", "))}</span>`);
+    l.onmouseleave=tipHide; });
+  $("#gf-res").querySelectorAll("circle.no").forEach(c=>{ const ip=c.dataset.ip2, n=nos[ip]||{};
+    c.onmousemove=e=>tipShow(e, `<b>${esc(ip)}</b> ${n.interno?"interno":"externo"}<br>${esc(n.hostname||n.org||"")}${n.alertas?`<br>${n.alertas} alerta(s)`:""}`); c.onmouseleave=tipHide;
+    let t=null;
+    c.onclick=()=>{ clearTimeout(t); t=setTimeout(()=>{ if(ip!==d.centro) grafo(ip); }, 260); };
+    c.ondblclick=()=>{ clearTimeout(t); n.interno?openAtivo(ip):openIp(ip); }; });
+}
+
 // ------------------------------------------------------------------ config
 let cfgName=null, cfgMtime=null, cfgOrig="";
 async function initConfig(){
@@ -1304,6 +2187,277 @@ async function showBackups(){
 async function loadAudit(){
   const rows=await api("/api/audit");
   $("#au-body").innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.ts)}</td><td>${esc(r.user)}</td><td>${esc(r.action)}</td><td>${esc(r.detail)}</td></tr>`).join(""):`<tr><td colspan="4" class="muted">Sem registros.</td></tr>`;
+}
+
+// ------------------------------------------------------------------ senha
+function trocarSenha(obrigatoria){
+  modal(`<h1 style="margin-top:0">${obrigatoria?"Defina uma senha nova":"Trocar senha"}</h1>
+    ${obrigatoria?'<p class="muted">Você entrou com uma senha temporária. Escolha a sua senha para continuar.</p>':""}
+    <form id="ts-f">
+    <label class="muted" style="font-size:12px">Senha atual</label><input type="password" id="ts-a" autocomplete="current-password" style="width:100%;margin:4px 0 10px" required>
+    <label class="muted" style="font-size:12px">Senha nova (mín. 10 caracteres, 3 tipos: minúsculas, maiúsculas, números, símbolos)</label><input type="password" id="ts-n" autocomplete="new-password" style="width:100%;margin:4px 0 10px" required>
+    <label class="muted" style="font-size:12px">Repita a senha nova</label><input type="password" id="ts-r" autocomplete="new-password" style="width:100%;margin:4px 0 10px" required>
+    <p class="err" id="ts-e" style="min-height:18px"></p>
+    <div class="row" style="justify-content:flex-end">${obrigatoria?'<button type="button" class="btn" onclick="closeModal();logout()">Sair</button>':'<button type="button" class="btn" onclick="closeModal()">Cancelar</button>'}<button class="btn primary">Salvar</button></div></form>`);
+  modalFixo=!!obrigatoria;
+  $("#ts-f").onsubmit=async e=>{ e.preventDefault();
+    if($("#ts-n").value!==$("#ts-r").value){ $("#ts-e").textContent="as senhas novas não conferem"; return; }
+    try{ await api("/api/minha-senha",{method:"POST",body:JSON.stringify({atual:$("#ts-a").value,nova:$("#ts-n").value})});
+      closeModal(); toast("Senha alterada."); if(obrigatoria) start($("#who").textContent); }
+    catch(err){ $("#ts-e").textContent=err.message; } };
+}
+
+// ------------------------------------------------------------------ resposta a incidentes
+const TIPO_ACAO={bloquear_ip:"Bloquear IP", isolar_maquina:"Isolar máquina", webhook:"Automação externa (webhook)"};
+const ST_ACAO={simulada:["mute","simulada"], pendente:["warn","aguardando aprovação"], executada:["good","executada"], falhou:["crit","falhou"], rejeitada:["mute","rejeitada"]};
+const MODO_TXT={recomendacao:"Modo <b>só recomendação</b>: a plataforma sugere ações, mas não monta nem executa nada.",
+  simulacao:"Modo <b>simulação</b>: as ações pedidas geram o plano (quais agentes, qual comando) sem executar nada no ambiente.",
+  execucao:"Modo <b>execução com aprovação</b>: cada ação pedida fica pendente e só é executada depois que um administrador aprova, digitando o alvo para confirmar."};
+function stAcao(s){ const x=ST_ACAO[s]||["mute",s]; return `<span class="badge ${x[0]}">${esc(x[1])}</span>`; }
+function planoHtml(p){
+  if(!p) return "";
+  const ag=(p.agentes||[]).map(a=>`${esc(a.nome||a.id)} <span class="muted">(${esc(a.id)} · ${esc(a.ip||"")} · ${esc(a.plataforma||"")})</span>`);
+  return `<div class="plano"><b>${esc(p.descricao||TIPO_ACAO[p.tipo]||p.tipo)}</b> → <span class="mono">${esc(p.alvo)}</span>
+    ${(p.execucoes||[]).length?`<ul style="margin:6px 0 0 18px;padding:0">${p.execucoes.map(e=>`<li>comando <span class="mono">${esc(e.comando)}</span> em ${e.agentes.length} agente(s)</li>`).join("")}</ul>`:""}
+    ${p.url?`<div>POST para <span class="mono">${esc(p.url)}</span></div>`:""}
+    ${ag.length?`<details style="margin-top:6px"><summary class="muted">${ag.length} agente(s) Wazuh</summary>${ag.map(x=>`<div>${x}</div>`).join("")}</details>`:""}
+    ${(p.avisos||[]).map(w=>`<div class="err" style="margin-top:4px">⚠ ${esc(w)}</div>`).join("")}</div>`;
+}
+async function carregarResposta(a){
+  const box=$("#na-resposta"); if(!box) return;
+  let r; try{ r=await api("/api/ndr/resposta/recomendacoes?alerta="+a.id); }catch(e){ box.innerHTML=`<h2>Resposta</h2><p class="err">${esc(e.message)}</p>`; return; }
+  const podePedir=perfil!=="leitura" && r.modo!=="recomendacao";
+  box.innerHTML=`<h2 style="margin-bottom:6px">Resposta <span class="h2note">${r.modo==="execucao"?"execução com aprovação":r.modo==="simulacao"?"simulação":"só recomendação"}</span></h2>
+    ${r.recomendacoes.length?r.recomendacoes.map((x,i)=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)">
+        <div><b>${esc(TIPO_ACAO[x.tipo]||x.tipo)}</b> <span class="mono">${esc(x.alvo)}</span><div class="muted" style="font-size:12px">${esc(x.motivo)}${x.disponivel?"":" · integração não configurada"}</div></div>
+        ${podePedir?`<button class="btn" data-rec="${i}" ${x.disponivel?"":"disabled title='configure o Wazuh/webhook em /etc/zeek-ndr.conf'"}>${r.modo==="execucao"?"Solicitar…":"Simular…"}</button>`:""}</div>`).join("")
+      :'<div class="muted">Nenhuma ação automática se aplica a este alerta.</div>'}
+    ${r.acoes.length?`<div style="margin-top:8px;font-size:12.5px">${r.acoes.map(x=>`<div>#${x.id} ${esc(TIPO_ACAO[x.tipo]||x.tipo)} <span class="mono">${esc(x.alvo)}</span> ${stAcao(x.status)} <span class="muted">por ${esc(x.solicitado_por)}, ${esc(ago(x.solicitado_em))}</span></div>`).join("")}</div>`:""}`;
+  box.querySelectorAll("[data-rec]").forEach(b=>b.onclick=()=>pedirAcao(r.recomendacoes[+b.dataset.rec], a, r.modo));
+}
+function pedirAcao(rec, a, modo){
+  modal(`<h1 style="margin-top:0">${esc(TIPO_ACAO[rec.tipo]||rec.tipo)}: <span class="mono">${esc(rec.alvo)}</span></h1>
+    <p class="muted">${modo==="execucao"?"O pedido fica pendente até um administrador aprovar. Nada é executado agora.":"Simulação: a plataforma monta o plano e registra o pedido, sem executar nada."}</p>
+    ${rec.tipo==="bloquear_ip"&&(rec.hosts||[]).length?`<div style="margin-bottom:10px"><label class="muted" style="font-size:12px">Onde bloquear</label>
+      <div><label><input type="radio" name="pa-onde" value="todos" checked> em todas as máquinas com agente Wazuh</label></div>
+      ${rec.hosts.map(h=>`<div><label><input type="radio" name="pa-onde" value="${esc(h)}"> só na máquina envolvida <span class="mono">${esc(h)}</span></label></div>`).join("")}</div>`:""}
+    <label class="muted" style="font-size:12px">Justificativa (fica na trilha de auditoria)</label><textarea id="pa-j" class="ed" style="margin-top:4px" placeholder="ex.: comunicação de C2 confirmada no alerta #${a.id}"></textarea>
+    <div id="pa-res"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">Fechar</button><button class="btn primary" id="pa-ok">${modo==="execucao"?"Solicitar aprovação":"Simular"}</button></div>`, true);
+  $("#pa-ok").onclick=async()=>{ $("#pa-ok").disabled=true;
+    try{ const r=await api("/api/ndr/resposta/acoes",{method:"POST",body:JSON.stringify({tipo:rec.tipo, alvo:rec.alvo, onde:document.querySelector("input[name=pa-onde]:checked")?[document.querySelector("input[name=pa-onde]:checked").value]:(rec.onde||null), alerta_id:a.id, incidente_id:a.incidente_id||null, justificativa:$("#pa-j").value})});
+      $("#pa-res").innerHTML=`<p>${r.status==="pendente"?"Pedido #"+r.id+" registrado e aguardando aprovação.":"Simulação #"+r.id+" registrada. Isto é o que seria feito:"}</p>${planoHtml(r.plano)}`;
+      $("#pa-ok").remove(); carregarResposta(a); contarPendentes(); }
+    catch(e){ $("#pa-res").innerHTML=`<p class="err">${esc(e.message)}</p>`; $("#pa-ok").disabled=false; } };
+}
+async function contarPendentes(){
+  try{ const r=await api("/api/ndr/resposta/acoes?status=pendente"); const b=$("#nav-pend"); b.textContent=r.acoes.length; b.classList.toggle("hidden", !r.acoes.length); }catch(_){}
+}
+async function loadResposta(){
+  let r; try{ r=await api("/api/ndr/resposta/acoes"+($("#rp-status").value?"?status="+$("#rp-status").value:"")); }
+  catch(e){ $("#rp-lista").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
+  $("#rp-modo").innerHTML=MODO_TXT[r.modo]+' <span class="muted">O modo é definido em /etc/zeek-ndr.conf, seção [resposta].</span>';
+  const b=$("#nav-pend"), np=r.acoes.filter(x=>x.status==="pendente").length; b.textContent=np; b.classList.toggle("hidden",!np);
+  $("#rp-lista").innerHTML = r.acoes.length ? r.acoes.map(x=>`<div class="card" style="margin-bottom:10px;padding:12px">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><b>#${x.id} ${esc(TIPO_ACAO[x.tipo]||x.tipo)}</b> <span class="mono">${esc(x.alvo)}</span> ${stAcao(x.status)} <span class="tq">${x.modo==="execucao"?"execução":"simulação"}</span>
+          <div class="muted" style="font-size:12.5px;margin-top:3px">pedido por <b>${esc(x.solicitado_por)}</b> em ${esc(fmtTs(x.solicitado_em))}${x.decidido_por?` · decidido por <b>${esc(x.decidido_por)}</b> em ${esc(fmtTs(x.decidido_em))}`:""}
+          ${x.alerta_id?` · alerta <a href="#" data-al="${x.alerta_id}">#${x.alerta_id} ${esc(x.alerta_nome||"")}</a>`:""}${x.incidente_id?` · investigação #${x.incidente_id}`:""}</div>
+          <div style="margin-top:6px">“${esc(x.justificativa||"")}”</div></div>
+        ${x.status==="pendente"?`<div class="row so-admin"><button class="btn danger" data-rej="${x.id}">Rejeitar</button><button class="btn primary" data-apr="${x.id}">Aprovar e executar…</button></div>`:""}
+      </div>
+      ${planoHtml(x.plano)}
+      ${x.resultado?`<details><summary class="muted">Resultado</summary><pre class="out" style="max-height:200px">${esc(JSON.stringify(x.resultado,null,1))}</pre></details>`:""}
+    </div>`).join("") : `<div class="card empty">Nenhuma ação ${$("#rp-status").value?"com esse filtro":"nos últimos 30 dias"}. As ações são pedidas no detalhe de cada alerta (aba Detecções).</div>`;
+  $("#rp-lista").querySelectorAll("[data-al]").forEach(x=>x.onclick=e=>{ e.preventDefault(); openNdrAlerta(+x.dataset.al); });
+  $("#rp-lista").querySelectorAll("[data-apr]").forEach(x=>x.onclick=()=>aprovarAcao(r.acoes.find(a=>a.id===+x.dataset.apr)));
+  $("#rp-lista").querySelectorAll("[data-rej]").forEach(x=>x.onclick=()=>rejeitarAcao(+x.dataset.rej));
+}
+function aprovarAcao(x){
+  modal(`<h1 style="margin-top:0">Aprovar ação #${x.id}</h1>
+    <p><b>${esc(TIPO_ACAO[x.tipo]||x.tipo)}</b> <span class="mono">${esc(x.alvo)}</span>, pedido por ${esc(x.solicitado_por)}.</p>
+    <p class="muted">O plano é recalculado agora e executado de verdade no ambiente. Isto pode interromper comunicações. Para confirmar, digite o alvo <b class="mono">${esc(x.alvo)}</b>:</p>
+    <input type="text" id="ap-c" style="width:100%" autocomplete="off">
+    <div id="ap-res"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn danger" id="ap-ok" disabled>Executar</button></div>`);
+  $("#ap-c").oninput=()=>{ $("#ap-ok").disabled=$("#ap-c").value.trim()!==x.alvo; };
+  $("#ap-ok").onclick=async()=>{ $("#ap-ok").disabled=true; $("#ap-res").innerHTML='<p class="muted">Executando…</p>';
+    try{ const r=await api(`/api/ndr/resposta/acoes/${x.id}/aprovar`,{method:"POST",body:JSON.stringify({confirmacao:$("#ap-c").value.trim()})});
+      closeModal(); toast(r.status==="executada"?`Ação #${x.id} executada.`:`Ação #${x.id} falhou: ${r.resultado.erro}`, r.status!=="executada"); loadResposta(); }
+    catch(e){ $("#ap-res").innerHTML=`<p class="err">${esc(e.message)}</p>`; } };
+}
+function rejeitarAcao(id){
+  modal(`<h1 style="margin-top:0">Rejeitar ação #${id}</h1><label class="muted" style="font-size:12px">Motivo</label><textarea id="rj-m" class="ed" style="margin-top:4px"></textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="rj-ok">Rejeitar</button></div>`);
+  $("#rj-ok").onclick=async()=>{ try{ await api(`/api/ndr/resposta/acoes/${id}/rejeitar`,{method:"POST",body:JSON.stringify({motivo:$("#rj-m").value})}); closeModal(); toast("Ação rejeitada."); loadResposta(); }catch(e){ toast(e.message,true); } };
+}
+
+// ------------------------------------------------------------------ saúde da plataforma
+async function loadSaude(){
+  const box=$("#st-saude"); let s;
+  try{ s=await api("/api/ndr/saude"); }catch(e){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const idade=v=>v==null?"—":"há "+ago(Date.now()/1000-v);
+  box.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Saúde da plataforma NDR</h2>${s.ok?'<span class="badge good">✓ saudável</span>':'<span class="badge warn">! verificar</span>'}</div>
+    <div class="grid g2" style="margin-top:10px">
+      <div class="saude">${s.componentes.map(c=>`<div class="it">${c.ok?'<span class="badge good">✓</span>':'<span class="badge crit">✕</span>'}<div class="nm"><b>${esc(c.nome)}</b><div class="muted" style="font-size:12px">${esc(c.detalhe)}</div></div><div class="muted" style="font-size:12px">${c.segundos==null?"nunca":"último sinal "+esc(idade(c.segundos))}</div></div>`).join("")}
+        <div class="it"><span class="badge mute">▤</span><div class="nm"><b>Banco de dados</b><div class="muted" style="font-size:12px">${fmtB(s.banco.bytes)} · ${s.banco.conexoes} conexões</div></div></div></div>
+      <div class="saude">${s.discos.map(d=>`<div class="it">${d.uso<80?'<span class="badge good">✓</span>':d.uso<90?'<span class="badge warn">!</span>':'<span class="badge crit">✕</span>'}<div class="nm"><b>${esc(d.nome)}</b><div class="muted" style="font-size:12px">${esc(d.caminho)} · ${fmtB(d.livre)} livres de ${fmtB(d.total)}</div></div><div>${d.uso}%</div></div>`).join("")}
+        <div class="it"><span class="badge mute">⇄</span><div class="nm"><b>Integrações</b><div class="muted" style="font-size:12px">Wazuh API ${s.integracoes.wazuh_api?"configurada":"não configurada"} · envio ao Wazuh: ${esc(s.integracoes.wazuh_envio)} · resposta: ${esc({recomendacao:"só recomendação",simulacao:"simulação",execucao:"execução com aprovação"}[s.integracoes.modo_resposta]||s.integracoes.modo_resposta)} · notificações: ${esc(s.integracoes.notificacoes.join(", ")||"nenhuma")}</div></div>${s.pendentes?`<span class="badge warn">${s.pendentes} pendente(s)</span>`:""}</div>
+        ${s.envios.map(e=>`<div class="it">${e.falhas?'<span class="badge warn">!</span>':'<span class="badge good">✓</span>'}<div class="nm"><b>Envios: ${esc(e.canal)}</b><div class="muted" style="font-size:12px">24 h: ${fmtN(e.ok)} ok, ${fmtN(e.falhas)} falha(s)${e.ultimo_erro?" · último erro: "+esc(e.ultimo_erro):""}</div></div></div>`).join("")}</div>
+    </div>`;
+}
+
+// ------------------------------------------------------------------ administração
+async function loadAdmin(){
+  let u, k; try{ [u,k]=await Promise.all([api("/api/ndr/admin/usuarios"), api("/api/ndr/admin/chaves")]); }
+  catch(e){ $("#ad-usuarios").innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+  $("#ad-emerg").textContent=u.emergencia;
+  $("#ad-usuarios").innerHTML = u.usuarios.length ? `<div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Login</th><th>Nome</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody>${
+    u.usuarios.map(x=>`<tr><td class="mono">${esc(x.login)}<div class="muted" style="font-size:11px;font-family:var(--sans,inherit)">criado ${esc(new Date(x.criado*1000).toLocaleDateString("pt-BR"))} por ${esc(x.criado_por||"")}</div></td><td>${esc(x.nome||"")}${x.email?`<div class="muted" style="font-size:11.5px">${esc(x.email)}</div>`:""}</td>
+      <td><select data-perfil="${esc(x.login)}">${Object.entries(PERFIL_NOME).map(([p,n])=>`<option value="${p}" ${p===x.perfil?"selected":""}>${n}</option>`).join("")}</select></td>
+      <td>${x.ativo?(x.trocar_senha?'<span class="badge warn">aguardando troca de senha</span>':'<span class="badge good">ativo</span>'):'<span class="badge mute">desativado</span>'}</td>
+      <td>${x.ultimo_login?esc(fmtTs(x.ultimo_login)):'<span class="muted">nunca</span>'}</td>
+      <td class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn" data-reset="${esc(x.login)}">Redefinir senha</button><button class="btn ${x.ativo?"danger":""}" data-ativo="${esc(x.login)}" data-v="${x.ativo?0:1}">${x.ativo?"Desativar":"Reativar"}</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">Nenhum usuário cadastrado ainda: só o administrador de emergência acessa a console.</div>`;
+  const alterar=async(login, corpo, msg)=>{ try{ const r=await api("/api/ndr/admin/usuarios/"+encodeURIComponent(login),{method:"PATCH",body:JSON.stringify(corpo)});
+      if(r.senha_temporaria) mostrarSenha(login, r.senha_temporaria); else toast(msg); loadAdmin(); }catch(e){ toast(e.message,true); loadAdmin(); } };
+  $("#ad-usuarios").querySelectorAll("[data-perfil]").forEach(s=>s.onchange=()=>alterar(s.dataset.perfil,{perfil:s.value},"Perfil alterado (a pessoa precisa entrar de novo)."));
+  $("#ad-usuarios").querySelectorAll("[data-reset]").forEach(b=>b.onclick=async()=>{ if(await confirmBox(`Gerar uma senha temporária para <b>${esc(b.dataset.reset)}</b>? As sessões abertas caem.`,"Redefinir")) alterar(b.dataset.reset,{redefinir_senha:true}); });
+  $("#ad-usuarios").querySelectorAll("[data-ativo]").forEach(b=>b.onclick=async()=>{ const on=b.dataset.v==="1";
+    if(on || await confirmBox(`Desativar <b>${esc(b.dataset.ativo)}</b>? As sessões abertas caem na hora.`,"Desativar")) alterar(b.dataset.ativo,{ativo:on}, on?"Usuário reativado.":"Usuário desativado."); });
+  $("#ad-chaves").innerHTML = k.chaves.length ? `<div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Nome</th><th>Prefixo</th><th>Perfil</th><th>Situação</th><th>Último uso</th><th>Expira</th><th>Criada</th><th></th></tr></thead><tbody>${
+    k.chaves.map(x=>{ const venc=x.expira&&x.expira<Date.now()/1000; return `<tr><td>${esc(x.nome)}</td><td class="mono">ndr_${esc(x.prefixo)}_…</td><td>${esc(PERFIL_NOME[x.perfil])}</td>
+      <td>${!x.ativo?'<span class="badge mute">revogada</span>':venc?'<span class="badge warn">vencida</span>':'<span class="badge good">ativa</span>'}</td>
+      <td>${x.ultimo_uso?esc(ago(x.ultimo_uso)):'<span class="muted">nunca</span>'}</td><td>${x.expira?esc(new Date(x.expira*1000).toLocaleDateString("pt-BR")):"não expira"}</td>
+      <td class="muted" style="font-size:12px">${esc(fmtTs(x.criado))} por ${esc(x.criado_por)}</td><td>${x.ativo?`<button class="btn danger" data-rev="${x.id}">Revogar</button>`:""}</td></tr>`; }).join("")}</tbody></table></div>`
+    : `<div class="empty">Nenhuma chave criada.</div>`;
+  $("#ad-chaves").querySelectorAll("[data-rev]").forEach(b=>b.onclick=async()=>{ if(!await confirmBox("Revogar esta chave? Os sistemas que a usam perdem o acesso na hora.","Revogar")) return;
+    try{ await api("/api/ndr/admin/chaves/"+b.dataset.rev,{method:"DELETE"}); toast("Chave revogada."); loadAdmin(); }catch(e){ toast(e.message,true); } });
+}
+function mostrarSenha(login, senha){
+  modal(`<h1 style="margin-top:0">Senha temporária de ${esc(login)}</h1><p class="muted">Passe para a pessoa por um canal seguro. Ela será obrigada a trocar no primeiro acesso. Esta senha não aparece de novo.</p>
+    <div class="chave-nova">${esc(senha)}</div><div class="row" style="justify-content:flex-end"><button class="btn" id="ms-cp">Copiar</button><button class="btn primary" onclick="closeModal()">Fechar</button></div>`);
+  $("#ms-cp").onclick=()=>navigator.clipboard.writeText(senha).then(()=>toast("Copiada."));
+}
+function novoUsuario(){
+  modal(`<h1 style="margin-top:0">Novo usuário</h1><form id="nu-f">
+    <label class="muted" style="font-size:12px">Login</label><input type="text" id="nu-l" style="width:100%;margin:4px 0 10px" placeholder="ex.: joao.silva" required>
+    <label class="muted" style="font-size:12px">Nome</label><input type="text" id="nu-n" style="width:100%;margin:4px 0 10px">
+    <label class="muted" style="font-size:12px">E-mail</label><input type="email" id="nu-e" style="width:100%;margin:4px 0 10px">
+    <label class="muted" style="font-size:12px">Perfil</label><select id="nu-p" style="width:100%;margin:4px 0 10px"><option value="analista">Analista</option><option value="leitura">Leitura</option><option value="admin">Administrador</option></select>
+    <p class="err" id="nu-err"></p>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary">Criar</button></div></form>`);
+  $("#nu-f").onsubmit=async e=>{ e.preventDefault();
+    try{ const r=await api("/api/ndr/admin/usuarios",{method:"POST",body:JSON.stringify({login:$("#nu-l").value,nome:$("#nu-n").value,email:$("#nu-e").value,perfil:$("#nu-p").value})});
+      mostrarSenha(r.login, r.senha_temporaria); loadAdmin(); }catch(err){ $("#nu-err").textContent=err.message; } };
+}
+function novaChave(){
+  modal(`<h1 style="margin-top:0">Nova chave de API</h1><form id="nk-f">
+    <label class="muted" style="font-size:12px">Nome (qual sistema vai usar)</label><input type="text" id="nk-n" style="width:100%;margin:4px 0 10px" placeholder="ex.: SIEM corporativo" required>
+    <label class="muted" style="font-size:12px">Perfil</label><select id="nk-p" style="width:100%;margin:4px 0 10px"><option value="leitura">Leitura (consulta alertas, incidentes, ativos)</option><option value="analista">Analista (também altera status de alertas)</option></select>
+    <label class="muted" style="font-size:12px">Validade</label><select id="nk-d" style="width:100%;margin:4px 0 10px"><option value="90">90 dias</option><option value="365" selected>1 ano</option><option value="">Não expira</option></select>
+    <p class="err" id="nk-err"></p>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary">Criar</button></div></form>`);
+  $("#nk-f").onsubmit=async e=>{ e.preventDefault();
+    try{ const r=await api("/api/ndr/admin/chaves",{method:"POST",body:JSON.stringify({nome:$("#nk-n").value,perfil:$("#nk-p").value,dias:$("#nk-d").value?+$("#nk-d").value:null})});
+      modal(`<h1 style="margin-top:0">Chave criada</h1><p class="muted">Copie agora: ela não é guardada e não aparece de novo.</p><div class="chave-nova">${esc(r.chave)}</div>
+        <div class="row" style="justify-content:flex-end"><button class="btn" id="nk-cp">Copiar</button><button class="btn primary" onclick="closeModal()">Fechar</button></div>`);
+      $("#nk-cp").onclick=()=>navigator.clipboard.writeText(r.chave).then(()=>toast("Copiada.")); loadAdmin(); }
+    catch(err){ $("#nk-err").textContent=err.message; } };
+}
+
+// ------------------------------------------------------------------ exceções (whitelist)
+const DIR_NOME={qualquer:"origem ou destino", origem:"só como origem", destino:"só como destino"};
+async function loadExcecoes(){
+  let r; try{ r=await api("/api/ndr/excecoes"); }catch(e){ $("#ex-lista").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
+  $("#ex-lista").innerHTML = r.excecoes.length ? `<div class="tablewrap"><table><thead><tr><th>#</th><th>Quem</th><th>Regras</th><th>Direção</th><th>Motivo</th><th class="num">Silenciados</th><th>Situação</th><th>Criada</th><th></th></tr></thead><tbody>${
+    r.excecoes.map(x=>`<tr><td class="num">${x.id}</td>
+      <td style="white-space:normal;max-width:340px"><span class="tq">${x.tipo==="ip"?(x.valor.includes("/")?"rede":"IP"):"hostname"}</span><span class="mono">${esc(x.valor)}</span>${x.tipo==="hostname"?`<div class="muted" style="font-size:11.5px">${x.ips&&x.ips.length?"hoje: "+x.ips.map(esc).join(", "):"sem máquina com esse nome; vale para domínios"}</div>`:""}</td>
+      <td>${x.regra?`<span class="mono" style="font-size:12px">${esc(x.regra)}</span>`:'<span class="muted">todas</span>'}</td>
+      <td>${esc(DIR_NOME[x.direcao])}</td><td style="white-space:normal;max-width:280px">${esc(x.motivo)}</td>
+      <td class="num">${fmtN(x.acertos)}${x.ultimo_acerto?`<div class="muted" style="font-size:11px">último há ${esc(ago(x.ultimo_acerto))}</div>`:""}</td>
+      <td>${!x.ativo?'<span class="badge mute">desativada</span>':x.vencida?'<span class="badge mute">vencida</span>':'<span class="badge good">ativa</span>'}${x.expira&&!x.vencida?`<div class="muted" style="font-size:11px">até ${esc(new Date(x.expira*1000).toLocaleDateString("pt-BR"))}</div>`:""}</td>
+      <td class="muted" style="font-size:12px">${esc(x.criado_por)}<br>${esc(new Date(x.criado*1000).toLocaleDateString("pt-BR"))}</td>
+      <td class="so-escrita"><div style="display:flex;flex-direction:column;gap:4px"><button class="btn" data-tog="${x.id}" data-v="${x.ativo?0:1}">${x.ativo?"Desativar":"Ativar"}</button><button class="btn danger" data-del="${x.id}">Apagar</button></div></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="card empty">Nenhuma exceção. Crie aqui ou pelo botão "Não alertar mais…" no detalhe de um alerta.</div>`;
+  $("#ex-lista").querySelectorAll("[data-tog]").forEach(b=>b.onclick=async()=>{ try{ await api("/api/ndr/excecoes/"+b.dataset.tog,{method:"PATCH",body:JSON.stringify({ativo:b.dataset.v==="1"})}); loadExcecoes(); }catch(e){ toast(e.message,true); } });
+  $("#ex-lista").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(!await confirmBox("Apagar esta exceção? Os alertas voltam a ser gerados em até 1 minuto.","Apagar")) return;
+    try{ await api("/api/ndr/excecoes/"+b.dataset.del,{method:"DELETE"}); toast("Exceção apagada."); loadExcecoes(); }catch(e){ toast(e.message,true); } });
+}
+function novaExcecao(ctx){
+  const a=ctx&&ctx.alerta, at=(ctx&&ctx.ativos)||{};
+  const sug=[];
+  if(a){ for(const [ip,lado] of [[a.src,"origem"],[a.dst,"destino"]]){ if(!ip) continue;
+      sug.push({tipo:"ip",valor:ip,direcao:lado,rot:`IP ${ip} (${lado} deste alerta)`});
+      if(at[ip]&&at[ip].hostname) sug.push({tipo:"hostname",valor:at[ip].hostname.toLowerCase(),direcao:lado,rot:`máquina ${at[ip].hostname} (${lado})`}); } }
+  modal(`<h1 style="margin-top:0">Nova exceção</h1>
+    ${sug.length?`<div style="margin-bottom:10px">${sug.map((x,i)=>`<button type="button" class="btn" data-sug="${i}" style="margin:0 6px 6px 0">${esc(x.rot)}</button>`).join("")}</div>`:""}
+    <div class="grid g2" style="gap:10px">
+      <div><label class="muted" style="font-size:12px">Tipo</label><select id="ex-t" style="width:100%"><option value="ip">IP ou rede</option><option value="hostname">Hostname / domínio</option></select></div>
+      <div><label class="muted" style="font-size:12px">Valor</label><input type="text" id="ex-v" style="width:100%" placeholder="10.0.0.50, 10.0.5.0/24 ou srv-backup*"></div>
+      <div><label class="muted" style="font-size:12px">Quando aparecer</label><select id="ex-d" style="width:100%"><option value="qualquer">como origem ou destino</option><option value="origem">só como origem</option><option value="destino">só como destino</option></select></div>
+      <div><label class="muted" style="font-size:12px">Para quais regras</label><select id="ex-rs" style="width:100%"><option value="">todas as regras</option>${a?`<option value="${esc(a.regra)}" selected>só ${esc(a.nome)}</option>`:""}<option value="__outra">outra regra…</option></select>
+        <input type="text" id="ex-r" class="hidden" style="width:100%;margin-top:4px" placeholder="Alertas::Varredura_Horizontal (aceita *)"></div>
+      <div><label class="muted" style="font-size:12px">Validade</label><select id="ex-dias" style="width:100%"><option value="">permanente</option><option value="1">1 dia</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option></select></div>
+    </div>
+    <label class="muted" style="font-size:12px;display:block;margin-top:10px">Motivo (fica registrado)</label><input type="text" id="ex-m" style="width:100%" placeholder="ex.: servidor de backup, scanner de vulnerabilidades autorizado">
+    <div id="ex-prev" class="plano">Preencha o valor para ver quantos alertas abertos se encaixam.</div>
+    <label style="font-size:13px"><input type="checkbox" id="ex-enc"> encerrar os alertas abertos que se encaixam (últimos 90 dias)</label>
+    <p class="muted" style="font-size:12px">Hostname aceita * e ?: compara com o nome da máquina no inventário (o IP dela hoje) e com domínios nas evidências (DNS, HTTP, TLS). Ex.: <span class="mono">srv-backup*</span>, <span class="mono">*.windowsupdate.com</span>.</p>
+    <p class="err" id="ex-err"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="ex-ok">Criar exceção</button></div>`, true);
+  const corpo=()=>({tipo:$("#ex-t").value, valor:$("#ex-v").value.trim(), direcao:$("#ex-d").value,
+    regra:$("#ex-rs").value==="__outra"?$("#ex-r").value.trim():$("#ex-rs").value, motivo:$("#ex-m").value,
+    dias:$("#ex-dias").value?+$("#ex-dias").value:null, encerrar_abertos:$("#ex-enc").checked});
+  let qt=null;
+  const previa=()=>{ clearTimeout(qt); qt=setTimeout(async()=>{ const b=corpo(); if(!b.valor){ return; }
+    try{ const r=await api("/api/ndr/excecoes/previa",{method:"POST",body:JSON.stringify(b)}); $("#ex-err").textContent="";
+      $("#ex-ok").disabled=!!r.conflito;
+      $("#ex-prev").innerHTML=`<b>${fmtN(r.abertos)}</b> alerta(s) aberto(s) nos últimos 30 dias se encaixam (${fmtN(r.ocorrencias)} ocorrências).
+        ${r.regras.length?`<div class="muted" style="margin-top:4px">${r.regras.map(x=>`${esc(x.nome)}: ${fmtN(x.n)}`).join(" · ")}</div>`:""}
+        ${r.aviso?`<div class="muted" style="margin-top:6px">🛡 ${esc(r.aviso)}</div>`:""}
+        ${r.conflito?`<div class="err" style="margin-top:6px">⚠ ${esc(r.conflito)}</div>`:""}
+        ${r.ips?`<div class="muted" style="margin-top:4px">${r.ips.length?"Máquinas com esse nome hoje: "+r.ips.map(esc).join(", "):"Nenhuma máquina do inventário tem esse nome (vale só para domínios nas evidências)."}</div>`:""}`; }
+    catch(e){ $("#ex-prev").textContent=e.message; $("#ex-ok").disabled=false; } }, 400); };
+  ["#ex-t","#ex-v","#ex-d","#ex-rs","#ex-r"].forEach(id=>{ $(id).oninput=previa; $(id).onchange=previa; });
+  $("#ex-rs").addEventListener("change",()=>$("#ex-r").classList.toggle("hidden",$("#ex-rs").value!=="__outra"));
+  document.querySelectorAll("#modal [data-sug]").forEach(b=>b.onclick=()=>{ const x=sug[+b.dataset.sug]; $("#ex-t").value=x.tipo; $("#ex-v").value=x.valor; $("#ex-d").value=x.direcao; previa(); });
+  if(sug.length){ const x=sug[0]; $("#ex-t").value=x.tipo; $("#ex-v").value=x.valor; $("#ex-d").value=x.direcao; previa(); }
+  $("#ex-ok").onclick=async()=>{ try{ const r=await api("/api/ndr/excecoes",{method:"POST",body:JSON.stringify(corpo())});
+      closeModal(); toast(`Exceção #${r.id} criada${r.encerrados?`; ${r.encerrados} alerta(s) encerrado(s)`:""}. Vale em até 1 minuto.`);
+      if(current==="excecoes") loadExcecoes(); if(current==="deteccoes") loadDeteccoes(); $("#drawer").classList.add("hidden"); }
+    catch(e){ $("#ex-err").textContent=e.message; } };
+}
+
+async function sugerirExcecoes(){
+  modal(`<div class="row" style="justify-content:space-between"><h1 style="margin:0">Sugestões a partir do histórico</h1><button class="btn" onclick="closeModal()">Fechar</button></div>
+    <p class="muted" style="font-size:13px">Padrões que se repetem quase todo dia: a mesma regra disparando para a mesma máquina (origem) ou para o mesmo servidor acessado por várias máquinas (destino). Costumam ser o funcionamento normal da rede. Cada sugestão vira uma exceção <b>só daquela regra, naquele IP e naquela direção</b>; o resto continua alertando. Regras críticas nunca aparecem aqui.</p>
+    <div class="row" style="margin:8px 0">Repetiu em pelo menos <select id="sg-m"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select> dos últimos <select id="sg-d"><option>5</option><option selected>7</option><option>14</option></select> dias <button class="btn" id="sg-go">Analisar</button></div>
+    <div id="sg-res" class="muted">Analisando…</div>`, true);
+  const run=async()=>{ $("#sg-res").innerHTML='<div class="muted">Analisando…</div>';
+    let r; try{ r=await api(`/api/ndr/excecoes/sugestoes?dias=${$("#sg-d").value}&min_dias=${$("#sg-m").value}`); }catch(e){ $("#sg-res").innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+    if(!r.sugestoes.length){ $("#sg-res").innerHTML='<div class="empty">Nenhum padrão recorrente nesse período (ou todos já têm exceção).</div>'; return; }
+    $("#sg-res").innerHTML=`<div class="tablewrap" style="max-height:420px"><table><thead><tr><th><input type="checkbox" id="sg-all"></th><th>Regra</th><th>IP</th><th>Lado</th><th class="num">Dias</th><th class="num">Ocorrências</th><th class="num">${"Outros IPs"}</th></tr></thead><tbody>${
+      r.sugestoes.map((x,i)=>`<tr><td><input type="checkbox" data-i="${i}"></td><td style="white-space:normal">${esc(x.nome)}<div class="muted mono" style="font-size:11px">${esc(x.regra)}</div></td>
+        <td class="mono">${esc(x.ip)}${x.hostname?`<div class="muted" style="font-size:11px">${esc(x.hostname)}</div>`:""}</td><td>${x.lado==="origem"?"origem":"destino (servidor)"}</td>
+        <td class="num">${x.dias}/${r.dias}</td><td class="num">${fmtN(x.ocorrencias)}</td><td class="num">${fmtN(x.outros)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="row" style="margin-top:10px"><input type="text" id="sg-mot" style="flex:1" value="comportamento recorrente (${r.min_dias}+ de ${r.dias} dias), revisado por ${esc($("#who").textContent)}">
+        <select id="sg-val"><option value="">permanente</option><option value="30">30 dias</option><option value="90" selected>90 dias</option></select>
+        <label style="font-size:13px"><input type="checkbox" id="sg-enc" checked> encerrar abertos</label>
+        <button class="btn primary" id="sg-ok" disabled>Criar exceções</button></div><p class="err" id="sg-err"></p>`;
+    const sel=()=>[...document.querySelectorAll("#sg-res [data-i]:checked")].map(c=>r.sugestoes[+c.dataset.i]);
+    const upd=()=>{ const n=sel().length; $("#sg-ok").disabled=!n; $("#sg-ok").textContent=n?`Criar ${n} exceção(ões)`:"Criar exceções"; };
+    document.querySelectorAll("#sg-res [data-i]").forEach(c=>c.onchange=upd);
+    $("#sg-all").onchange=()=>{ document.querySelectorAll("#sg-res [data-i]").forEach(c=>c.checked=$("#sg-all").checked); upd(); };
+    $("#sg-ok").onclick=async()=>{ $("#sg-ok").disabled=true;
+      try{ const res=await api("/api/ndr/excecoes/lote",{method:"POST",body:JSON.stringify({itens:sel().map(x=>({tipo:"ip",valor:x.ip,regra:x.regra,direcao:x.lado})),
+          motivo:$("#sg-mot").value, dias:$("#sg-val").value?+$("#sg-val").value:null, encerrar_abertos:$("#sg-enc").checked})});
+        toast(`${res.criadas} exceção(ões) criada(s), ${res.encerrados} alerta(s) encerrado(s).`); if(res.erros.length) $("#sg-err").innerHTML=res.erros.map(esc).join("<br>"); else closeModal();
+        loadExcecoes(); }
+      catch(e){ $("#sg-err").textContent=e.message; $("#sg-ok").disabled=false; } };
+  };
+  $("#sg-go").onclick=run; run();
 }
 
 // ------------------------------------------------------------------ boot
