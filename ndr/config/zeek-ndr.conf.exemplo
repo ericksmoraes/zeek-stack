@@ -37,6 +37,8 @@ servidores = []               # servidores além dos detectados (destinos com mu
 ignorar = []                  # origens que nunca geram alerta da engine (scanner autorizado)
 
 [deteccao.beaconing]
+# telemetria web/CDN que bate periodicamente e não é C2 (casa por sufixo de domínio)
+dominios_ignorados = ["cdnjs.cloudflare.com", "bootstrapcdn.com", "go-mpulse.net", "clarity.ms", "google-analytics.com", "googletagmanager.com"]
 ativo = true
 min_conexoes = 20             # mínimo de "chamadas" para avaliar
 duracao_min_s = 3600          # período mínimo observado
@@ -48,6 +50,11 @@ destinos_ignorados = []       # ex.: ["13.107.0.0/16"]
 [deteccao.lateral]
 ativo = true
 portas_admin = [22, 23, 135, 139, 445, 3389, 5900, 5985, 5986]
+# portas ignoradas nas regras de lateral (P2P legítimo): 7680 = Delivery Optimization do Windows
+portas_ignoradas = [7680]
+# SMB/RPC (135,139,445) indo para um servidor (FS/AD) é serviço normal, não lateral;
+# para uma estação continua alertando. Esvazie [] para voltar ao comportamento antigo.
+portas_servico_servidor = [135, 139, 445]
 clientes_para_servidor = 10
 
 [deteccao.ransomware]
@@ -63,6 +70,15 @@ ativo = true
 janela_s = 600
 falhas_limite = 20
 alertar_saida_internet = true
+
+[deteccao.inventario]
+# Inventário autorizado (aba Ativos > Inventário autorizado). Só vale quando a lista tem alguma máquina.
+criterio = "qualquer"               # qualquer: basta o MAC ou o hostname bater | ambos: a linha precisa bater os dois
+alertar_sem_identificacao = false   # true: IP sem MAC nem hostname conhecido também alerta
+ignorar_redes = []                  # ex.: ["10.50.0.0/16"] (Wi-Fi de visitantes, celulares com MAC aleatório)
+mac_gateway_minimo = 20             # MAC visto em tantos IPs é de roteador e não identifica máquina
+dias_para_conhecido = 3             # fora do inventário, mas visto em tantos dias diferentes: vira "conhecido" e para de alertar
+alertar_ate_conhecido = false       # true: alerta uma vez por dia enquanto ainda for novo; false: só quando aparece
 
 [deteccao.anomalias]
 ativo = true
@@ -88,6 +104,12 @@ limite_diario = 500           # consultas por provedor por dia
 retro_dias = 7                # procura contatos anteriores quando um indicador entra numa lista
 abuseipdb_chave = ""
 abusech_chave = ""
+# VirusTotal (API v3): consulta de IP, domínio e hash de arquivo. Só hashes vão para fora, nunca o arquivo.
+# A chave pública permite 4/min e 500/dia, e pelos termos do VirusTotal é para uso não comercial.
+virustotal_chave = ""
+# virustotal_por_dia = 480          # teto diário (a chave pública permite 500)
+# virustotal_auto_por_dia = 300     # quanto disso o enriquecimento automático pode gastar
+# virustotal_minimo_deteccoes = 3   # antivírus que precisam marcar para contar como malicioso
 # confianca = { "cins-army" = 70 }   # sobrescreve a confiança (0-100) de uma fonte
 
 [intel.misp]

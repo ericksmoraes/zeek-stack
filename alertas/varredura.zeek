@@ -3,7 +3,12 @@
 ##!    (ex.: procurando quem tem RDP/SMB aberto). Inclui varredura por ping.
 ##!  - Vertical: uma origem testando MUITAS portas na mesma máquina.
 ##! Conta só tentativas que falharam (sem resposta ou recusadas), como fazem os scanners.
-##! Varredura vinda de máquina interna tem severidade maior (possível invasor/worm na rede).
+##! Só conta tentativas cujo DESTINO é uma máquina interna:
+##!  - internet -> rede interna: scanner externo procurando portas abertas;
+##!  - interna  -> interna: possível invasor/worm mapeando a rede (severidade alta).
+##! Interna -> internet não conta por padrão (firewall bloqueando saída, QUIC,
+##! CDNs etc. geram muitas tentativas sem resposta que não são varredura).
+##! Para contar também, ligue varredura_saida.
 
 @load base/frameworks/sumstats
 
@@ -34,6 +39,14 @@ export {
 		53/udp, 67/udp, 68/udp, 123/udp, 137/udp, 138/udp, 161/udp, 1900/udp, 3702/udp,
 		5353/udp, 5355/udp, 8610/udp, 8612/udp,
 	};
+	## Portas que não contam para varredura horizontal quando a origem é
+	## interna e o destino é a INTERNET. 443/udp é o QUIC (HTTP/3) dos
+	## navegadores: se o firewall bloqueia o QUIC, cada site aberto vira uma
+	## tentativa sem resposta e o navegador volta para 443/tcp. Interna -> interna
+	## continua contando.
+	option varredura_portas_ignoradas_saida: set[port] = { 443/udp };
+	## Contar também varreduras de máquina interna para a INTERNET.
+	option varredura_saida: bool = F;
 }
 
 redef classes += {
@@ -138,6 +151,10 @@ event Conn::log_conn(rec: Conn::Info)
 	if ( is_v4_addr(d) && (d in 224.0.0.0/3 || /\.255$/ in cat(d)) )
 		return;
 
+	# só interessa varredura CONTRA a rede interna (veja o cabeçalho)
+	if ( ! interno(d) && ! ( varredura_saida && interno(o) ) )
+		return;
+
 	# varredura por ping: pedidos de eco ICMP para muitas máquinas
 	if ( rec$proto == icmp )
 		{
@@ -158,7 +175,8 @@ event Conn::log_conn(rec: Conn::Info)
 	if ( ! rec?$conn_state || rec$conn_state !in estados_falha || rb > 0 )
 		return;
 
-	if ( p !in varredura_portas_ignoradas )
+	if ( p !in varredura_portas_ignoradas &&
+	     ! ( p in varredura_portas_ignoradas_saida && interno(o) && ! interno(d) ) )
 		SumStats::observe("alertas.scan.h", [$host=o, $str=cat(p)], [$str=cat(d)]);
 	SumStats::observe("alertas.scan.v", [$host=o, $str=cat(d)], [$str=cat(p)]);
 	}

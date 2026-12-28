@@ -30,7 +30,8 @@ export {
 		Acesso_Remoto,                 ##< ferramenta de acesso remoto (AnyDesk, TeamViewer...)
 		Tunel_Reverso,                 ##< túnel reverso (ngrok, Cloudflare Tunnel...)
 		Compartilhamento_Arquivos,     ##< serviço de envio de arquivos/pastebin
-		Tor_Suspeito,                  ##< conexão às portas da rede Tor
+		Tor_Suspeito,                  ##< uso da rede Tor (porta típica, lista de nós ou certificado)
+		BitTorrent_Uso,                ##< máquina interna usando BitTorrent (P2P)
 		Mineracao_Cripto,              ##< pool de mineração de criptomoedas
 		Conexao_Longa,                 ##< conexão com a internet aberta por muitas horas
 		Upload_Grande,                 ##< envio muito grande para a internet em uma conexão
@@ -274,6 +275,11 @@ redef record Notice::Info += {
 	categoria:  string &log &optional;
 };
 
+# Traceroute::Detected é só ruído: Windows/Office fazem ICMP de conectividade a O365/Google/CDN,
+# e o detector lê isso como traceroute. Baixo valor de segurança -> ignorado por padrão.
+@load policy/misc/detect-traceroute
+redef Notice::ignored_types += { Traceroute::Detected };
+
 redef Config::config_files += { @DIR + "/alertas.cfg" };
 
 redef classes += {
@@ -299,6 +305,7 @@ redef classes += {
 	["Alertas::Tunel_Reverso"]                  = [$severidade="alta",    $categoria="acesso-remoto"],
 	["Alertas::Compartilhamento_Arquivos"]      = [$severidade="baixa",   $categoria="exfiltracao"],
 	["Alertas::Tor_Suspeito"]                   = [$severidade="alta",    $categoria="evasao"],
+	["Alertas::BitTorrent_Uso"]                 = [$severidade="media",   $categoria="exfiltracao"],
 	["Alertas::Mineracao_Cripto"]               = [$severidade="alta",    $categoria="malware"],
 	["Alertas::Conexao_Longa"]                  = [$severidade="baixa",   $categoria="c2"],
 	["Alertas::Upload_Grande"]                  = [$severidade="alta",    $categoria="exfiltracao"],

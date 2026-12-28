@@ -33,6 +33,8 @@ class Lateral(Processador):
         self.servidores_cfg = ListaRedes(d["servidores"])
         self.ignorar = ListaRedes(d["ignorar"])
         self.portas_admin = set(self.c["portas_admin"])
+        self.portas_ignoradas = set(self.c.get("portas_ignoradas", []))
+        self.portas_servico = set(self.c.get("portas_servico_servidor", []))
         self.buf: dict[tuple, list] = {}
         self.inicio: float | None = None
         self._servidores: set[str] = set()
@@ -54,6 +56,8 @@ class Lateral(Processador):
             except (KeyError, TypeError, ValueError):
                 continue
             if dport >= 49152:       # portas dinâmicas (RPC, FTP passivo...) não formam perfil estável
+                continue
+            if dport in self.portas_ignoradas:   # ex.: 7680 Delivery Optimization (P2P de updates)
                 continue
             k = (src, dst, dport, r.get("proto") or "tcp")
             a = self.buf.get(k)
@@ -101,7 +105,9 @@ class Lateral(Processador):
             if not inserido or primeiro - self.inicio < self.aprendizado or src in self.ignorar:
                 continue
             n = self.buf.get((src, dst, dport, proto), [0, 0, 0])[2]
-            if dport in self.portas_admin and src not in self.admin:
+            # serviço de arquivo/AD (SMB/RPC) indo para um servidor é normal; para uma estação, não
+            servico_para_servidor = dport in self.portas_servico and self._eh_servidor(cur, dst)
+            if dport in self.portas_admin and src not in self.admin and not servico_para_servidor:
                 servico = NOMES_PORTA.get(dport, str(dport))
                 self.ctx.alertas.adicionar(
                     regra="NDR::Lateral_Porta_Administrativa_Nova", origem="ndr", ts=primeiro,

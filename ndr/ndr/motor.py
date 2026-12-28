@@ -20,6 +20,7 @@ from .alertas import GestorAlertas
 from .intel import Inteligencia
 from .config import redes_internas
 from .db import conectar, migrar
+from .vigia import Vigia, sair_se_conexao_morta
 from .deteccao import ListaRedes
 
 log = logging.getLogger("ndr.motor")
@@ -40,7 +41,8 @@ class Motor:
     def __init__(self, cfg: dict):
         self.cfg = cfg
         self.d = cfg["deteccao"]
-        self.conn = conectar(cfg["banco"]["dsn"], autocommit=True, app="zeek-ndr-motor")
+        self.conn = conectar(cfg["banco"]["dsn"], autocommit=True, app="zeek-ndr-motor",
+                              lock_timeout="2min", statement_timeout=cfg["banco"].get("tempo_max_consulta", "30min"))
         migrar(self.conn)
         if not self.conn.execute("SELECT pg_try_advisory_lock(%s)", (TRAVA_MOTOR,)).fetchone()[0]:
             raise SystemExit("outro motor já está rodando")
@@ -50,6 +52,7 @@ class Motor:
         self.aprendizado = timedelta(days=self.d["aprendizado_dias"])
         self.intel = Inteligencia(cfg, self.conn, self.alertas)
         self.parar = False
+        self.vigia = None       # ligado em rodar() (serviço); testes chamam executar_uma_vez direto
         with self.conn.transaction():
             n = catalogo.sincronizar(self.conn.cursor())
         if n:
@@ -239,6 +242,79 @@ class Motor:
                 evidencia={"indicador": ind, "descricao": desc, "confianca": conf, "conexoes": n, "bytes_enviados": env})
 
     # ------------------------------------------------------------------ risco e correlação
+    def inventario(self):
+        """Máquinas fora do inventário autorizado.
+
+        Novas alertam quando aparecem. Depois de vistas em `dias_para_conhecido` dias diferentes
+        viram "conhecidas" (ex.: celulares de colaboradores): param de alertar, mas continuam fora
+        do inventário até alguém autorizar. Nada entra no inventário sozinho."""
+        inv = self.d["inventario"]
+        if not self.conn.execute("SELECT EXISTS (SELECT 1 FROM ativos_autorizados WHERE ativo)").fetchone()[0]:
+            return 0
+        agora = time.time()
+        desde = float(self._estado("inventario_desde", agora - 86400)) - 600
+        n_conhecido = max(1, int(inv.get("dias_para_conhecido", 3)))
+        repetir = bool(inv.get("alertar_ate_conhecido"))
+        with self.conn.transaction():
+            cur = self.conn.cursor()
+            # primeira vez com esta tabela: registra o que já está na rede sem alertar de novo
+            semear = not cur.execute("SELECT EXISTS (SELECT 1 FROM dispositivos_vistos)").fetchone()[0]
+            cur.execute("""
+                WITH gw AS (SELECT mac FROM ativos WHERE mac IS NOT NULL GROUP BY mac HAVING count(*) >= %(g)s),
+                a AS (SELECT ip, CASE WHEN mac IN (SELECT mac FROM gw) THEN NULL ELSE mac END AS mac,
+                             mac_fonte, hostname, hostname_fonte, so, primeiro, ultimo
+                      FROM ativos
+                      WHERE ultimo > to_timestamp(%(desde)s)
+                        AND NOT (ip <<= ANY(%(ign)s::inet[])))
+                SELECT host(ip), mac::text, mac_fonte, hostname, hostname_fonte, so,
+                       extract(epoch FROM primeiro), extract(epoch FROM ultimo),
+                       ndr_chave_dispositivo(mac, hostname, ip)
+                FROM a
+                WHERE (mac IS NOT NULL OR ndr_host_curto(hostname) IS NOT NULL OR %(sem)s)
+                  AND NOT ndr_autorizado(mac, hostname, %(crit)s)""",
+                        {"g": int(inv.get("mac_gateway_minimo", 20)), "desde": desde,
+                         "ign": list(inv.get("ignorar_redes") or []), "sem": bool(inv.get("alertar_sem_identificacao")),
+                         "crit": inv.get("criterio", "qualquer")})
+            n = 0
+            for ip, mac, mac_f, nome, nome_f, so, primeiro, ultimo, chave in cur.fetchall():
+                r = cur.execute("""
+                    INSERT INTO dispositivos_vistos AS d (chave, mac, hostname, ultimo_ip, primeiro, ultimo, ultimo_dia, alertado)
+                    VALUES (%(k)s, %(mac)s, %(nome)s, %(ip)s, to_timestamp(%(p)s), to_timestamp(%(u)s),
+                            to_timestamp(%(u)s)::date, CASE WHEN %(semear)s THEN now() END)
+                    ON CONFLICT (chave) DO UPDATE SET
+                        ultimo = greatest(d.ultimo, excluded.ultimo), ultimo_ip = excluded.ultimo_ip,
+                        mac = coalesce(excluded.mac, d.mac), hostname = coalesce(excluded.hostname, d.hostname),
+                        dias = d.dias + (excluded.ultimo_dia > d.ultimo_dia)::int,
+                        ultimo_dia = greatest(d.ultimo_dia, excluded.ultimo_dia),
+                        estado = CASE WHEN d.estado = 'novo'
+                                       AND d.dias + (excluded.ultimo_dia > d.ultimo_dia)::int >= %(nc)s
+                                      THEN 'conhecido' ELSE d.estado END,
+                        conhecido_em = CASE WHEN d.estado = 'novo'
+                                             AND d.dias + (excluded.ultimo_dia > d.ultimo_dia)::int >= %(nc)s
+                                            THEN now() ELSE d.conhecido_em END
+                    RETURNING (xmax = 0), estado, dias, (alertado IS NULL OR alertado::date < current_date)""",
+                                {"k": chave, "mac": mac, "nome": nome, "ip": ip, "p": float(primeiro), "u": float(ultimo),
+                                 "semear": semear, "nc": n_conhecido}).fetchone()
+                inserido, estado, dias, nao_alertado_hoje = r
+                if semear or estado != "novo":
+                    continue
+                if not (inserido or (repetir and nao_alertado_hoje)):
+                    continue
+                quem = " · ".join(x for x in (nome, mac) if x) or "sem MAC nem nome identificados"
+                self.alertas.adicionar(
+                    regra="NDR::Ativo_Nao_Autorizado", origem="ndr", ts=float(ultimo), src=ip,
+                    descricao=f"{ip} ({quem}) apareceu na rede e não está no inventário autorizado.",
+                    chave_extra=chave,
+                    evidencia={"ts": float(ultimo), "ip": ip, "mac": mac, "mac_fonte": mac_f, "hostname": nome,
+                               "hostname_fonte": nome_f, "so": so, "visto_desde": float(primeiro), "dias_visto": dias,
+                               "vira_conhecido_em_dias": n_conhecido})
+                cur.execute("UPDATE dispositivos_vistos SET alertado = now() WHERE chave = %s", (chave,))
+                n += 1
+            self.alertas.gravar(cur)
+            self._salvar_estado(cur, "inventario_desde", agora)
+        self.alertas.limpar()
+        return n
+
     def risco_e_correlacao(self, referencia: datetime):
         cc = self.d["correlacao"]
         janela = timedelta(hours=cc["janela_horas"])
@@ -293,12 +369,14 @@ class Motor:
     def executar_uma_vez(self, max_horas: int = 24) -> int:
         """Analisa até `max_horas` horas pendentes (em blocos, para as outras tarefas não esperarem
         a carga histórica inteira). Devolve quantas horas analisou."""
+        self._sinal("threat intel")
         self._tarefas_intel()
         horas = self.horas_pendentes()[:max_horas]
         servidores = None
         for h in horas:
             if self.parar:
                 break
+            self._sinal(f"analisando {h:%d/%m %H:00}")
             with self.conn.transaction():
                 cur = self.conn.cursor()
                 self.calcular_host_hora(cur, h)
@@ -314,6 +392,7 @@ class Motor:
         for h in perfis:
             if self.parar:
                 break
+            self._sinal(f"perfis {h:%d/%m %H:00}")
             with self.conn.transaction():
                 cur = self.conn.cursor()
                 if servidores is None:
@@ -324,19 +403,51 @@ class Motor:
             self.alertas.limpar()
         if horas or perfis:
             self._tarefas_intel()
-        mx = self.conn.execute("SELECT max(hora) FROM fluxos_hora").fetchone()[0]
-        if mx is not None:
-            self.risco_e_correlacao(min(datetime.now(timezone.utc), mx + HORA))
+        # cada etapa isolada: a falha de uma não impede as outras nem o sinal de vida
+        erros = []
+
+        def etapa(nome, fn):
+            self._sinal(nome, erros)
+            try:
+                fn()
+            except Exception as e:
+                log.exception("falha na etapa %s", nome)
+                erros.append(f"{nome}: {str(e).splitlines()[0][:200] if str(e) else type(e).__name__}")
+                try:
+                    self.conn.rollback()
+                except Exception:
+                    pass
+
+        def risco():
+            mx = self.conn.execute("SELECT max(hora) FROM fluxos_hora").fetchone()[0]
+            if mx is not None:
+                self.risco_e_correlacao(min(datetime.now(timezone.utc), mx + HORA))
+
+        etapa("risco e correlação", risco)
+        etapa("inventário", self.inventario)
         if time.monotonic() - getattr(self, "_limpeza", float("-inf")) > 6 * 3600:
-            self.limpar_perfis()
+            etapa("limpeza de perfis", self.limpar_perfis)
             self._limpeza = time.monotonic()
-        pendentes = len(self.horas_pendentes())
-        self.conn.execute(
-            "INSERT INTO servico_status (nome, ts, info) VALUES ('motor', now(), %s) "
-            "ON CONFLICT (nome) DO UPDATE SET ts = now(), info = excluded.info",
-            (json.dumps({"horas_analisadas": len(horas), "horas_pendentes": pendentes,
-                         "ultima_hora": self._estado("ultima_hora")}),))
+        self._sinal("aguardando", erros, horas=len(horas))
         return max(len(horas), len(perfis))
+
+    def _sinal(self, etapa: str, erros: list | None = None, horas: int | None = None):
+        """Sinal de vida para o quadro Saúde: etapa atual, horas pendentes e erros do ciclo."""
+        try:
+            pendentes = len(self.horas_pendentes())
+            info = {"etapa": etapa, "horas_pendentes": pendentes, "ultima_hora": self._estado("ultima_hora"),
+                    "erros": list(erros or [])}
+            if horas is not None:
+                info["horas_analisadas"] = horas
+            self.conn.execute(
+                "INSERT INTO servico_status (nome, ts, info) VALUES ('motor', now(), %s) "
+                "ON CONFLICT (nome) DO UPDATE SET ts = now(), info = excluded.info", (json.dumps(info),))
+            if self.vigia:
+                self.vigia.batida()
+        except Exception:
+            log.exception("não consegui gravar o sinal de vida")
+            if self.vigia:
+                sair_se_conexao_morta(self.conn, "motor")
 
     def _tarefas_intel(self):
         for tarefa in (self.intel.sincronizar_listas, self.intel.importar_misp, self.intel.enriquecer_alertas):
@@ -349,6 +460,8 @@ class Motor:
         signal.signal(signal.SIGTERM, lambda *_: setattr(self, "parar", True))
         signal.signal(signal.SIGINT, lambda *_: setattr(self, "parar", True))
         log.info("motor iniciado")
+        # uma etapa pode levar até tempo_max_consulta (30 min) por consulta; 60 min sem sinal = travado
+        self.vigia = Vigia("motor", 3600)
         while not self.parar:
             try:
                 n = self.executar_uma_vez()
@@ -358,6 +471,7 @@ class Motor:
                         continue          # carga histórica: segue para o próximo bloco
             except Exception:
                 log.exception("falha no ciclo do motor")
+                sair_se_conexao_morta(self.conn, "motor")
             for _ in range(int(intervalo)):
                 if self.parar:
                     break

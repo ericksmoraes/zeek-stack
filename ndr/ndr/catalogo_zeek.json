@@ -260,8 +260,8 @@
  "Alertas::Tor_Suspeito": {
   "severidade": "alta",
   "categoria": "evasao",
-  "descricao": "Conexão às portas da rede Tor.",
-  "recomendacao": "Investigue. A lista de saídas do Tor também chega pelas listas de ameaças."
+  "descricao": "Máquina interna usando a rede Tor: conexão às portas típicas, a um nó da lista de nós ativos do Tor ou com o certificado TLS característico dos nós.",
+  "recomendacao": "Confirme com o usuário da máquina: o Tor esconde para onde o tráfego vai e é usado por malware e para contornar controles. Se não for autorizado, remova o navegador ou programa e bloqueie no firewall."
  },
  "Alertas::Tunel_Reverso": {
   "severidade": "alta",
@@ -290,13 +290,13 @@
  "Alertas::Varredura_Horizontal": {
   "severidade": "media",
   "categoria": "reconhecimento",
-  "descricao": "Uma origem testou a mesma porta em muitas máquinas (25 em 5 min; 10 se vier da internet), ou mandou ping para muitas máquinas (50 em 5 min). A categoria separa varredura-externa de varredura-interna. É assim que se procura quem tem RDP, SMB ou SSH aberto.",
+  "descricao": "Uma origem testou a mesma porta em muitas máquinas (25 em 5 min; 10 se vier da internet), ou mandou ping para muitas máquinas (50 em 5 min). Só conta tentativas contra máquinas internas (da internet ou da própria rede); interna para a internet não conta. A categoria separa varredura-externa de varredura-interna. É assim que se procura quem tem RDP, SMB ou SSH aberto.",
   "recomendacao": "Origem interna: trate como incidente provável (invasor ou worm mapeando a rede), a não ser que seja o scanner ou o monitoramento da TI. Nesse caso, cadastre-o em ignorar_origens. Origem externa: confirme se o firewall bloqueou."
  },
  "Alertas::Varredura_Vertical": {
   "severidade": "media",
   "categoria": "reconhecimento",
-  "descricao": "Uma origem testou muitas portas na mesma máquina (25 em 5 min; 10 se vier da internet), mapeando os serviços dela.",
+  "descricao": "Uma origem testou muitas portas na mesma máquina interna (25 em 5 min; 10 se vier da internet), mapeando os serviços dela.",
   "recomendacao": "Mesmo procedimento acima. Veja quais portas foram testadas no exemplo da mensagem."
  },
  "CaptureLoss::Too_Little_Traffic": {
@@ -520,5 +520,11 @@
   "categoria": "anomalia",
   "descricao": "Tráfego fora do padrão do protocolo (registrado no weird.log).",
   "recomendacao": "Normalmente informativo; investigue quando concentrado num host."
+ },
+ "Alertas::BitTorrent_Uso": {
+  "severidade": "media",
+  "categoria": "exfiltracao",
+  "descricao": "Máquina interna usando BitTorrent (P2P): conexão entre clientes, rede DHT ou anúncio a tracker.",
+  "recomendacao": "Confirme se é uso autorizado (ex.: download de imagens de sistema). Se não for, remova o programa: além de violar a política, o P2P expõe a máquina e pode vazar arquivos e trazer malware."
  }
 }

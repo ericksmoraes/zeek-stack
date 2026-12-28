@@ -97,7 +97,7 @@ textarea#editor{width:100%;height:520px;resize:vertical;background:var(--bg);bor
 /* drawer & modal */
 .drawer{position:fixed;top:0;right:0;width:min(560px,92vw);height:100vh;background:var(--surface);border-left:1px solid var(--line-2);padding:20px;overflow:auto;z-index:30;box-shadow:-20px 0 40px #0008}
 .modal-bg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:40}
-.modal{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:22px;width:min(560px,92vw)}
+.modal{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:22px;width:min(560px,92vw);max-height:90vh;overflow-y:auto;overscroll-behavior:contain}
 .modal.wide{width:min(900px,94vw)}
 
 /* login */
@@ -256,6 +256,7 @@ td,th{overflow-wrap:normal}
     <button class="tab" data-tab="config">✎ Configuração</button>
     <button class="tab so-admin" data-tab="audit">⏱ Auditoria</button>
     <div class="spacer"></div>
+    <select id="unidade-sel" class="hidden" style="margin-right:10px;max-width:220px" onchange="trocarUnidade(this.value)" title="Unidade exibida"></select>
     <div class="who"><span id="who"></span><span class="perfil" id="who-perfil"></span> · <a href="#" onclick="trocarSenha();return false">senha</a> · <a href="#" onclick="logout();return false">sair</a></div>
   </nav>
   <main>
@@ -532,7 +533,10 @@ td,th{overflow-wrap:normal}
       <input type="text" id="at-so" placeholder="sistema (Windows, Linux…)" style="width:170px">
       <input type="text" id="at-svc" placeholder="serviço/porta (445, ssh…)" style="width:170px">
       <select id="at-novos"><option value="">todos</option><option value="1">novos (24 h)</option><option value="7">novos (7 dias)</option></select>
-      <select id="at-ordem"><option value="risco">maior risco</option><option value="volume">maior volume</option><option value="recentes">mais novos</option><option value="ultimo">última atividade</option><option value="ip">IP</option></select>
+      <label style="font-size:13px"><input type="checkbox" id="at-comal"> só com alertas abertos</label>
+      <select id="at-inv" class="hidden" title="situação no inventário autorizado"><option value="">inventário: todos</option><option value="fora">fora do inventário</option><option value="novo">fora: novos</option><option value="conhecido">fora: conhecidos</option></select>
+      <button class="btn" onclick="abrirInventario()" style="margin-left:auto">Inventário autorizado…</button>
+      <select id="at-ordem"><option value="risco">maior risco</option><option value="volume">maior volume</option><option value="recentes">mais novos</option><option value="ultimo">última atividade</option><option value="alertas">alertas abertos</option><option value="ip">IP</option></select>
     </div>
     <div id="at-lista" style="margin-top:12px"></div>
   </section>
@@ -635,6 +639,11 @@ td,th{overflow-wrap:normal}
       <p class="muted" style="font-size:12.5px">Para SIEM, SOAR e scripts: <span class="mono">Authorization: Bearer &lt;chave&gt;</span> em <span class="mono">/api/v1/alertas</span>, <span class="mono">/api/v1/alertas/{id}</span> (PATCH com chave de analista), <span class="mono">/api/v1/incidentes</span>, <span class="mono">/api/v1/ativos</span>, <span class="mono">/api/v1/indicadores?valor=</span>, <span class="mono">/api/v1/saude</span>. Limite de 120 requisições por minuto por chave.</p>
       <div id="ad-chaves"></div>
     </div>
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Unidades (console concentradora)</h2><button class="btn primary" onclick="novaUnidade()">Adicionar unidade</button></div>
+      <p class="muted" style="font-size:12.5px">Cada unidade é um sensor independente. Aqui você cadastra as outras para vê-las por esta console, escolhendo no seletor do topo. <b>Não há soma entre unidades.</b> A chave de cada unidade é guardada cifrada e nunca é exibida de novo. Gere a chave em cada unidade (uma chave de <b>Administrador</b>, para agir, ou de <b>Leitura</b>, só para consultar) na própria Administração daquela unidade. Toda ação feita por aqui aparece na auditoria da unidade como "via central".</p>
+      <div id="ad-unidades"></div>
+    </div>
   </section>
 
   <!-- AUDIT -->
@@ -661,8 +670,16 @@ function fmtTs(t){ if(t==null||t==="") return ""; const d=new Date((typeof t==="
 function ago(t){ const s=Math.max(0,Date.now()/1000-t); if(s<60) return Math.round(s)+" s"; if(s<3600) return Math.round(s/60)+" min"; return Math.round(s/3600)+" h"; }
 function toast(msg, err){ const d=document.createElement("div"); d.className="toast"+(err?" err":""); d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(), 4500); }
 
+let UNID = sessionStorage.getItem("zc_unid") || "";   // "" = esta unidade (local)
+function rota(path){
+  // quando há unidade selecionada, encaminha os dados do NDR e os pacotes para ela;
+  // login, perfil e o cadastro de unidades ficam sempre locais (na concentradora)
+  if(UNID && (path.startsWith("/api/ndr/")||path.startsWith("/api/pcap/")) && !path.startsWith("/api/ndr/unidades"))
+    return "/unidade/"+UNID+path;
+  return path;
+}
 async function api(path, opts={}){
-  const r = await fetch(path, {credentials:"same-origin", ...opts,
+  const r = await fetch(rota(path), {credentials:"same-origin", ...opts,
     headers:{"Content-Type":"application/json","X-ZC":"1",...(opts.headers||{})}});
   if(r.status===401){ showLogin(); throw new Error("não autenticado"); }
   const data = await r.json().catch(()=>({}));
@@ -711,6 +728,7 @@ async function start(user){
   perfil=me.perfil; document.body.classList.remove("p-admin","p-analista","p-leitura"); document.body.classList.add("p-"+perfil);
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#who").textContent=me.user;
   $("#who-perfil").textContent=PERFIL_NOME[perfil]; $("#who-perfil").title=me.emergencia?"administrador de emergência (definido no servidor)":"";
+  carregarUnidades();
   if(me.trocar_senha){ trocarSenha(true); return; }
   timers.forEach(clearInterval);
   timers=[ setInterval(()=>current==="status"&&loadStatus(),10000), setInterval(()=>current==="dash"&&loadDash(),60000) ];
@@ -1241,7 +1259,7 @@ async function openIp(ip, minutes){
 }
 
 // ------------------------------------------------------------------ alertas
-const CAT_NOMES={exposicao:"Exposição",credenciais:"Credenciais","protocolo-inseguro":"Protocolo inseguro",evasao:"Evasão",
+const CAT_NOMES={inventario:"Inventário",exposicao:"Exposição",credenciais:"Credenciais","protocolo-inseguro":"Protocolo inseguro",evasao:"Evasão",
   c2:"Comando e controle",dns:"DNS",exfiltracao:"Exfiltração","acesso-remoto":"Acesso remoto",malware:"Malware",
   "ataque-web":"Ataque web",execucao:"Execução",arquivos:"Arquivos","movimento-lateral":"Movimento lateral",
   reconhecimento:"Reconhecimento","varredura-externa":"Varredura externa","varredura-interna":"Varredura interna",
@@ -1407,7 +1425,8 @@ async function pkRecortar(body){
   toast("Recortando pacotes… isso pode levar alguns segundos.");
   try{
     const m=await api("/api/pcap/extrair",{method:"POST",body:JSON.stringify(body)});
-    if(!m.pacotes) toast("Nenhum pacote encontrado nesse recorte (o arquivo foi gerado vazio).", true);
+    if(!m.pacotes) toast("Nenhum pacote encontrado: "+(m.aviso||"o recorte saiu vazio."), true);
+    else if(m.aviso) toast(m.aviso);
     else if(m.truncado) toast("Recorte limitado a 500 MB — reduza o intervalo para ver tudo.", true);
     if(current==="pcap"){ await loadPcap(); pkAbrir(m); } else { $("#drawer").classList.add("hidden"); pendingPcap=m; go("pcap"); }
   }catch(e){ toast(e.message,true); }
@@ -1433,7 +1452,7 @@ function pkDeIp(ip){ const t=Date.now()/1000; pkRecortar({host:ip, inicio:t-300,
 async function pkAbrir(m){
   pkAtual=m; pkSel=null; $("#pk-anal").classList.remove("hidden");
   $("#pk-titulo").textContent=m.origem;
-  $("#pk-sub").textContent=[fmtN(m.pacotes)+" pacotes", fmtB(m.bytes), m.inicio?`${fmtTs(m.inicio)} → ${fmtTs(m.fim)}`:"", m.filtro?"filtro: "+m.filtro:""].filter(Boolean).join(" · ");
+  $("#pk-sub").textContent=[m.aviso?"⚠ "+m.aviso:"", fmtN(m.pacotes)+" pacotes", fmtB(m.bytes), m.inicio?`${fmtTs(m.inicio)} → ${fmtTs(m.fim)}`:"", m.filtro?"filtro: "+m.filtro:""].filter(Boolean).join(" · ");
   $("#pk-dl").href=`/api/pcap/${m.id}/download`;
   $("#pk-q").value=""; $("#pk-camadas").innerHTML="Clique num pacote."; $("#pk-camadas").className="empty"; $("#pk-hex").textContent="—"; $("#pk-seguir").classList.add("hidden");
   await pkLista(false);
@@ -1578,8 +1597,8 @@ async function loadVisao(silencioso){
   $("#vg-sub").textContent=`Últimas ${vgHoras>=48?vgHoras/24+" dias":vgHoras+" horas"} · atualizado às ${new Date(d.gerado*1000).toLocaleTimeString("pt-BR")}`;
   // status geral
   const st={critico:["Crítico","Há incidentes críticos em aberto."],atencao:["Atenção","Há alertas altos em aberto."],normal:["Normal","Nenhum alerta crítico ou alto em aberto."]}[d.status_geral];
-  const svc=Object.entries(est.servicos||{}).map(([n,s])=>{ const ok=s.segundos<(n==="motor"?900:120);
-    return `<span class="svc">${ok?'<span class="badge good">✓</span>':'<span class="badge crit">✕</span>'} ${n==="ingestor"?"ingestão":"motor de detecção"}: ${ok?"ativo":"sem sinal há "+ago(s.ts)}${s.atraso_bytes>50e6?` · ${fmtB(s.atraso_bytes)} a processar`:""}${s.horas_pendentes?` · ${s.horas_pendentes} h na fila`:""}</span>`; }).join("");
+  const svc=Object.entries(est.servicos||{}).map(([n,s])=>{ const ok=s.ok!==undefined?s.ok:s.segundos<(n==="motor"?900:120);
+    return `<span class="svc">${ok?'<span class="badge good">✓</span>':'<span class="badge crit">✕</span>'} ${esc(s.rotulo||n)}: ${ok?"ativo":"sem sinal há "+ago(s.ts)}${s.atraso_bytes>50e6?` · ${fmtB(s.atraso_bytes)} a processar`:""}${s.horas_pendentes?` · ${s.horas_pendentes} h na fila`:""}</span>`; }).join("");
   $("#vg-status").className="card ndr-status "+d.status_geral;
   $("#vg-status").innerHTML=`<div><div class="big">${st[0]}</div><div class="muted" style="font-size:13px">${st[1]}</div></div><div style="flex:1"></div><div class="row" style="gap:14px">${svc}</div>`;
   // indicadores
@@ -1740,7 +1759,7 @@ async function openNdrAlerta(id){
     return ipLink(ip)+(at?` <span class="muted">${esc([at.hostname,soTxt(at)].filter(Boolean).join(" · "))}${at.risco?` · risco ${Math.round(at.risco)}`:""}</span>`:"")+(g?` <span class="muted">${g.pais?isoPill(g.pais):""}${esc(g.org||"")}</span>`:""); };
   const ev=(a.evidencias||[]).slice(-6).reverse();
   const evHtml=ev.map(e=>`<div class="ev">${Object.entries(e).map(([k,v])=>`<div><b>${esc(k==="ts"?"quando":k)}:</b> ${esc(k==="ts"?fmtTs(v):fmtEv(v))}</div>`).join("")}</div>`).join("");
-  const enr=a.enriquecimento?Object.entries(a.enriquecimento).map(([ip,r])=>`<div class="ev"><b>${esc(ip)}</b> ${r.malicioso?'<span class="badge crit">malicioso</span>':'<span class="badge mute">sem registro</span>'}<div class="muted" style="font-size:12px">${Object.entries(r.externos||{}).map(([p,x])=>`${esc(p)}: ${esc(x.pontuacao!=null?"pontuação "+x.pontuacao:x.encontrado?"encontrado":x.erro?"erro":"nada")}`).join(" · ")}</div></div>`).join(""):"";
+  const enr=a.enriquecimento?Object.entries(a.enriquecimento).map(([ip,r])=>`<div class="ev"><b>${esc(ip)}</b> ${r.malicioso?'<span class="badge crit">malicioso</span>':'<span class="badge mute">sem registro</span>'}<div class="muted" style="font-size:12px">${Object.entries(r.externos||{}).map(([p,x])=>p==="virustotal"&&x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">virustotal</a>: ${esc(x.deteccoes!=null?x.deteccoes+"/"+x.motores+" antivírus":x.encontrado===false?"desconhecido":x.erro?"erro":"nada")}`:`${esc(p)}: ${esc(x.pontuacao!=null?"pontuação "+x.pontuacao:x.encontrado?"encontrado":x.erro?"erro":"nada")}`).join(" · ")}</div></div>`).join(""):"";
   dr.innerHTML=`
     <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px">
       <div>${sevBadge(a.severidade)} ${sttBadge(a.status)} <span class="tq">${a.origem==="ndr"?"engine NDR":"Zeek"}</span> <span class="muted" style="font-size:12px">#${a.id}</span>
@@ -1788,7 +1807,10 @@ async function openNdrAlerta(id){
   if($("#na-inv")) $("#na-inv").onclick=()=>{ dr.classList.add("hidden"); pendInvest=a.incidente_id; current==="invest"?abrirInvestigacao(a.incidente_id):go("invest"); };
   if($("#na-nova")) $("#na-nova").onclick=()=>novaInvestigacao([a.id], `${a.nome}${a.src?" — "+a.src:""}`);
   if($("#na-add")) $("#na-add").onclick=()=>adicionarAInvestigacao([a.id]);
-  $("#na-pk").onclick=()=>pkDeAlerta({ts:a.ultimo, uid:(a.uids||[])[0], src:a.src, dst:a.dst, p:a.porta, note:a.regra});
+  $("#na-pk").onclick=()=>{
+    // a ocorrência mais recente com conexão (uid) e o horário dela; sem isso, os IPs em volta do último horário
+    const ev=(a.evidencias||[]).filter(e=>e&&e.uid).slice(-1)[0];
+    pkDeAlerta({ts:(ev&&ev.ts)||a.ultimo, uid:(ev&&ev.uid)||(a.uids||[]).slice(-1)[0], src:a.src, dst:a.dst, p:a.porta, note:a.regra}); };
   $("#na-exc").onclick=()=>novaExcecao({alerta:a, ativos});
   if($("#na-uid")) $("#na-uid").onclick=()=>{ dr.classList.add("hidden"); pivot(a.uids[0]); };
   dr.querySelectorAll("[data-intel]").forEach(b=>b.onclick=()=>abrirIntel(b.dataset.intel));
@@ -1800,12 +1822,12 @@ async function openNdrAlerta(id){
 async function abrirIntel(valor){
   modal(`<div class="row" style="justify-content:space-between"><h1 style="margin:0">Consultar indicador</h1><button class="btn" onclick="closeModal()">Fechar</button></div>
     <form class="row" style="margin:12px 0" id="in-form"><input type="text" id="in-v" value="${esc(valor||"")}" placeholder="IP, domínio ou hash" style="flex:1"><button class="btn primary">Consultar base local</button><button type="button" class="btn" id="in-ext">Consultar serviços externos</button></form>
-    <p class="muted" style="font-size:12px;margin:0 0 10px">A consulta externa envia o valor ao AbuseIPDB/abuse.ch e fica registrada em seu nome. IPs internos e domínios internos nunca são enviados.</p>
+    <p class="muted" style="font-size:12px;margin:0 0 10px">A consulta externa envia o valor aos serviços configurados (VirusTotal, AbuseIPDB, abuse.ch) e fica registrada em seu nome. IPs internos e domínios internos nunca são enviados.</p>
     <div id="in-res"></div>`, true);
   const run=async ext=>{ const v=$("#in-v").value.trim(); if(!v) return; $("#in-res").innerHTML=`<div class="muted">Consultando…</div>`;
     try{ const r=await api(`/api/ndr/intel?valor=${encodeURIComponent(v)}&externa=${ext?1:0}`);
       const loc=r.locais.length?`<table><thead><tr><th>Indicador</th><th>Fonte</th><th>Confiança</th><th>Descrição</th><th>Válido até</th></tr></thead><tbody>${r.locais.map(i=>`<tr><td class="mono">${esc(i.valor)}</td><td>${esc(i.fonte)}</td><td class="num">${i.confianca}</td><td style="white-space:normal">${esc(i.descricao||"")}</td><td>${i.valido?esc(new Date(i.expira).toLocaleDateString("pt-BR")):'<span class="muted">vencido</span>'}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">Não está em nenhuma lista local.</div>`;
-      const ex=Object.entries(r.externos).map(([p,x])=>`<div class="ev"><b>${esc(p)}</b>${x._cache?' <span class="muted">(cache)</span>':""} ${x.malicioso?'<span class="badge crit">malicioso</span>':x.erro?'<span class="badge warn">erro</span>':'<span class="badge good">sem registro</span>'}<pre class="out" style="max-height:180px;margin-top:6px">${esc(JSON.stringify(x,null,1))}</pre></div>`).join("");
+      const ex=Object.entries(r.externos).map(([p,x])=>`<div class="ev"><b>${esc(p)}</b>${x._cache?' <span class="muted">(cache)</span>':""}${p==="virustotal"&&x.deteccoes!=null?` <b>${x.deteccoes}/${x.motores}</b> antivírus`:""}${x.link?` <a href="${esc(x.link)}" target="_blank" rel="noopener">abrir no VirusTotal ↗</a>`:""} ${x.malicioso?'<span class="badge crit">malicioso</span>':x.erro?'<span class="badge warn">erro</span>':'<span class="badge good">sem registro</span>'}<pre class="out" style="max-height:180px;margin-top:6px">${esc(JSON.stringify(x,null,1))}</pre></div>`).join("");
       $("#in-res").innerHTML=`<h2>Base local</h2>${loc}${ex?`<h2 style="margin-top:12px">Serviços externos</h2>${ex}`:""}${r.avisos.length?`<p class="muted" style="font-size:12.5px">${r.avisos.map(esc).join("<br>")}</p>`:""}`; }
     catch(e){ $("#in-res").innerHTML=`<p class="err">${esc(e.message)}</p>`; } };
   $("#in-form").onsubmit=e=>{ e.preventDefault(); run(false); };
@@ -1966,21 +1988,25 @@ async function abrirInvestigacao(id){
 // ------------------------------------------------------------------ ativos
 let atQT=null;
 ["#at-q","#at-so","#at-svc"].forEach(s=>$(s).oninput=()=>{ clearTimeout(atQT); atQT=setTimeout(loadAtivos,400); });
-["#at-novos","#at-ordem"].forEach(s=>$(s).onchange=()=>loadAtivos());
+["#at-novos","#at-ordem","#at-inv","#at-comal"].forEach(s=>$(s).onchange=()=>loadAtivos());
 async function loadAtivos(){
   const p=new URLSearchParams({ordem:$("#at-ordem").value});
   if($("#at-q").value.trim()) p.set("q",$("#at-q").value.trim()); if($("#at-so").value.trim()) p.set("so",$("#at-so").value.trim());
   if($("#at-svc").value.trim()) p.set("servico",$("#at-svc").value.trim()); if($("#at-novos").value) p.set("novos_dias",$("#at-novos").value);
+  if($("#at-inv").value==="fora") p.set("fora_inventario","true"); else if($("#at-inv").value) p.set("inv_estado",$("#at-inv").value);
+  if($("#at-comal").checked) p.set("com_alertas","true");
   let d; try{ d=await api("/api/ndr/ativos?"+p); }catch(e){ $("#at-lista").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; }
   const r=d.resumo;
+  $("#at-inv").classList.toggle("hidden", !d.inventario);
   $("#at-resumo").innerHTML=tile("Ativos (30 dias)", fmtN(r.total), "máquinas internas vistas")+tile("Ativos nas últimas 24 h", fmtN(r.ativos_24h), "com tráfego")
     +tile("Novos (7 dias)", fmtN(r.novos_7d), "vistos pela primeira vez", r.novos_7d?`<span class="badge warn">! revisar</span>`:"")+tile("Com risco", fmtN(r.com_risco), "com alertas recentes")
     +tile("Sem nome", fmtN(r.sem_nome), "sem DHCP/DNS/NTLM");
-  $("#at-lista").innerHTML = d.linhas.length ? `<div class="tablewrap"><table><thead><tr><th>IP</th><th>Nome</th><th>MAC</th><th>Sistema</th><th>Serviços oferecidos</th><th>Tipo</th><th>Primeira vez</th><th>Última atividade</th><th class="num">Volume</th><th>Risco</th></tr></thead><tbody>${
+  $("#at-lista").innerHTML = d.linhas.length ? `<div class="tablewrap"><table><thead><tr><th>IP</th><th>Nome</th><th>Alertas abertos</th><th>Risco</th><th>MAC</th><th>Sistema</th><th>Serviços oferecidos</th><th>Tipo</th><th>Primeira vez</th><th>Última atividade</th><th class="num">Volume</th></tr></thead><tbody>${
     d.linhas.map(a=>{ const c=a.risco>=70?SEV_COR.critica:a.risco>=40?SEV_COR.alta:a.risco>=15?SEV_COR.media:SEV_COR.baixa;
-      return `<tr data-at="${esc(a.ip)}"><td>${ipLink(a.ip)}</td><td class="al">${esc(a.hostname||"")}${a.hostname?` <span class="muted" style="font-size:11px">${esc(a.hostname_fonte)}</span>`:'<span class="muted">—</span>'}${(a.tags||[]).map(t=>`<span class="tagx">${esc(t)}</span>`).join("")}</td><td>${esc(a.mac||"")}</td><td class="al">${esc(soTxt(a))}${a.so?` <span class="muted" style="font-size:11px">${esc(a.so_fonte)}</span>`:""}</td><td>${esc(a.servicos||"")}${a.n_servicos>6?` <span class="muted">+${a.n_servicos-6}</span>`:""}</td><td>${a.clientes>=10?`<span class="badge mute">servidor · ${a.clientes} clientes</span>`:""}</td><td>${esc(fmtTs(a.primeiro))}</td><td>${esc(ago(a.ultimo))}</td><td class="num">${fmtB(a.bytes_env+a.bytes_rec)}</td><td>${a.risco?`<span class="meter"><i style="width:${a.risco}%;background:${c}"></i></span>${Math.round(a.risco)}`:'<span class="muted">0</span>'}</td></tr>`; }).join("")}</tbody></table></div>
+      return `<tr data-at="${esc(a.ip)}"><td>${ipLink(a.ip)}</td><td class="al">${esc(a.hostname||"")}${a.hostname?` <span class="muted" style="font-size:11px">${esc(a.hostname_fonte)}</span>`:'<span class="muted">—</span>'}${(a.tags||[]).map(t=>`<span class="tagx">${esc(t)}</span>`).join("")}</td><td>${a.alertas_abertos?`<a href="#" data-al="${esc(a.ip)}">${sevBadge(a.alerta_max)} ${fmtN(a.alertas_abertos)}</a>`:'<span class="muted">—</span>'}</td><td>${a.risco?`<span class="meter"><i style="width:${a.risco}%;background:${c}"></i></span>${Math.round(a.risco)}`:'<span class="muted">0</span>'}</td><td>${esc(a.mac||"")}${a.autorizado===true?' <span class="badge good" title="no inventário autorizado">✓ inventário</span>':""}${a.autorizado===false?(a.inv_estado==="conhecido"?` <span class="badge mute" title="fora do inventário, mas visto em ${a.inv_dias} dias: não alerta mais">conhecido</span>`:' <span class="badge warn" title="fora do inventário: alertou quando apareceu">novo</span>'):""}</td><td class="al">${esc(soTxt(a))}${a.so?` <span class="muted" style="font-size:11px">${esc(a.so_fonte)}</span>`:""}</td><td>${esc(a.servicos||"")}${a.n_servicos>6?` <span class="muted">+${a.n_servicos-6}</span>`:""}</td><td>${a.clientes>=10?`<span class="badge mute">servidor · ${a.clientes} clientes</span>`:""}</td><td>${esc(fmtTs(a.primeiro))}</td><td>${esc(ago(a.ultimo))}</td><td class="num">${fmtB(a.bytes_env+a.bytes_rec)}</td></tr>`; }).join("")}</tbody></table></div>
     <div class="muted" style="font-size:12px;margin-top:6px">${fmtN(d.linhas.length)} de ${fmtN(d.total)}</div>` : `<div class="card empty">Nenhum ativo com esses filtros.</div>`;
-  $("#at-lista").querySelectorAll("tr[data-at]").forEach(tr=>tr.onclick=e=>{ if(!e.target.closest("[data-ip]")) openAtivo(tr.dataset.at); });
+  $("#at-lista").querySelectorAll("tr[data-at]").forEach(tr=>tr.onclick=e=>{ if(!e.target.closest("[data-ip],[data-al]")) openAtivo(tr.dataset.at); });
+  $("#at-lista").querySelectorAll("[data-al]").forEach(x=>x.onclick=e=>{ e.preventDefault(); abrirDeteccoes({q:x.dataset.al, rotulo:x.dataset.al}); });
 }
 async function openAtivo(ip){
   const dr=$("#drawer"); dr.className="drawer wide"; dr.innerHTML=`<div class="muted">Carregando…</div>`; dr.classList.remove("hidden");
@@ -1997,7 +2023,8 @@ async function openAtivo(ip){
       <button class="btn" onclick="abrirDeteccoes({q:'${esc(a.ip)}',rotulo:'${esc(a.ip)}',status:''})">Alertas</button></div>
     <table><tbody>
       <tr><th style="width:150px">Nome</th><td>${esc(a.hostname||"—")} <span class="muted">${esc(a.hostname_fonte||"")}</span></td></tr>
-      <tr><th>MAC</th><td>${esc(a.mac||"—")} <span class="muted">${esc(a.mac_fonte||"")}</span></td></tr>
+      <tr><th>MAC</th><td>${esc(a.mac||"—")} <span class="muted">${esc(a.mac_fonte||"")}${a.mac_gateway?" · MAC de roteador (visto em muitos IPs), não identifica a máquina":""}</span></td></tr>
+      ${a.inventario_ligado?`<tr><th>Inventário</th><td>${a.autorizado?'<span class="badge good">✓ autorizado</span>':(a.mac&&!a.mac_gateway)||a.host_curto?`${a.inv_vistos&&a.inv_vistos.estado==="conhecido"?`<span class="badge mute">conhecido</span> <span class="muted">fora do inventário, visto em ${a.inv_vistos.dias} dias desde ${esc(fmtTs(a.inv_vistos.primeiro))}; não alerta mais</span>`:`<span class="badge warn">novo</span> <span class="muted">fora do inventário${a.inv_vistos?`, visto em ${a.inv_vistos.dias} dia(s)`:""}</span>`} <button class="btn so-escrita" id="at-autorizar">Autorizar…</button>`:'<span class="muted">sem MAC nem nome para conferir</span>'}</td></tr>`:""}
       <tr><th>Sistema</th><td>${esc(a.so||"não identificado")} <span class="muted">${a.so_fonte==="manual"?"informado manualmente":a.so?esc("evidência: "+a.so_fonte+" · confiança "+({alta:"alta",media:"média",baixa:"baixa"}[a.so_confianca]||"—")):"sem evidência suficiente"}</span>
         ${Object.keys(a.so_votos||{}).length?`<details style="margin-top:4px"><summary class="muted" style="font-size:12px">evidências (votos)</summary><div style="font-size:12px">${Object.entries(a.so_votos).sort((x,y)=>((y[1]["software"]||0)*5+(y[1]["ssh"]||0)*4+(y[1]["user-agent"]||0))-((x[1]["software"]||0)*5+(x[1]["ssh"]||0)*4+(x[1]["user-agent"]||0))).map(([so,v])=>`<div>${esc(so)}: ${["software","ssh","user-agent"].filter(f=>v[f]).map(f=>`${esc(f)} ${fmtN(v[f])}`).join(", ")} <span class="muted">· último ${esc(fmtTs(v.ultimo))}</span></div>`).join("")}</div></details>`:""}</td></tr>
       <tr><th>Primeira vez / última</th><td>${esc(fmtTs(a.primeiro))} · ${esc(fmtTs(a.ultimo))}</td></tr>
@@ -2027,6 +2054,7 @@ async function openAtivo(ip){
     </div>`;
   if(d.atividade.length>1) graficoLinhas($("#at-ativ"), d.atividade, [{k:"conexoes",nome:"Conexões por hora",cor:SERIE_COR[0]}], {h:140, fmt:v=>fmtN(Math.round(v)), rotulo:(b,l)=>l?fmtTs(b.t):fmtHora(b.t,3600)});
   dr.querySelectorAll(".blist [data-id]").forEach(x=>x.onclick=()=>openNdrAlerta(+x.dataset.id));
+  if($("#at-autorizar")) $("#at-autorizar").onclick=()=>autorizarAtivo(a);
   $("#at-salvar").onclick=async()=>{ try{ await api("/api/ndr/ativos/"+encodeURIComponent(ip),{method:"PATCH",body:JSON.stringify({hostname:$("#at-nome").value,so:$("#at-so-man").value,tags:$("#at-tags").value.split(",").map(t=>t.trim()).filter(Boolean),notas:$("#at-notas").value})});
     toast("Ativo atualizado."); openAtivo(ip); if(current==="ativos") loadAtivos(); }catch(e){ toast(e.message,true); } };
 }
@@ -2300,7 +2328,7 @@ async function loadSaude(){
   const idade=v=>v==null?"—":"há "+ago(Date.now()/1000-v);
   box.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Saúde da plataforma NDR</h2>${s.ok?'<span class="badge good">✓ saudável</span>':'<span class="badge warn">! verificar</span>'}</div>
     <div class="grid g2" style="margin-top:10px">
-      <div class="saude">${s.componentes.map(c=>`<div class="it">${c.ok?'<span class="badge good">✓</span>':'<span class="badge crit">✕</span>'}<div class="nm"><b>${esc(c.nome)}</b><div class="muted" style="font-size:12px">${esc(c.detalhe)}</div></div><div class="muted" style="font-size:12px">${c.segundos==null?"nunca":"último sinal "+esc(idade(c.segundos))}</div></div>`).join("")}
+      <div class="saude">${s.componentes.map(c=>`<div class="it">${c.ok?'<span class="badge good">✓</span>':'<span class="badge crit">✕</span>'}<div class="nm"><b>${esc(c.nome)}</b><div class="muted" style="font-size:12px">${esc(c.detalhe)}</div></div><div class="muted" style="font-size:12px">${c.segundos==null?(c.chave==="config"?"":"nunca"):"último sinal "+esc(idade(c.segundos))}</div></div>`).join("")}
         <div class="it"><span class="badge mute">▤</span><div class="nm"><b>Banco de dados</b><div class="muted" style="font-size:12px">${fmtB(s.banco.bytes)} · ${s.banco.conexoes} conexões</div></div></div></div>
       <div class="saude">${s.discos.map(d=>`<div class="it">${d.uso<80?'<span class="badge good">✓</span>':d.uso<90?'<span class="badge warn">!</span>':'<span class="badge crit">✕</span>'}<div class="nm"><b>${esc(d.nome)}</b><div class="muted" style="font-size:12px">${esc(d.caminho)} · ${fmtB(d.livre)} livres de ${fmtB(d.total)}</div></div><div>${d.uso}%</div></div>`).join("")}
         <div class="it"><span class="badge mute">⇄</span><div class="nm"><b>Integrações</b><div class="muted" style="font-size:12px">Wazuh API ${s.integracoes.wazuh_api?"configurada":"não configurada"} · envio ao Wazuh: ${esc(s.integracoes.wazuh_envio)} · resposta: ${esc({recomendacao:"só recomendação",simulacao:"simulação",execucao:"execução com aprovação"}[s.integracoes.modo_resposta]||s.integracoes.modo_resposta)} · notificações: ${esc(s.integracoes.notificacoes.join(", ")||"nenhuma")}</div></div>${s.pendentes?`<span class="badge warn">${s.pendentes} pendente(s)</span>`:""}</div>
@@ -2308,8 +2336,60 @@ async function loadSaude(){
     </div>`;
 }
 
+// ------------------------------------------------------------------ unidades (concentradora)
+async function carregarUnidades(){
+  const sel=$("#unidade-sel"); if(!sel) return;
+  try{
+    const d=await fetch("/api/ndr/unidades",{credentials:"same-origin"}).then(r=>r.ok?r.json():{unidades:[]});
+    const us=(d.unidades||[]).filter(u=>u.ativo);
+    if(!us.length){ sel.classList.add("hidden"); if(UNID){UNID="";sessionStorage.removeItem("zc_unid");} return; }
+    sel.classList.remove("hidden");
+    sel.innerHTML='<option value="">● Esta unidade (local)</option>'+us.map(u=>`<option value="${u.id}">${esc(u.nome)}</option>`).join("");
+    if(UNID && !us.some(u=>String(u.id)===String(UNID))){ UNID=""; sessionStorage.removeItem("zc_unid"); }
+    sel.value=UNID;
+  }catch(_){ sel.classList.add("hidden"); }
+}
+function trocarUnidade(v){ UNID=v; if(v) sessionStorage.setItem("zc_unid",v); else sessionStorage.removeItem("zc_unid"); location.reload(); }
+
+async function renderUnidades(){
+  const box=$("#ad-unidades"); if(!box) return;
+  let d; try{ d=await api("/api/ndr/unidades"); }catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+  box.innerHTML = (d.unidades&&d.unidades.length) ? `<div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Nome</th><th>Endereço</th><th>TLS</th><th>Situação</th><th></th></tr></thead><tbody>${
+    d.unidades.map(u=>`<tr><td><b>${esc(u.nome)}</b></td><td class="mono">${esc(u.base_url)}</td>
+      <td>${u.verificar_tls?'<span class="badge good">validado</span>':'<span class="badge warn">sem validar</span>'}</td>
+      <td>${u.ativo?(u.ultimo_ok?`<span class="badge good">ok</span> <span class="muted" style="font-size:11px">${esc(fmtTs(u.ultimo_ok))}</span>`:'<span class="badge mute">não testada</span>')+(u.ultimo_erro?`<div class="muted" style="font-size:11px;color:var(--danger)">${esc(u.ultimo_erro)}</div>`:""):'<span class="badge mute">desativada</span>'}</td>
+      <td class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn" data-test="${u.id}">Testar</button><button class="btn" data-chave="${u.id}" data-nome="${esc(u.nome)}">Trocar chave</button><button class="btn danger" data-del="${u.id}" data-nome="${esc(u.nome)}">Remover</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">Nenhuma unidade cadastrada. Esta console mostra só os dados locais.</div>`;
+  box.querySelectorAll("[data-test]").forEach(b=>b.onclick=async()=>{ b.disabled=true; b.textContent="testando..."; try{ const r=await api("/api/ndr/unidades/"+b.dataset.test+"/testar",{method:"POST"}); toast(r.ok?"Conexão ok.":"Falhou: "+(r.erro||("HTTP "+r.status)),!r.ok); }catch(e){ toast(e.message,true);} renderUnidades(); });
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(await confirmBox(`Remover a unidade <b>${esc(b.dataset.nome)}</b>? A chave cifrada é apagada.`,"Remover")){ try{ await api("/api/ndr/unidades/"+b.dataset.del,{method:"DELETE"}); toast("Removida."); carregarUnidades(); renderUnidades(); }catch(e){ toast(e.message,true);} } });
+  box.querySelectorAll("[data-chave]").forEach(b=>b.onclick=()=>trocarChaveUnidade(b.dataset.chave,b.dataset.nome));
+}
+function novaUnidade(){
+  modal(`<h2>Adicionar unidade</h2>
+    <label class="muted" style="font-size:12px">Nome (como aparece no seletor)</label><input id="un-nome" placeholder="Ex.: Filial SP" style="width:100%;margin:4px 0 10px">
+    <label class="muted" style="font-size:12px">Endereço da console (https)</label><input id="un-url" placeholder="https://10.100.30.10:8443" style="width:100%;margin:4px 0 10px">
+    <label class="muted" style="font-size:12px">Chave de API da unidade</label><input id="un-chave" placeholder="ndr_..." style="width:100%;margin:4px 0 6px">
+    <p class="muted" style="font-size:11.5px">Gere na Administração da própria unidade. Para agir pela central, use uma chave de Administrador; para só consultar, uma de Leitura.</p>
+    <label style="font-size:12.5px"><input type="checkbox" id="un-tls" checked> Validar o certificado TLS da unidade</label>
+    <p id="un-err" class="err" style="font-size:12.5px"></p>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="un-ok">Adicionar</button></div>`);
+  $("#un-ok").onclick=async()=>{ const nome=$("#un-nome").value.trim(), base_url=$("#un-url").value.trim(), chave=$("#un-chave").value.trim();
+    if(!nome||!base_url||!chave){ $("#un-err").textContent="Preencha nome, endereço e chave."; return; }
+    try{ await api("/api/ndr/unidades",{method:"POST",body:JSON.stringify({nome,base_url,chave,verificar_tls:$("#un-tls").checked})});
+      closeModal(); toast("Unidade adicionada."); carregarUnidades(); renderUnidades(); }catch(e){ $("#un-err").textContent=e.message; } };
+}
+function trocarChaveUnidade(id,nome){
+  modal(`<h2>Trocar chave — ${esc(nome)}</h2>
+    <label class="muted" style="font-size:12px">Nova chave de API</label><input id="un-nc" placeholder="ndr_..." style="width:100%;margin:4px 0 8px">
+    <p id="un-nce" class="err" style="font-size:12.5px"></p>
+    <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="un-nok">Salvar</button></div>`);
+  $("#un-nok").onclick=async()=>{ const chave=$("#un-nc").value.trim(); if(!chave){ $("#un-nce").textContent="Informe a chave."; return; }
+    try{ await api("/api/ndr/unidades/"+id,{method:"PATCH",body:JSON.stringify({chave})}); closeModal(); toast("Chave atualizada."); renderUnidades(); }catch(e){ $("#un-nce").textContent=e.message; } };
+}
+
 // ------------------------------------------------------------------ administração
 async function loadAdmin(){
+  renderUnidades();
   let u, k; try{ [u,k]=await Promise.all([api("/api/ndr/admin/usuarios"), api("/api/ndr/admin/chaves")]); }
   catch(e){ $("#ad-usuarios").innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
   $("#ad-emerg").textContent=u.emergencia;
@@ -2458,6 +2538,98 @@ async function sugerirExcecoes(){
       catch(e){ $("#sg-err").textContent=e.message; $("#sg-ok").disabled=false; } };
   };
   $("#sg-go").onclick=run; run();
+}
+
+// ------------------------------------------------------------------ inventário autorizado
+function autorizarAtivo(a){
+  const mac=a.mac_gateway?"":(a.mac||""), nome=a.host_curto||"";
+  modal(`<h1 style="margin-top:0">${a.novo?"Incluir máquina no inventário":"Autorizar "+esc(a.ip)}</h1>
+    <p class="muted">Inclui a máquina no inventário da empresa: ela deixa de gerar o alerta "Máquina fora do inventário". Deixe vazio o que não quiser usar.</p>
+    <div class="grid g2" style="gap:10px">
+      <div><label class="muted" style="font-size:12px">Hostname</label><input type="text" id="au-n" value="${esc(nome)}" style="width:100%"></div>
+      <div><label class="muted" style="font-size:12px">MAC</label><input type="text" id="au-m" value="${esc(mac)}" style="width:100%"></div>
+      <div><label class="muted" style="font-size:12px">Descrição</label><input type="text" id="au-d" style="width:100%" placeholder="ex.: notebook do financeiro"></div>
+      <div><label class="muted" style="font-size:12px">Responsável</label><input type="text" id="au-r" style="width:100%"></div>
+    </div><p class="err" id="au-e"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="au-ok">Autorizar</button></div>`);
+  $("#au-ok").onclick=async()=>{ try{ await api("/api/ndr/inventario",{method:"POST",body:JSON.stringify({hostname:$("#au-n").value,mac:$("#au-m").value,descricao:$("#au-d").value,responsavel:$("#au-r").value})});
+      closeModal(); toast("Máquina incluída no inventário."); if(a.novo) abrirInventario(); else openAtivo(a.ip); if(current==="ativos") loadAtivos(); }
+    catch(e){ $("#au-e").textContent=e.message; } };
+}
+async function abrirInventario(){
+  const dr=$("#drawer"); dr.className="drawer wide"; dr.classList.remove("hidden"); dr.innerHTML='<div class="muted">Carregando…</div>';
+  let d; try{ d=await api("/api/ndr/inventario"); }catch(e){ dr.innerHTML=`<p class="err">${esc(e.message)}</p>`; return; }
+  const crit=d.criterio==="ambos"?"a linha precisa bater MAC <b>e</b> hostname":"basta o MAC <b>ou</b> o hostname bater";
+  dr.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1 style="margin:0">Inventário autorizado</h1>
+      <p class="sub" style="margin:4px 0 0">Máquinas da empresa, por MAC e/ou hostname. Um dispositivo que aparecer fora desta lista gera o alerta "Dispositivo novo fora do inventário" (severidade média). Se continuar aparecendo em ${d.dias_para_conhecido} dias diferentes, vira <b>conhecido</b> (ex.: celular de colaborador): para de alertar, mas não entra no inventário sozinho. Critério: ${crit}. ${d.ignorar_redes.length?"Redes ignoradas: "+d.ignorar_redes.map(esc).join(", ")+".":""}</p></div>
+      <button class="btn" onclick="$('#drawer').classList.add('hidden')">Fechar</button></div>
+    <div class="grid g3" style="margin:12px 0">${tile("Na lista", fmtN(d.itens.filter(x=>x.ativo).length), d.ligado?"verificação ligada":"lista vazia: verificação desligada", d.ligado?'<span class="badge good">✓ ligado</span>':'<span class="badge mute">desligado</span>')}
+      ${d.ligado&&d.vistos?tile("Novos fora do inventário (7 dias)", fmtN(d.vistos.novos), "ainda não viraram conhecidos", d.vistos.novos?`<span class="badge warn">! revisar</span>`:""):""}
+      ${d.ligado&&d.vistos?tile("Conhecidos fora do inventário", fmtN(d.vistos.conhecidos), `vistos em ${d.dias_para_conhecido}+ dias; não alertam mais`):""}</div>
+    <div class="row so-escrita" style="margin-bottom:10px">
+      <button class="btn primary" id="inv-novo">Incluir máquina</button>
+      <button class="btn" id="inv-imp">Incluir as máquinas vistas agora…</button>
+      <label class="btn" style="cursor:pointer">Importar CSV<input type="file" id="inv-csv" accept=".csv,text/csv" style="display:none"></label>
+      <a class="btn" href="/api/ndr/inventario/csv">Exportar CSV</a>
+      <a class="btn" href="/api/ndr/inventario/relatorio?dias=90" title="todas as máquinas vistas em 90 dias, com sugestão de quem é da empresa">Relatório para revisar (CSV)</a>
+      ${d.ligado?`<button class="btn" id="inv-conh">Autorizar conhecidos…</button><button class="btn" onclick="$('#drawer').classList.add('hidden');go('ativos');$('#at-inv').value='fora';loadAtivos()">Ver máquinas fora do inventário</button>`:""}
+    </div>
+    <p class="muted" style="font-size:12px"><b>Para revisar tudo:</b> baixe o "Relatório para revisar", abra na planilha, confira a coluna <span class="mono">empresa</span> (sim/não; já vem uma sugestão com o motivo) e importe o mesmo arquivo pelo "Importar CSV": abre uma prévia para conferir, e só as linhas com <span class="mono">empresa = sim</span> que você confirmar entram. Estar no inventário só tira o alerta "Máquina fora do inventário"; os demais alertas da máquina continuam.<br>CSV simples: cabeçalho <span class="mono">hostname;mac;descricao;responsavel</span> (vírgula também serve). Hostname é o nome curto (sem o domínio) e aceita * e ?, ex.: <span class="mono">nb-*</span>. MAC de roteador (o mesmo MAC em muitos IPs) não serve para identificar máquina e é ignorado.</p>
+    <div id="inv-tab"></div>`;
+  const tab=$("#inv-tab");
+  tab.innerHTML = d.itens.length ? `<div class="tablewrap" style="max-height:520px"><table><thead><tr><th>Hostname</th><th>MAC</th><th>Descrição</th><th>Responsável</th><th>Visto em (30 dias)</th><th>Situação</th><th class="so-escrita"></th></tr></thead><tbody>${
+    d.itens.map(x=>`<tr><td class="mono">${esc(x.hostname||"—")}</td><td class="mono">${esc(x.mac||"—")}</td><td style="white-space:normal">${esc(x.descricao||"")}</td><td>${esc(x.responsavel||"")}</td>
+      <td style="white-space:normal;max-width:220px">${x.visto_em?esc(x.visto_em):'<span class="muted">não visto</span>'}${x.ultimo_visto?`<div class="muted" style="font-size:11px">há ${esc(ago(x.ultimo_visto))}</div>`:""}</td>
+      <td>${x.ativo?'<span class="badge good">ativa</span>':'<span class="badge mute">desativada</span>'}</td>
+      <td class="so-escrita"><div style="display:flex;flex-direction:column;gap:4px"><button class="btn" data-tog="${x.id}" data-v="${x.ativo?0:1}">${x.ativo?"Desativar":"Ativar"}</button><button class="btn danger" data-del="${x.id}">Remover</button></div></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">Lista vazia. Comece por "Incluir as máquinas vistas agora…" (as máquinas de hoje viram o ponto de partida) ou importe um CSV do seu inventário.</div>`;
+  tab.querySelectorAll("[data-tog]").forEach(b=>b.onclick=async()=>{ try{ await api("/api/ndr/inventario/"+b.dataset.tog,{method:"PATCH",body:JSON.stringify({ativo:b.dataset.v==="1"})}); abrirInventario(); }catch(e){ toast(e.message,true); } });
+  tab.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ if(!await confirmBox("Remover esta máquina do inventário? Se ela aparecer na rede, volta a alertar.","Remover")) return;
+    try{ await api("/api/ndr/inventario/"+b.dataset.del,{method:"DELETE"}); abrirInventario(); }catch(e){ toast(e.message,true); } });
+  $("#inv-novo").onclick=()=>autorizarAtivo({novo:true, mac:"", host_curto:""});
+  if($("#inv-conh")) $("#inv-conh").onclick=async()=>{ try{ const r=await api("/api/ndr/inventario/fora?estado=conhecido");
+      if(!r.itens.length){ toast("Nenhum dispositivo conhecido fora do inventário."); return; }
+      r.itens.forEach(x=>{ if(x.situacao==="novo") x.marcar=false; });
+      previaInventario(r.itens, "dispositivos conhecidos fora do inventário", true); }catch(e){ toast(e.message,true); } };
+  $("#inv-imp").onclick=()=>{ modal(`<h1 style="margin-top:0">Incluir as máquinas vistas agora</h1>
+      <p class="muted">Coloca no inventário todas as máquinas internas vistas no período. Use para começar: depois disso, só máquinas novas alertam. Revise a lista de Ativos antes: o que estiver na rede agora, inclusive algo indevido, passa a ser considerado autorizado.</p>
+      <div class="row"><label>Vistas nos últimos <select id="ii-d"><option>7</option><option selected>30</option><option>90</option></select> dias</label>
+        <label>usando <select id="ii-u"><option value="ambos" selected>MAC e hostname</option><option value="mac">só MAC</option><option value="hostname">só hostname</option></select></label></div>
+      <p class="err" id="ii-e"></p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="ii-ok">Ver a prévia</button></div>`);
+    $("#ii-ok").onclick=async()=>{ try{ const r=await api("/api/ndr/inventario/importar-atuais",{method:"POST",body:JSON.stringify({dias:+$("#ii-d").value,usar:$("#ii-u").value})});
+        previaInventario(r.itens, `máquinas vistas nos últimos ${$("#ii-d").value} dias`); }catch(e){ $("#ii-e").textContent=e.message; } }; };
+  $("#inv-csv").onchange=async()=>{ const f=$("#inv-csv").files[0]; if(!f) return;
+    try{ const r=await fetch("/api/ndr/inventario/csv",{method:"POST",headers:{"x-zc":"1","content-type":"text/csv"},body:await f.text(),credentials:"same-origin"});
+      const j=await r.json(); if(!r.ok) throw new Error(j.error||j.detail||r.statusText);
+      $("#inv-csv").value=""; previaInventario(j.itens, `arquivo ${f.name}`); }catch(e){ toast(e.message,true); } };
+}
+
+// prévia de importação: nada entra no inventário sem conferir e confirmar
+function previaInventario(itens, origem, desmarcado){
+  const SIT={novo:["good","entra"], desativada:["warn","reativa"], ja_existe:["mute","já está na lista"], repetida:["mute","repetida no arquivo"], nao_empresa:["mute","não é da empresa"], erro:["crit","erro"]};
+  const marcavel=x=>x.situacao==="novo"||x.situacao==="desativada";
+  const cont=k=>itens.filter(x=>x.situacao===k).length;
+  modal(`<div class="row" style="justify-content:space-between"><h1 style="margin:0">Conferir antes de importar</h1><button class="btn" onclick="closeModal()">Cancelar</button></div>
+    <p class="muted" style="font-size:13px">Origem: ${esc(origem)}. Nada foi gravado ainda. ${desmarcado?"Marque só o que for da empresa e confirme.":"Desmarque o que não for da empresa e confirme."}
+      <b>${cont("novo")}</b> nova(s)${cont("desativada")?`, <b>${cont("desativada")}</b> para reativar`:""}${cont("ja_existe")?`, ${cont("ja_existe")} já na lista`:""}${cont("nao_empresa")?`, ${cont("nao_empresa")} marcada(s) como não sendo da empresa`:""}${cont("erro")?`, <span class="err">${cont("erro")} com erro</span>`:""}.</p>
+    <div class="row" style="margin-bottom:6px"><input type="text" id="pv-q" placeholder="filtrar por nome, MAC ou IP" style="width:260px"><label style="font-size:13px"><input type="checkbox" id="pv-so" checked> só as que entram</label></div>
+    <div class="tablewrap" style="max-height:440px"><table><thead><tr><th><input type="checkbox" id="pv-all" ${desmarcado?"":"checked"}></th><th>Hostname</th><th>MAC</th><th>IP</th><th>Descrição</th><th>Responsável</th><th>Situação</th></tr></thead><tbody id="pv-tb">${
+      itens.map((x,i)=>{ const st=SIT[x.situacao]||["mute",x.situacao]; return `<tr data-i="${i}" data-t="${esc(((x.hostname||"")+" "+(x.mac||"")+" "+(x.ip||"")).toLowerCase())}" class="${marcavel(x)?"":"pv-fixo"}">
+        <td>${marcavel(x)?`<input type="checkbox" data-c="${i}" ${desmarcado?"":"checked"}>`:""}</td><td class="mono">${esc(x.hostname||"—")}</td><td class="mono">${esc(x.mac||"—")}</td><td class="mono">${esc(x.ip||"")}</td>
+        <td>${esc(x.descricao||"")}</td><td>${esc(x.responsavel||"")}</td><td><span class="badge ${st[0]}">${esc(st[1])}</span>${x.erro?` <span class="err" style="font-size:12px">${esc(x.erro)}</span>`:""}</td></tr>`; }).join("")}</tbody></table></div>
+    <p class="err" id="pv-e"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="pv-ok"></button></div>`, true);
+  const sel=()=>[...document.querySelectorAll("#pv-tb [data-c]:checked")].map(c=>itens[+c.dataset.c]);
+  const upd=()=>{ const n=sel().length; $("#pv-ok").disabled=!n; $("#pv-ok").textContent=n?`Importar ${n} máquina(s)`:"Nada selecionado"; };
+  const filtrar=()=>{ const q=$("#pv-q").value.trim().toLowerCase(), so=$("#pv-so").checked;
+    document.querySelectorAll("#pv-tb tr").forEach(tr=>tr.style.display=((!q||tr.dataset.t.includes(q))&&(!so||!tr.classList.contains("pv-fixo")))?"":"none"); };
+  document.querySelectorAll("#pv-tb [data-c]").forEach(c=>c.onchange=upd);
+  $("#pv-all").onchange=()=>{ document.querySelectorAll("#pv-tb tr").forEach(tr=>{ const c=tr.querySelector("[data-c]"); if(c&&tr.style.display!=="none") c.checked=$("#pv-all").checked; }); upd(); };
+  $("#pv-q").oninput=filtrar; $("#pv-so").onchange=filtrar; filtrar(); upd();
+  $("#pv-ok").onclick=async()=>{ $("#pv-ok").disabled=true;
+    try{ const r=await api("/api/ndr/inventario/lote",{method:"POST",body:JSON.stringify({origem, itens:sel().map(x=>({mac:x.mac,hostname:x.hostname,descricao:x.descricao,responsavel:x.responsavel}))})});
+      closeModal(); toast(`${r.incluidos} incluída(s)${r.reativados?`, ${r.reativados} reativada(s)`:""} no inventário.`); abrirInventario(); }
+    catch(e){ $("#pv-e").textContent=e.message; upd(); } };
 }
 
 // ------------------------------------------------------------------ boot

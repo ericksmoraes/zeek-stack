@@ -17,6 +17,7 @@ import os
 import re
 import ssl
 import urllib.parse
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -28,7 +29,7 @@ log = logging.getLogger("ndr.intel")
 CONFIANCA_PADRAO = {
     "manual": 100, "feodo": 90, "sslbl-ip": 90, "sslbl-cert": 90, "abuseipdb": 90, "malwarebazaar": 90,
     "urlhaus": 85, "threatfox": 80, "openphish": 80, "et-compromised": 70, "dshield": 60,
-    "blocklist-de": 60, "cins-army": 55, "tor-exit": 40, "misp": 80,
+    "blocklist-de": 60, "cins-army": 55, "tor-exit": 40, "tor-relay": 30, "misp": 80,
 }
 TIPOS = {"Intel::ADDR": "ADDR", "Intel::SUBNET": "SUBNET", "Intel::DOMAIN": "DOMAIN", "Intel::URL": "URL",
          "Intel::FILE_HASH": "FILE_HASH", "Intel::CERT_HASH": "CERT_HASH", "Intel::EMAIL": "EMAIL"}
@@ -337,10 +338,35 @@ class Inteligencia:
                     self.conn.execute("INSERT INTO consultas_externas (provedor, valor, motivo, usuario, sucesso, detalhe) "
                                       "VALUES (%s,%s,%s,%s,%s,%s)", (provedor, valor, motivo, usuario, ok, detalhe or None))
 
+    def _contar(self, provedor, intervalo, motivo_like=None) -> int:
+        sql = ("SELECT count(*) FROM consultas_externas WHERE provedor = %s AND ts > now() - %s::interval")
+        args = [provedor, intervalo]
+        if motivo_like:
+            sql += " AND motivo LIKE %s"
+            args.append(motivo_like)
+        return self.conn.execute(sql, args).fetchone()[0]
+
+    def _cota(self, provedor, auto=False) -> tuple[str, str] | None:
+        """None = pode consultar; senão (tipo, mensagem). tipo 'minuto' = tente de novo em instantes."""
+        if provedor == "virustotal":
+            c = self.c
+            if self._contar(provedor, "1 minute") >= c["virustotal_por_minuto"]:
+                return ("minuto", f"virustotal: limite de {c['virustotal_por_minuto']} consultas por minuto; "
+                                  "tente de novo em instantes")
+            if self._contar(provedor, "1 day") >= c["virustotal_por_dia"]:
+                return ("dia", "virustotal: limite diário de consultas atingido")
+            if self._contar(provedor, "30 days") >= c["virustotal_por_mes"]:
+                return ("mes", "virustotal: limite mensal de consultas atingido")
+            if auto and self._contar(provedor, "1 day", "enriquecimento automático%") >= c["virustotal_auto_por_dia"]:
+                return ("dia", "virustotal: cota diária do enriquecimento automático usada "
+                               "(o restante fica para consultas manuais)")
+            return None
+        if self._contar(provedor, "1 day") >= self.c["limite_diario"]:
+            return ("dia", f"{provedor}: limite diário de consultas atingido")
+        return None
+
     def _cota_ok(self, provedor) -> bool:
-        n = self.conn.execute("SELECT count(*) FROM consultas_externas WHERE provedor = %s AND ts > now() - "
-                              "interval '1 day'", (provedor,)).fetchone()[0]
-        return n < self.c["limite_diario"]
+        return self._cota(provedor) is None
 
     def _cache(self, valor, provedor):
         r = self.conn.execute("SELECT resposta, ts FROM intel_cache WHERE valor = %s AND provedor = %s AND "
@@ -350,6 +376,8 @@ class Inteligencia:
     def _provedores(self, tipo):
         u = self.c["urls"]
         out = []
+        if self.c.get("virustotal_chave") and tipo in ("ip", "dominio", "hash"):
+            out.append("virustotal")
         if tipo == "ip" and self.c["abuseipdb_chave"]:
             out.append("abuseipdb")
         if self.c["abusech_chave"]:
@@ -360,6 +388,38 @@ class Inteligencia:
 
     def _consultar_provedor(self, provedor, valor, tipo, motivo, usuario):
         u = self.c["urls"]
+        if provedor == "virustotal":
+            caminho, gui = {"ip": ("ip_addresses", "ip-address"), "dominio": ("domains", "domain"),
+                            "hash": ("files", "file")}[tipo]
+            link = f"https://www.virustotal.com/gui/{gui}/{valor}"
+            try:
+                r = self._http(provedor, u["virustotal"].rstrip("/") + f"/{caminho}/{valor}", None,
+                               {"x-apikey": self.c["virustotal_chave"], "Accept": "application/json"},
+                               metodo="GET", valor=valor, motivo=motivo, usuario=usuario)
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    return {"encontrado": False, "malicioso": False, "link": link,
+                            "obs": "o VirusTotal não conhece este item"}
+                raise
+            a = (r.get("data") or {}).get("attributes") or {}
+            st = a.get("last_analysis_stats") or {}
+            mal, sus = int(st.get("malicious") or 0), int(st.get("suspicious") or 0)
+            motores = sum(int(v or 0) for v in st.values())
+            quando = a.get("last_analysis_date")
+            res = {"encontrado": True, "deteccoes": mal, "suspeitos": sus, "motores": motores,
+                   "reputacao": a.get("reputation"), "link": link,
+                   "ultima_analise": datetime.fromtimestamp(quando, timezone.utc).isoformat() if quando else None,
+                   "malicioso": mal >= int(self.c.get("virustotal_minimo_deteccoes") or 3)}
+            if tipo == "hash":
+                res.update({"nome": a.get("meaningful_name"), "tipo_arquivo": a.get("type_description"),
+                            "rotulo": (a.get("popular_threat_classification") or {}).get("suggested_threat_label")})
+            else:
+                res.update({"pais": a.get("country"), "dono": a.get("as_owner")})
+            nomes = [k for k, v in (a.get("last_analysis_results") or {}).items()
+                     if (v or {}).get("category") == "malicious"]
+            if nomes:
+                res["detectado_por"] = sorted(nomes)[:10]
+            return res
         if provedor == "abuseipdb":
             url = u["abuseipdb"] + "?" + urllib.parse.urlencode({"ipAddress": valor, "maxAgeInDays": 90})
             r = self._http(provedor, url, None, {"Key": self.c["abuseipdb_chave"], "Accept": "application/json"},
@@ -388,7 +448,8 @@ class Inteligencia:
                                   "data": x.get("date_added")} for x in urls[:5]]}
         raise ValueError(provedor)
 
-    def consultar(self, valor: str, motivo: str, usuario: str | None = None, externa: bool = True) -> dict:
+    def consultar(self, valor: str, motivo: str, usuario: str | None = None, externa: bool = True,
+                  auto: bool = False) -> dict:
         """Consulta local (sempre) + externa (se permitida). `motivo` fica na trilha de auditoria."""
         valor = valor.strip()
         tipo = self.classificar(valor)
@@ -407,14 +468,17 @@ class Inteligencia:
             return res
         provs = self._provedores(tipo)
         if not provs:
-            res["avisos"].append("nenhum provedor externo configurado (chaves AbuseIPDB/abuse.ch)")
+            res["avisos"].append("nenhum provedor externo configurado (chaves VirusTotal, AbuseIPDB ou abuse.ch)")
         for p in provs:
             c = self._cache(valor, p)
             if c is not None:
                 res["externos"][p] = c
                 continue
-            if not self._cota_ok(p):
-                res["avisos"].append(f"{p}: limite diário de consultas atingido")
+            cota = self._cota(p, auto=auto)
+            if cota:
+                res["avisos"].append(cota[1])
+                if cota[0] == "minuto":
+                    res["adiado"] = True       # o enriquecimento automático tenta de novo no próximo ciclo
                 continue
             try:
                 r = self._consultar_provedor(p, valor, tipo, motivo, usuario)
@@ -429,25 +493,53 @@ class Inteligencia:
             any(isinstance(v, dict) and v.get("malicioso") for v in res["externos"].values())
         return res
 
+    # alertas de arquivo cujo hash vale consultar (não inclui "arquivo baixado" comum: volume alto demais)
+    REGRAS_HASH = ("Alertas::Executavel_Baixado", "Alertas::Arquivo_Risco_Transferido",
+                   "Alertas::Executavel_Transferido_Interno")
+    HASH_EV = re.compile(r"\b(sha256|sha1|md5)=([0-9a-f]{32,64})\b", re.I)
+
+    def _hashes_do_alerta(self, evidencias) -> list[str]:
+        """Um hash por arquivo (prefere sha256), no máximo 3 por alerta."""
+        out = []
+        for ev in evidencias or []:
+            achados = dict((k.lower(), v.lower()) for k, v in self.HASH_EV.findall(str(ev.get("sub") or "")))
+            h = achados.get("sha256") or achados.get("sha1") or achados.get("md5")
+            if h and h not in out:
+                out.append(h)
+        return out[:3]
+
     def enriquecer_alertas(self, limite: int = 20) -> int:
-        """Modo automático: consulta os IPs externos de alertas altos/críticos recentes."""
+        """Modo automático: consulta os IPs externos de alertas altos/críticos recentes e o hash dos
+        executáveis/arquivos de risco. Se o limite por minuto de um provedor estourar, o alerta fica para o
+        próximo ciclo (não é marcado como enriquecido)."""
         if self.c["consulta_externa"] != "automatica":
             return 0
         linhas = self.conn.execute("""
-            SELECT id, host(src), host(dst) FROM alertas
-            WHERE enriquecimento IS NULL AND severidade IN ('alta', 'critica') AND criado > now() - interval '1 day'
-            ORDER BY criado DESC LIMIT %s""", (limite,)).fetchall()
+            SELECT id, host(src), host(dst), severidade, regra, evidencias FROM alertas
+            WHERE enriquecimento IS NULL AND criado > now() - interval '1 day'
+              AND (severidade IN ('alta', 'critica') OR regra = ANY(%s))
+            ORDER BY (regra = ANY(%s)) DESC, criado DESC LIMIT %s""",
+            (list(self.REGRAS_HASH), list(self.REGRAS_HASH), limite)).fetchall()
         n = 0
-        for aid, src, dst in linhas:
-            enr = {}
-            for ip in (src, dst):
-                if ip and not self.rede.interno(ip):
-                    try:
-                        r = self.consultar(ip, motivo=f"enriquecimento automático do alerta {aid}")
-                        enr[ip] = {"externos": r["externos"], "locais": r["locais"][:5], "avisos": r["avisos"],
-                                   "malicioso": r.get("malicioso")}
-                    except ConsultaNegada:
-                        pass
+        for aid, src, dst, sev, regra, evid in linhas:
+            enr, adiar = {}, False
+            alvos = []
+            if sev in ("alta", "critica"):
+                alvos += [ip for ip in (src, dst) if ip and not self.rede.interno(ip)]
+            if regra in self.REGRAS_HASH:
+                alvos += self._hashes_do_alerta(evid)
+            for v in alvos:
+                try:
+                    r = self.consultar(v, motivo=f"enriquecimento automático do alerta {aid}", auto=True)
+                except ConsultaNegada:
+                    continue
+                if r.get("adiado"):
+                    adiar = True
+                    break
+                enr[v] = {"externos": r["externos"], "locais": r["locais"][:5], "avisos": r["avisos"],
+                          "malicioso": r.get("malicioso")}
+            if adiar:
+                break           # limite por minuto: retoma deste alerta no próximo ciclo
             with self.conn.transaction():
                 self.conn.execute("UPDATE alertas SET enriquecimento = %s WHERE id = %s", (json.dumps(enr), aid))
             n += 1

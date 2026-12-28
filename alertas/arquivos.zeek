@@ -34,6 +34,11 @@ function checar_arquivo(f: fa_file, id: conn_id, uid: string)
 	local recebe = enviado_pelo_cliente ? id$resp_h : id$orig_h;
 	local fonte = f$info?$source ? f$info$source : "?";
 	local nome = nome_arquivo(f);
+	# domínio de destino (Host HTTP), quando houver: entra na evidência para permitir exceção por domínio
+	local servidor = "";
+	if ( f?$http && f$http?$host )
+		servidor = split_string1(f$http$host, /:/)[0];
+	local sub_h = servidor != "" ? fmt("%s host=%s", hashes(f), servidor) : hashes(f);
 	local exe = f$info?$mime_type && f$info$mime_type in mime_executaveis;
 	local risco = extensoes_risco in nome;
 
@@ -43,14 +48,14 @@ function checar_arquivo(f: fa_file, id: conn_id, uid: string)
 	# --- Arquivo enviado para a internet (sem criptografia)
 	if ( interno(envia) && externo(recebe) && tamanho >= arquivo_envio_min_bytes
 	     && mime !in mime_envio_ignorar && envia !in servidores_email && envia !in hosts_backup )
-		NOTICE([$note=Arquivo_Enviado_Internet, $id=id, $uid=uid, $sub=hashes(f),
+		NOTICE([$note=Arquivo_Enviado_Internet, $id=id, $uid=uid, $sub=sub_h,
 		        $msg=fmt("%s enviou o arquivo %s (%s, %d KB) para %s via %s",
 		                 envia, nome, mime != "" ? mime : "tipo desconhecido", tamanho / 1024, recebe, fonte),
 		        $identifier=cat(envia, recebe, f$info?$sha1 ? f$info$sha1 : nome), $suppress_for=1day]);
 
 	# --- Documento/arquivo compactado baixado da internet (sem criptografia)
 	if ( externo(envia) && interno(recebe) && mime in mime_documentos )
-		NOTICE([$note=Arquivo_Baixado_Internet, $id=id, $uid=uid, $sub=hashes(f),
+		NOTICE([$note=Arquivo_Baixado_Internet, $id=id, $uid=uid, $sub=sub_h,
 		        $msg=fmt("%s baixou %s (%s, %d KB) de %s via %s sem criptografia",
 		                 recebe, nome, mime, tamanho / 1024, envia, fonte),
 		        $identifier=cat(recebe, f$info?$sha1 ? f$info$sha1 : nome), $suppress_for=1day]);
@@ -58,15 +63,11 @@ function checar_arquivo(f: fa_file, id: conn_id, uid: string)
 	if ( ! exe && ! risco )
 		return;
 
-	local servidor = "";
-	if ( f?$http && f$http?$host )
-		servidor = split_string1(f$http$host, /:/)[0];
-
 	if ( exe && externo(envia) && interno(recebe) )
 		{
 		if ( servidor != "" && dominio_em(servidor, dominios_atualizacao) )
 			return;
-		NOTICE([$note=Executavel_Baixado, $id=id, $uid=uid, $sub=hashes(f),
+		NOTICE([$note=Executavel_Baixado, $id=id, $uid=uid, $sub=sub_h,
 		        $msg=fmt("%s baixou o executável %s (%s) de %s via %s sem criptografia",
 		                 recebe, nome, f$info$mime_type, servidor != "" ? servidor : cat(envia), fonte),
 		        $identifier=cat(recebe, f$info?$sha1 ? f$info$sha1 : nome), $suppress_for=1day]);

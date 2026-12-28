@@ -70,6 +70,18 @@ class _Falso(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _Falso.pedidos.append(("GET", self.path, dict(self.headers), b""))
+        if self.path.startswith("/vt/"):
+            mal = {"/vt/ip_addresses/45.33.32.156": 12, "/vt/files/" + "b" * 64: 40}.get(self.path)
+            if mal is None:
+                self.send_response(404)
+                self.end_headers()
+                return
+            self._resp({"data": {"attributes": {
+                "last_analysis_stats": {"malicious": mal, "suspicious": 1, "harmless": 50, "undetected": 10},
+                "last_analysis_results": {"MotorA": {"category": "malicious"}, "MotorB": {"category": "harmless"}},
+                "reputation": -20, "last_analysis_date": 1765000000, "meaningful_name": "x.exe",
+                "type_description": "Win32 EXE"}}})
+            return
         if self.path.startswith("/abuse"):
             ip = re.search(r"ipAddress=([^&]+)", self.path).group(1)
             self._resp({"data": {"ipAddress": ip, "abuseConfidenceScore": 97 if ip == "45.33.32.156" else 0,
@@ -253,3 +265,46 @@ def test_misp(cfg_intel, logs, falso):
     m.conn.close()
     novo = _q(cfg, "SELECT regra, host(src), severidade FROM alertas WHERE regra = 'NDR::Intel_Contato'")
     assert novo == [("NDR::Intel_Contato", "10.0.0.8", "alta")]
+
+
+# ---------------------------------------------------------------------------------- VirusTotal
+def test_virustotal_consulta_cota_e_hash(cfg_intel, logs, falso):
+    cfg = cfg_intel
+    cfg["intel"].update({"virustotal_chave": "VK", "abuseipdb_chave": "", "abusech_chave": "",
+                         "virustotal_por_minuto": 3})
+    cfg["intel"]["urls"]["virustotal"] = falso + "/vt/"
+    with psycopg.connect(cfg["banco"]["dsn"], autocommit=True) as c:
+        from ndr.db import migrar
+        migrar(c)
+        intel = Inteligencia(cfg, c)
+        r = intel.consultar("45.33.32.156", motivo="teste")
+        vt = r["externos"]["virustotal"]
+        assert vt["deteccoes"] == 12 and vt["motores"] == 73 and vt["malicioso"] and r["malicioso"]
+        assert vt["detectado_por"] == ["MotorA"] and vt["link"].endswith("/ip-address/45.33.32.156")
+        r = intel.consultar("c" * 64, motivo="teste")                       # hash desconhecido: 404, não é erro
+        assert r["externos"]["virustotal"] == {**r["externos"]["virustotal"], "encontrado": False, "malicioso": False}
+        assert intel.consultar("10.0.0.5", motivo="teste")["externos"] == {}  # interno nunca sai
+        intel.consultar("exemplo-limpo.com", motivo="teste")                # 3ª consulta no minuto
+        r = intel.consultar("45.33.32.157", motivo="teste")
+        assert r["adiado"] and any("por minuto" in a for a in r["avisos"]) and "virustotal" not in r["externos"]
+    assert all({k.lower(): v for k, v in p[2].items()}.get("x-apikey") == "VK" for p in _Falso.pedidos if p[1].startswith("/vt/"))
+
+
+def test_virustotal_enriquece_hash_de_executavel(cfg_intel, logs, falso):
+    cfg = cfg_intel
+    cfg["intel"].update({"virustotal_chave": "VK", "abuseipdb_chave": "", "abusech_chave": "",
+                         "consulta_externa": "automatica"})
+    cfg["intel"]["urls"]["virustotal"] = falso + "/vt/"
+    h = "b" * 64
+    logs.escrever("notice", [{"ts": T0, "note": "Alertas::Executavel_Baixado", "src": "45.33.32.200",
+                              "dst": "10.0.0.5", "severidade": "media",
+                              "sub": f"sha256={h} sha1={'d' * 40} md5={'e' * 32}"}])
+    Servico(cfg).rodar(ate_alcancar=True)
+    m = Motor(cfg)
+    while m.executar_uma_vez():
+        pass
+    m.conn.close()
+    enr = dict(_q(cfg, "SELECT regra, enriquecimento FROM alertas"))["Alertas::Executavel_Baixado"]
+    assert list(enr) == [h]                                  # média: só o hash, não o IP; sha256 preferido
+    assert enr[h]["malicioso"] and enr[h]["externos"]["virustotal"]["deteccoes"] == 40
+    assert enr[h]["externos"]["virustotal"]["nome"] == "x.exe"

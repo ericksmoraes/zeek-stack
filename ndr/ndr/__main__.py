@@ -62,6 +62,9 @@ def main(argv=None):
     ea.add_argument("--dias", type=int, help="expira depois de N dias")
     er = exs.add_parser("remover")
     er.add_argument("id", type=int)
+    ep = exs.add_parser("aplicar", help="fecha alertas abertos que casam com as exceções ativas")
+    ep.add_argument("--dias", type=int, default=90, help="olhar alertas dos últimos N dias (padrão 90)")
+    ep.add_argument("--confirmar", action="store_true", help="fecha de fato; sem isso, só mostra a prévia")
     a = ap.parse_args(argv)
 
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO,
@@ -223,6 +226,28 @@ def main(argv=None):
                           f"{'' if r[7] else '  [desativada]'}{f'  [expira {r[8]:%d/%m/%Y}]' if r[8] else ''}")
             elif a.acao == "remover":
                 print("removida" if c.execute("DELETE FROM supressoes WHERE id = %s", (a.id,)).rowcount else "não existe")
+            elif a.acao == "aplicar":
+                from collections import Counter as _Counter
+                from .alertas import Supressor
+                sup = Supressor(protegidas_extra=cfg["alertas"].get("protegidas_extra") or ())
+                cur = c.cursor()
+                sup.carregar(cur, forcar=True)
+                rows = cur.execute("SELECT id, regra, host(src), host(dst), evidencias FROM alertas "
+                                   "WHERE status IN ('novo','em_investigacao') AND primeiro > now() - make_interval(days => %s)",
+                                   (a.dias,)).fetchall()
+                fechar, por_regra = [], _Counter()
+                for aid, regra, src, dst, evid in rows:
+                    if sup.suprime({"regra": regra, "src": src, "dst": dst, "evidencias": evid}):
+                        fechar.append(aid); por_regra[regra] += 1
+                print(f"{len(fechar)} de {len(rows)} alerta(s) aberto(s) casam com as exceções ativas")
+                for regra, n in por_regra.most_common():
+                    print(f"  {n:>7}  {regra}")
+                if fechar and a.confirmar:
+                    for i in range(0, len(fechar), 1000):
+                        cur.execute("UPDATE alertas SET status='falso_positivo' WHERE id = ANY(%s)", (fechar[i:i + 1000],))
+                    print(f"\n{len(fechar)} fechado(s) como falso_positivo")
+                elif fechar:
+                    print("\nprévia apenas — rode de novo com --confirmar para fechar")
             else:
                 v = a.valor.strip().lower()
                 if a.tipo == "ip":

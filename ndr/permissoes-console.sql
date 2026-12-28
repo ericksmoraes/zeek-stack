@@ -22,3 +22,11 @@ ALTER DEFAULT PRIVILEGES FOR ROLE ndr IN SCHEMA public GRANT SELECT ON TABLES TO
 GRANT INSERT, DELETE ON supressoes TO ndr_console;
 GRANT UPDATE (ativo, motivo) ON supressoes TO ndr_console;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO ndr_console;
+-- inventário autorizado
+GRANT INSERT, DELETE ON ativos_autorizados TO ndr_console;
+GRANT UPDATE (ativo, descricao, responsavel) ON ativos_autorizados TO ndr_console;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO ndr_console;
+-- unidades remotas (console concentradora)
+GRANT INSERT, DELETE ON unidades TO ndr_console;
+GRANT UPDATE (base_url, chave_cifrada, verificar_tls, ativo, ultimo_ok, ultimo_erro) ON unidades TO ndr_console;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO ndr_console;

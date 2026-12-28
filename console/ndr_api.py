@@ -69,11 +69,49 @@ def _q(sql: str, args=None, one=False, timeout_ms: int = 20000):
         raise HTTPException(503, f"banco da plataforma indisponível: {str(e).splitlines()[0][:200]}")
 
 
+CFG_ERRO: dict = {"msg": None}
+
+
+def verificar_chave_api(request):
+    """Valida uma chave de API vinda em Authorization: Bearer ndr_... .
+    Devolve {"id","nome","perfil"} ou None. Usada pelo proxy entre unidades e
+    pela API externa — por isso fica aqui, com acesso ao banco."""
+    import hashlib, re as _re
+    h = request.headers.get("authorization", "")
+    if not h.lower().startswith("bearer "):
+        return None
+    chave = h[7:].strip()
+    m = _re.match(r"^ndr_([0-9a-f]{8})_", chave)
+    if not m:
+        return None
+    try:
+        k = _q("SELECT id, nome, hash, perfil, ativo, expira FROM chaves_api WHERE prefixo = %s",
+               (m.group(1),), one=True, timeout_ms=3000)
+    except Exception:
+        return None
+    if not k or not k["ativo"]:
+        return None
+    import hmac as _hmac
+    if not _hmac.compare_digest(k["hash"], hashlib.sha256(chave.encode()).hexdigest()):
+        return None
+    if k["expira"] and k["expira"] < datetime.now(timezone.utc):
+        return None
+    return {"id": k["id"], "nome": k["nome"], "perfil": k["perfil"]}
+
+
 def _cfg():
+    """Configuração do NDR. Se o arquivo estiver inválido, usa os padrões, mas registra o erro
+    (aparece no quadro Saúde e nas consultas de inteligência) em vez de falhar em silêncio."""
     try:
         from ndr.config import carregar
-        return carregar(NDR_CONF)
-    except Exception:
+        cfg = carregar(NDR_CONF)
+        CFG_ERRO["msg"] = None
+        return cfg
+    except Exception as e:
+        msg = f"{NDR_CONF or '/etc/zeek-ndr.conf'} inválido ({e}); usando valores padrão"
+        if CFG_ERRO["msg"] != msg:
+            log.error(msg)
+        CFG_ERRO["msg"] = msg
         from ndr.config import PADRAO
         return PADRAO
 
@@ -137,10 +175,19 @@ def registrar(app, require_user, audit, read_session, geo):
             return {"disponivel": False, "motivo": e.detail}
         agora = datetime.now(timezone.utc)
         out = {"disponivel": True, "servicos": {}}
+        # só os serviços contínuos; o backup é diário e aparece no quadro Saúde
+        servicos = {"ingestor": ("ingestão", 180), "motor": ("motor de detecção", 900), "saida": ("notificações", 120)}
         for s in srv:
+            if s["nome"] not in servicos:
+                continue
             info = s["info"] or {}
+            if s["nome"] == "saida" and not info.get("canais"):
+                continue        # nenhum canal configurado: nada a enviar
+            rotulo, limite = servicos[s["nome"]]
+            seg = (agora - s["ts"]).total_seconds()
             atraso = sum(v.get("atraso_bytes", 0) for v in (info.get("logs") or {}).values())
-            out["servicos"][s["nome"]] = {"ts": _ts(s["ts"]), "segundos": (agora - s["ts"]).total_seconds(),
+            out["servicos"][s["nome"]] = {"ts": _ts(s["ts"]), "segundos": seg, "rotulo": rotulo,
+                                          "ok": seg < limite and not info.get("erros"),
                                           "atraso_bytes": atraso, "horas_pendentes": info.get("horas_pendentes")}
         return out
 
@@ -504,6 +551,8 @@ def registrar(app, require_user, audit, read_session, geo):
             raise HTTPException(400, str(e))
         if externa and r.get("externos"):
             audit(user, "intel_consulta", f"{r['valor']} -> {', '.join(r['externos'])}")
+        if CFG_ERRO["msg"]:
+            r.setdefault("avisos", []).insert(0, "ATENÇÃO: " + CFG_ERRO["msg"])
         return r
 
     # ------------------------------------------------------------------ alertas em tempo real (WebSocket)

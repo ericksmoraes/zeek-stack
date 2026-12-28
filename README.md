@@ -129,7 +129,7 @@ A localização é consultada **no próprio servidor**, sem enviar os IPs da sua
 sudo ./install-alertas.sh --dominio-interno "empresa.local"
 ```
 
-São 86 tipos de alerta (50 próprios e 36 nativos do Zeek, ativados e ajustados), divididos em: ameaças conhecidas (listas públicas atualizadas a cada 6 horas), exposição, credenciais sem criptografia, DNS (túnel, DGA, DoH), acesso remoto e túneis, exfiltração, arquivos executáveis, Active Directory (DCSync, PsExec, Kerberoasting, força bruta), servidor DHCP não autorizado e dispositivos novos. Cada alerta tem severidade e categoria, que aparecem no dashboard da console.
+São 88 tipos de alerta (próprios e nativos do Zeek, ativados e ajustados), divididos em: ameaças conhecidas, uso de Tor e BitTorrent (listas públicas atualizadas a cada 6 horas), exposição, credenciais sem criptografia, DNS (túnel, DGA, DoH), acesso remoto e túneis, exfiltração, arquivos executáveis, Active Directory (DCSync, PsExec, Kerberoasting, força bruta), servidor DHCP não autorizado e dispositivos novos. Cada alerta tem severidade e categoria, que aparecem no dashboard da console.
 
 - O guia completo, com o que fazer em cada alerta, está no **[ALERTAS.md](ALERTAS.md)**.
 - Para ajustar listas e limites, edite `alertas/alertas.cfg` (também dá pela console). O Zeek relê o arquivo sem reiniciar.

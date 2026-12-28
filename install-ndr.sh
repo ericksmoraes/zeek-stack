@@ -92,6 +92,18 @@ if [[ -f $CHAVES ]]; then
 fi
 # seções da fase 8 (Wazuh, resposta, notificações)
 grep -q '^\[wazuh\]' $CONF || cat "$SRC/config/integracoes.conf" >> $CONF
+# seções novas que um /etc/zeek-ndr.conf antigo ainda não tem (os valores padrão já valem sem elas)
+grep -q '^\[deteccao.inventario\]' $CONF || cat >> $CONF <<'EOF'
+
+[deteccao.inventario]
+# Inventário autorizado (aba Ativos > Inventário autorizado). Só vale quando a lista tem alguma máquina.
+criterio = "qualquer"               # qualquer: basta o MAC ou o hostname bater | ambos: a linha precisa bater os dois
+alertar_sem_identificacao = false   # true: IP sem MAC nem hostname conhecido também alerta
+ignorar_redes = []                  # ex.: ["10.50.0.0/16"] (Wi-Fi de visitantes, celulares com MAC aleatório)
+mac_gateway_minimo = 20             # MAC visto em tantos IPs é de roteador e não identifica máquina
+dias_para_conhecido = 3             # fora do inventário, mas visto em tantos dias diferentes: vira "conhecido" e para de alertar
+alertar_ate_conhecido = false       # true: alerta uma vez por dia enquanto ainda for novo; false: só quando aparece
+EOF
 chown root:$U $CONF; chmod 640 $CONF
 # arquivo de alertas lido pelo agente Wazuh (envio = "arquivo")
 install -d -o $U -g $U -m 755 /var/log/zeek-ndr
@@ -126,7 +138,8 @@ EOF
 chmod 755 /usr/local/bin/zeek-ndr
 
 # ---------------------------------------------------------------- leitura dos logs do Zeek
-for d in $PREFIX/logs $PREFIX/etc; do
+# logs/current aponta para spool/<nó>: sem acesso ao spool o ingestor não lê os logs da hora atual
+for d in $PREFIX/logs $PREFIX/spool $PREFIX/etc; do
   [[ -d $d ]] || continue
   setfacl -R -m u:$U:rX $d
   setfacl -R -d -m u:$U:rX $d 2>/dev/null || true

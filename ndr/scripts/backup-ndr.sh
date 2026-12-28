@@ -11,7 +11,7 @@ mkdir -p "$DIR"; chmod 700 "$DIR"
 T=$(date +%Y%m%d-%H%M)
 EXCL=()
 [[ "${BACKUP_COMPLETO:-0}" == "1" ]] || EXCL=(--exclude-table-data='fluxos_hora*')
-sudo -u postgres pg_dump -Fc -Z 6 "${EXCL[@]}" ndr > "$DIR/ndr-$T.dump.tmp"
+sudo -u postgres pg_dump -Fc -Z 6 --lock-wait-timeout=120s "${EXCL[@]}" ndr > "$DIR/ndr-$T.dump.tmp"
 mv "$DIR/ndr-$T.dump.tmp" "$DIR/ndr-$T.dump"
 tar -czf "$DIR/config-$T.tar.gz" --ignore-failed-read \
     /etc/zeek-ndr.conf /etc/zeek-console.env /etc/default/zeek-ndr-backup \

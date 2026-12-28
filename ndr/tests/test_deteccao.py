@@ -46,6 +46,12 @@ def test_beaconing(cfg, logs):
             regs.append(conn(T0 + i * 60 + h, f"10.0.1.{h + 1}", "23.1.1.1", 443, ob=300))
     for i in range(130):                                        # NTP periódico: porta ignorada
         regs.append(conn(T0 + i * 60, "10.0.0.8", "200.160.7.186", 123, "udp", ob=48))
+    for i in range(130):                                        # telemetria web (cdnjs): domínio ignorado
+        t = T0 + i * 60
+        regs.append(conn(t, "10.0.0.7", "104.17.24.14", 443, ob=400, uid=f"C{i}"))
+        if i == 3:
+            ssl.append({"ts": t, "uid": f"C{i}", "id.orig_h": "10.0.0.7", "id.resp_h": "104.17.24.14",
+                        "id.resp_p": 443, "server_name": "cdnjs.cloudflare.com"})
     regs.sort(key=lambda r: r["ts"])
     regs.append(conn(T0 + 9000, "10.0.0.99", "8.8.8.8", 443))   # avança o relógio do log
     logs.escrever("conn", regs)
@@ -85,12 +91,16 @@ def test_lateral(cfg, logs):
     regs.append(conn(dia8 + 2, "10.0.0.5", "10.0.0.22", 445, estado="REJ"))  # recusada: não conta
     regs.append(conn(dia8 + 3, "10.0.0.9", "10.0.0.10", 1433))               # servidor -> servidor
     regs.append(conn(dia8 + 4, "10.0.0.5", "10.0.0.9", 445))                 # par já conhecido
+    regs.append(conn(dia8 + 5, "10.0.0.9", "10.0.0.10", 7680))               # Delivery Optimization: ignorada
+    regs.append(conn(dia8 + 6, "10.0.0.6", "10.0.0.9", 445))                 # SMB cliente -> servidor: normal, não alerta
+    regs.append(conn(dia8 + 7, "10.0.0.6", "10.0.0.25", 445))                # SMB cliente -> estação: alerta (propagação)
     regs.sort(key=lambda r: r["ts"])
     logs.escrever("conn", regs)
     _rodar(cfg)
     al = {(a[0], a[1], a[2], a[3]): a[4] for a in _alertas(cfg)}
     assert al == {
         ("NDR::Lateral_Porta_Administrativa_Nova", "10.0.0.5", "10.0.0.20", 3389): "alta",
+        ("NDR::Lateral_Porta_Administrativa_Nova", "10.0.0.6", "10.0.0.25", 445): "media",
         ("NDR::Lateral_Entre_Servidores_Nova", "10.0.0.9", "10.0.0.10", 1433): "baixa",
     }
 

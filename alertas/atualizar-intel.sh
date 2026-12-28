@@ -29,6 +29,7 @@ FEEDS=(
   "cins-army|ip|https://cinsscore.com/list/ci-badguys.txt|IP de má reputação (CINS Army)"
   "dshield|dshield|https://feeds.dshield.org/block.txt|Rede atacante do top 20 (SANS DShield)"
   "tor-exit|ip|https://check.torproject.org/torbulkexitlist|Saída da rede Tor"
+  "tor-relay|onionoo|https://onionoo.torproject.org/summary?type=relay&running=true|Nó da rede Tor"
   "openphish|url|https://openphish.com/feed.txt|Página de phishing (OpenPhish)"
 )
 
@@ -106,12 +107,12 @@ def ip_publico(s):
         return False
     return a.is_global
 
-def add(ind, tipo, fonte, desc):
+def add(ind, tipo, fonte, desc, alerta=True):
     k = (ind, fonte)
     if k in seen:
         return
     seen.add(k)
-    rows.append(f"{ind}\t{tipo}\t{fonte}\t{desc}\tT")
+    rows.append(f"{ind}\t{tipo}\t{fonte}\t{desc}\t{'T' if alerta else 'F'}")
     contagem[fonte] = contagem.get(fonte, 0) + 1
 
 dom_re = re.compile(r"^(?=.{4,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$")
@@ -123,7 +124,19 @@ for linha in open(f"{tmp}/feeds.lst", encoding="utf-8"):
     if "<html" in txt[:500].lower():
         print(f"[intel] {nome}: o site respondeu com uma página em vez da lista — ignorada")
         continue
-    if tipo == "ip":
+    if tipo == "onionoo":
+        # todos os nós ativos do Tor: sem alerta genérico de intel; p2p.zeek gera Tor_Suspeito
+        import json
+        try:
+            relays = json.loads(txt).get("relays", [])
+        except ValueError:
+            relays = []
+        for r in relays:
+            for a in r.get("a", []):
+                ip = a.strip("[]")
+                if ip_publico(ip):
+                    add(ip, "Intel::ADDR", nome, desc, alerta=False)
+    elif tipo == "ip":
         for l in txt.splitlines():
             l = l.split("#", 1)[0].strip().split()
             if l and ip_publico(l[0]):

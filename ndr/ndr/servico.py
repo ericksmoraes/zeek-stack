@@ -19,6 +19,7 @@ from .alertas import GestorAlertas
 from .coletor import Estado, Leitor
 from .config import Rede, redes_internas
 from .db import apagar_particoes_antigas, conectar, migrar
+from .vigia import Vigia
 from .processadores.ativos import Ativos
 from .processadores.dominios import Dominios
 from .processadores.fluxos import Fluxos
@@ -43,7 +44,7 @@ class Servico:
     def __init__(self, cfg: dict, processadores_extras=()):
         self.cfg = cfg
         self.ctx = Contexto(cfg)
-        self.conn = conectar(cfg["banco"]["dsn"], autocommit=True)
+        self.conn = conectar(cfg["banco"]["dsn"], autocommit=True, lock_timeout="2min")
         migrar(self.conn)
         if not self.conn.execute("SELECT pg_try_advisory_lock(%s)", (TRAVA_INGESTOR,)).fetchone()[0]:
             raise SystemExit("outro ingestor já está rodando (pare o zeek-ndr antes de importar)")
@@ -124,6 +125,8 @@ class Servico:
                 "INSERT INTO servico_status (nome, ts, info) VALUES ('ingestor', now(), %s) "
                 "ON CONFLICT (nome) DO UPDATE SET ts = now(), info = excluded.info",
                 (self._info(time.monotonic() - t0),))
+        if getattr(self, "vigia", None):
+            self.vigia.batida()
         for p in self.procs:
             p.limpar()
         self.ctx.alertas.limpar()
@@ -165,6 +168,8 @@ class Servico:
         signal.signal(signal.SIGINT, lambda *_: setattr(self, "parar", True))
         log.info("ingestor %s iniciado: %d log(s), redes internas %s", __version__, len(self.leitores),
                  ", ".join(map(str, self.ctx.rede.v4 + self.ctx.rede.v6)))
+        if not ate_alcancar:
+            self.vigia = Vigia("ingestor", 1800)
         try:
             while not self.parar:
                 lidos = self.ciclo()

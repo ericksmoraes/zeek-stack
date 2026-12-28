@@ -17,6 +17,7 @@ PADRAO: dict = {
     },
     "banco": {
         "dsn": "postgresql://ndr@/ndr",
+        "tempo_max_consulta": "30min",   # o motor desiste de uma consulta que passar disso (e tenta no próximo ciclo)
     },
     "ingestao": {
         # logs lidos (os que não existirem são ignorados até aparecerem)
@@ -43,11 +44,20 @@ PADRAO: dict = {
             "ativo": True, "min_conexoes": 20, "duracao_min_s": 3600, "intervalo_min_s": 10,
             "intervalo_max_s": 3600, "pontuacao_min": 0.85, "prevalencia_max": 5,
             "portas_ignoradas": [53, 123], "destinos_ignorados": [], "max_chaves": 200000,
+            # telemetria de web / CDN que "bate" periodicamente e não é C2 (casa por sufixo de domínio)
+            "dominios_ignorados": ["cdnjs.cloudflare.com", "bootstrapcdn.com", "go-mpulse.net",
+                                   "clarity.ms", "google-analytics.com", "googletagmanager.com"],
             "avaliar_a_cada_s": 300,
         },
         "lateral": {
             "ativo": True,
             "portas_admin": [22, 23, 135, 139, 445, 3389, 5900, 5985, 5986],
+            # SMB/RPC/NetBIOS indo para um SERVIDOR (file server, AD) é serviço normal, não lateral.
+            # Para uma estação, continua alertando (padrão de propagação). Esvazie para voltar ao antigo.
+            "portas_servico_servidor": [135, 139, 445],
+            # portas ignoradas nas regras de lateral (ponto a ponto legítimo entre máquinas):
+            # 7680 = Delivery Optimization (updates do Windows compartilhados na LAN)
+            "portas_ignoradas": [7680],
             "clientes_para_servidor": 10,     # destinos com tantos clientes distintos = servidor
         },
         "ransomware": {
@@ -56,6 +66,15 @@ PADRAO: dict = {
         },
         "ssh": {
             "ativo": True, "janela_s": 600, "falhas_limite": 20, "alertar_saida_internet": True,
+        },
+        "inventario": {
+            # só vale quando a lista ativos_autorizados tem alguma linha
+            "criterio": "qualquer",        # qualquer: MAC ou hostname bate | ambos: os dois batem
+            "alertar_sem_identificacao": False,   # IP sem MAC nem hostname conhecido também alerta
+            "ignorar_redes": [],          # ex.: ["10.50.0.0/16"] (Wi-Fi de visitantes)
+            "mac_gateway_minimo": 20,     # MAC visto em tantos IPs é de roteador: não identifica máquina
+            "dias_para_conhecido": 3,     # fora do inventário, mas visto em tantos dias: vira "conhecido" e para de alertar
+            "alertar_ate_conhecido": False,  # true: alerta todo dia enquanto for novo; false: só quando aparece
         },
         "anomalias": {
             "ativo": True, "multiplicador": 3.0, "min_horas_historico": 48,
@@ -77,7 +96,15 @@ PADRAO: dict = {
         "cache_horas": 24,
         "abuseipdb_chave": "",
         "abusech_chave": "",
+        # VirusTotal (API v3). Limites da chave pública: 4/min, 500/dia, 15,5 mil/mês.
+        "virustotal_chave": "",
+        "virustotal_por_minuto": 4,
+        "virustotal_por_dia": 480,      # abaixo dos 500 da chave, para sobrar margem
+        "virustotal_por_mes": 15000,
+        "virustotal_auto_por_dia": 300,  # parte do dia que o enriquecimento automático pode gastar
+        "virustotal_minimo_deteccoes": 3,  # antivírus que precisam marcar como malicioso
         "urls": {                      # endereços das APIs (só mude para testes/proxy)
+            "virustotal": "https://www.virustotal.com/api/v3/",
             "abuseipdb": "https://api.abuseipdb.com/api/v2/check",
             "threatfox": "https://threatfox-api.abuse.ch/api/v1/",
             "urlhaus": "https://urlhaus-api.abuse.ch/v1/host/",

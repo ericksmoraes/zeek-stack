@@ -12,6 +12,15 @@ SQL_DIR = Path(__file__).parent / "sql"
 
 
 def conectar(dsn: str, **kw) -> psycopg.Connection:
+    """lock_timeout / statement_timeout (ex.: "2min") evitam que um serviço fique parado para sempre
+    atrás de um bloqueio (backup, DROP de partição) ou de uma consulta que não termina."""
+    opcoes = []
+    for k in ("lock_timeout", "statement_timeout"):
+        v = kw.pop(k, None)
+        if v:
+            opcoes.append(f"-c {k}={v}")
+    if opcoes:
+        kw["options"] = " ".join(opcoes)
     return psycopg.connect(dsn, application_name=kw.pop("app", "zeek-ndr"), **kw)
 
 
@@ -64,6 +73,13 @@ def apagar_particoes_antigas(conn, tabela: str, dias: int) -> list[str]:
     for (nome,) in rows:
         sufixo = nome.rsplit("_", 1)[-1]
         if sufixo.isdigit() and sufixo < limite:
-            conn.execute(f"DROP TABLE IF EXISTS {nome}")
-            apagadas.append(nome)
+            # o DROP pede bloqueio exclusivo da tabela-mãe: se o backup ou uma consulta longa estiver
+            # lendo, desiste em 5 s e tenta na próxima manutenção (sem enfileirar todo o resto atrás)
+            try:
+                with conn.transaction():
+                    conn.execute("SET LOCAL lock_timeout = '5s'")
+                    conn.execute(f"DROP TABLE IF EXISTS {nome}")
+                apagadas.append(nome)
+            except psycopg.errors.LockNotAvailable:
+                break
     return apagadas

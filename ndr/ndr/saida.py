@@ -25,6 +25,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 from .db import conectar, migrar
+from .vigia import Vigia, sair_se_conexao_morta
 
 log = logging.getLogger("ndr.saida")
 ORD = {"info": 0, "baixa": 1, "media": 2, "alta": 3, "critica": 4}
@@ -46,7 +47,7 @@ class Saida:
         self.cfg = cfg
         self.n = cfg["notificacoes"]
         self.w = cfg["wazuh"]
-        self.conn = conectar(cfg["banco"]["dsn"], autocommit=True, app="zeek-ndr-saida")
+        self.conn = conectar(cfg["banco"]["dsn"], autocommit=True, app="zeek-ndr-saida", lock_timeout="1min")
         migrar(self.conn)
         if not self.conn.execute("SELECT pg_try_advisory_lock(%s)", (TRAVA,)).fetchone()[0]:
             raise SystemExit("outro serviço de saída já está rodando")
@@ -215,6 +216,8 @@ class Saida:
                     log.warning("envio %s do alerta %s falhou: %s", canal, a["id"], e)
                     self._registrar(canal, a["id"], False, str(e))
             self._salvar(a["id"])
+            if getattr(self, "vigia", None):
+                self.vigia.batida()
         for canal in list(self.represados):
             j = self.janela[canal]
             while j and j[0] < agora - 3600:
@@ -229,6 +232,7 @@ class Saida:
         signal.signal(signal.SIGINT, lambda *_: setattr(self, "parar", True))
         log.info("saída iniciada: canais %s", ", ".join(c for c, _ in self.canais()) or "nenhum configurado")
         self.conn.execute("LISTEN ndr_alertas")
+        self.vigia = Vigia("saída", 900)
         while not self.parar:
             try:
                 self.processar()
@@ -236,8 +240,10 @@ class Saida:
                     "INSERT INTO servico_status (nome, ts, info) VALUES ('saida', now(), %s) "
                     "ON CONFLICT (nome) DO UPDATE SET ts = now(), info = excluded.info",
                     (json.dumps({"canais": [c for c, _ in self.canais()]}),))
+                self.vigia.batida()
             except Exception:
                 log.exception("falha no ciclo de saída")
+                sair_se_conexao_morta(self.conn, "saída")
                 time.sleep(5)
             # espera um NOTIFY (alerta novo) ou 30 s
             try:
@@ -245,6 +251,7 @@ class Saida:
                     pass
                 time.sleep(1)       # junta rajadas de alertas num ciclo só
             except Exception:
+                sair_se_conexao_morta(self.conn, "saída")
                 time.sleep(5)
         self.conn.close()
 

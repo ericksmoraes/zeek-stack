@@ -338,13 +338,14 @@ def registrar(app, require_user, audit, geo, logs):
     @app.get("/api/ndr/ativos")
     def ativos_lista(q: str | None = None, ordem: str = "risco", novos_dias: int | None = None,
                      so: str | None = None, servico: str | None = None, ativos_dias: int = 30,
+                     fora_inventario: bool = False, com_alertas: bool = False, inv_estado: str | None = None,
                      offset: int = 0, limit: int = 200, user: str = Depends(require_user)):
         cond, p = ["ultimo >= now() - make_interval(days => %(ad)s)"], {"ad": max(1, min(ativos_dias, 365))}
         if q:
             q = q.strip()[:100]
             try:
                 p["net"] = str(ipaddress.ip_network(q, strict=False))
-                cond.append("ip <<= %(net)s::cidr")
+                cond.append("ativos.ip <<= %(net)s::cidr")
             except ValueError:
                 cond.append("(hostname ILIKE %(q)s OR mac::text ILIKE %(q)s OR so ILIKE %(q)s OR usuarios::text ILIKE %(q)s "
                             "OR %(qt)s = ANY(tags))")
@@ -358,17 +359,45 @@ def registrar(app, require_user, audit, geo, logs):
         if servico:
             cond.append("servicos::text ILIKE %(sv)s")
             p["sv"] = f"%{servico}%"
+        from ndr_inventario import config_inventario, expr_autorizado, inventario_ligado, join_vistos
+        inv_on = inventario_ligado()
+        ci = config_inventario()
+        p["gw"], p["crit"] = ci["gw"], ci["criterio"]
+        if com_alertas:
+            cond.append("ab.n > 0")
+        if (fora_inventario or inv_estado) and inv_on:
+            cond.append(f"(mac IS NOT NULL OR ndr_host_curto(hostname) IS NOT NULL) AND NOT {expr_autorizado()}")
+            if inv_estado == "novo":
+                cond.append("coalesce(dv.dv_estado, 'novo') = 'novo'")
+            elif inv_estado == "conhecido":
+                cond.append("dv.dv_estado = 'conhecido'")
         ord_sql = {"risco": "risco DESC, ultimo DESC", "volume": "(bytes_env + bytes_rec) DESC",
-                   "recentes": "primeiro DESC", "ultimo": "ultimo DESC", "ip": "ip"}.get(ordem, "risco DESC")
+                   "recentes": "primeiro DESC", "ultimo": "ultimo DESC", "ip": "ativos.ip",
+                   "alertas": "coalesce(ab.grav, 0) DESC, coalesce(ab.n, 0) DESC"}.get(ordem, "risco DESC")
+        # alertas abertos por IP (origem ou destino), calculado uma vez
+        ab_sql = """LEFT JOIN (SELECT ip, count(*) AS n, max(g) AS grav FROM (
+                        SELECT src AS ip, CASE severidade WHEN 'critica' THEN 4 WHEN 'alta' THEN 3 WHEN 'media' THEN 2
+                                                         WHEN 'baixa' THEN 1 ELSE 0 END AS g
+                        FROM alertas WHERE status IN ('novo','em_investigacao','confirmado') AND src IS NOT NULL
+                        UNION ALL
+                        SELECT dst, CASE severidade WHEN 'critica' THEN 4 WHEN 'alta' THEN 3 WHEN 'media' THEN 2
+                                                    WHEN 'baixa' THEN 1 ELSE 0 END
+                        FROM alertas WHERE status IN ('novo','em_investigacao','confirmado') AND dst IS NOT NULL
+                          AND dst IS DISTINCT FROM src) x GROUP BY ip) ab ON ab.ip = ativos.ip"""
         where = " AND ".join(cond)
-        total = _q(f"SELECT count(*) AS n FROM ativos WHERE {where}", p, one=True)["n"]
+        jv = join_vistos() if inv_on else ""
+        total = _q(f"SELECT count(*) AS n FROM ativos {ab_sql} {jv} WHERE {where}", p, one=True)["n"]
         linhas = _q(f"""
-            SELECT host(ip) AS ip, mac::text AS mac, mac_fonte, hostname, hostname_fonte, so, so_fonte, so_confianca, primeiro, ultimo,
+            SELECT host(ativos.ip) AS ip, mac::text AS mac, mac_fonte, hostname, hostname_fonte, so, so_fonte, so_confianca, primeiro, ultimo,
                    bytes_env, bytes_rec, conexoes, risco, tags,
                    (SELECT count(*) FROM jsonb_object_keys(servicos)) AS n_servicos,
                    (SELECT string_agg(k, ', ' ORDER BY k) FROM (SELECT k FROM jsonb_object_keys(servicos) k LIMIT 6) x) AS servicos,
-                   (SELECT count(*) FROM pares_internos pi WHERE pi.dst = ativos.ip) AS clientes
-            FROM ativos WHERE {where} ORDER BY {ord_sql} LIMIT %(lim)s OFFSET %(off)s""",
+                   (SELECT count(*) FROM pares_internos pi WHERE pi.dst = ativos.ip) AS clientes,
+                   {expr_autorizado() if inv_on else "NULL::boolean"} AS autorizado,
+                   {"dv.dv_estado AS inv_estado, dv.dv_dias AS inv_dias," if inv_on else ""}
+                   coalesce(ab.n, 0) AS alertas_abertos,
+                   (ARRAY['info','baixa','media','alta','critica'])[coalesce(ab.grav, 0) + 1] AS alerta_max
+            FROM ativos {ab_sql} {jv} WHERE {where} ORDER BY {ord_sql} LIMIT %(lim)s OFFSET %(off)s""",
                     {**p, "lim": max(1, min(limit, 1000)), "off": max(0, offset)})
         resumo = _q("""SELECT count(*) AS total,
                               count(*) FILTER (WHERE primeiro >= now() - interval '7 days') AS novos_7d,
@@ -376,14 +405,25 @@ def registrar(app, require_user, audit, geo, logs):
                               count(*) FILTER (WHERE risco > 0) AS com_risco,
                               count(*) FILTER (WHERE hostname IS NULL) AS sem_nome
                        FROM ativos WHERE ultimo >= now() - make_interval(days => %s)""", (p["ad"],), one=True)
-        return {"total": total, "linhas": _limpar(linhas), "resumo": resumo}
+        return {"total": total, "linhas": _limpar(linhas), "resumo": resumo, "inventario": inv_on}
 
     @app.get("/api/ndr/ativos/{ip}")
     def ativo_detalhe(ip: str, user: str = Depends(require_user)):
         ip = _ip(ip)
-        a = _q("SELECT *, host(ip) AS ip, mac::text AS mac FROM ativos WHERE ip = %s::inet", (ip,), one=True)
+        from ndr_inventario import config_inventario, expr_autorizado, inventario_ligado
+        ci = config_inventario()
+        a = _q(f"SELECT *, host(ip) AS ip, mac::text AS mac, {expr_autorizado()} AS autorizado, "
+               "ndr_host_curto(hostname) AS host_curto, "
+               "(mac IN (SELECT g.mac FROM ativos g WHERE g.mac IS NOT NULL GROUP BY g.mac HAVING count(*) >= %(gw)s)) AS mac_gateway "
+               "FROM ativos WHERE ip = %(ip)s::inet", {"ip": ip, "gw": ci["gw"], "crit": ci["criterio"]}, one=True)
         if not a:
-            raise HTTPException(404, "ativo não encontrado no inventário")
+            raise HTTPException(404, "ativo não encontrado")
+        a["inventario_ligado"] = inventario_ligado()
+        from ndr_inventario import join_vistos
+        dv = _q(f"SELECT dv.dv_estado AS estado, dv.dv_dias AS dias, dv.dv_primeiro AS primeiro, "
+                f"dv.dv_conhecido_em AS conhecido_em, dv.dv_alertado AS alertado FROM ativos {join_vistos()} "
+                "WHERE ativos.ip = %(ip)s::inet", {"ip": ip, "gw": ci["gw"]}, one=True)
+        a["inv_vistos"] = _limpar([dv])[0] if dv and dv["estado"] else None
         perfil = _q("""SELECT count(*) AS horas_ativas, round(avg(conexoes)) AS conexoes_media, max(conexoes) AS conexoes_max,
                               round(avg(destinos)) AS destinos_media, max(destinos) AS destinos_max,
                               round(avg(bytes_env_ext)) AS envio_medio, max(bytes_env_ext) AS envio_max,

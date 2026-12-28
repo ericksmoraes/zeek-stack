@@ -17,7 +17,7 @@ from fastapi import Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 
 import ndr_api
-from ndr_api import NDR_DSN, SEVERIDADES, STATUS, _cfg, _db, _janela, _limpar, _q
+from ndr_api import CFG_ERRO, NDR_DSN, SEVERIDADES, STATUS, _cfg, _db, _janela, _limpar, _q
 
 LOGIN_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,39}$")
 PERFIS = ("admin", "analista", "leitura")
@@ -661,12 +661,24 @@ def registrar(app, require_user, audit, acesso, make_session, horas_sessao, usua
                 det = f"atraso {atraso / 1e6:.1f} MB" if atraso else "em dia"
             elif nome == "motor" and s:
                 det = f"{info.get('horas_pendentes', 0)} hora(s) pendente(s)"
+                if info.get("etapa") and info["etapa"] != "aguardando":
+                    det += f" · etapa: {info['etapa']}"
+                if info.get("erros"):
+                    det += " · erro: " + "; ".join(info["erros"])[:300]
             elif nome == "backup" and s:
                 det = f"{info.get('arquivo', '')} ({(info.get('bytes') or 0) / 1e6:.0f} MB)"
             elif nome == "saida" and s:
                 det = ", ".join(info.get("canais") or []) or "nenhum canal configurado"
-            out["componentes"].append({"nome": nomes[nome], "chave": nome, "ok": idade is not None and idade < lim,
+            ok = idade is not None and idade < lim and not (nome == "motor" and info.get("erros"))
+            if nome == "saida" and not info.get("canais"):
+                ok, det = True, "nenhum canal configurado (nada a enviar)"
+            out["componentes"].append({"nome": nomes[nome], "chave": nome, "ok": ok,
                                        "segundos": idade, "detalhe": det or ("nunca rodou" if not s else "")})
+            if nome == "motor" and s and idade is not None and idade >= lim and info.get("etapa") not in (None, "aguardando"):
+                out["componentes"][-1]["detalhe"] += " (parado nesta etapa desde o último sinal)"
+        if CFG_ERRO["msg"]:
+            out["componentes"].insert(0, {"nome": "Configuração", "chave": "config", "ok": False, "segundos": None,
+                                          "detalhe": CFG_ERRO["msg"][:300]})
         db = _q("SELECT pg_database_size(current_database()) AS b, "
                 "(SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()) AS conexoes", one=True)
         out["banco"] = {"bytes": db["b"], "conexoes": db["conexoes"]}

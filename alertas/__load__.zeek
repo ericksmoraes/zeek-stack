@@ -11,4 +11,5 @@
 @load ./dispositivos
 @load ./varredura
 @load ./intel
+@load ./p2p
 @load-sigs ./alertas.sig

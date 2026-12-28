@@ -157,6 +157,7 @@ NOMES = {
     "Alertas::Tunel_Reverso": "Túnel reverso",
     "Alertas::Compartilhamento_Arquivos": "Serviço de compartilhamento de arquivos",
     "Alertas::Tor_Suspeito": "Uso da rede Tor",
+    "Alertas::BitTorrent_Uso": "Uso de BitTorrent (P2P)",
     "Alertas::Mineracao_Cripto": "Mineração de criptomoeda",
     "Alertas::Upload_Grande": "Envio grande para a internet",
     "Alertas::Exfiltracao_Volume_Alto": "Volume alto enviado para a internet",

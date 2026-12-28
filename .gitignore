@@ -4,3 +4,15 @@ __pycache__/
 *.pcapng
 *.mmdb
 .env
+*.env
+**/chaves.env
+*.pem
+*.crt
+*.cer
+migra-config.tgz
+*.dump
+*.log
+backups/
+venv/
+.venv/
+.pytest_cache/

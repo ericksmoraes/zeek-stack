@@ -12,7 +12,7 @@ log() { echo -e "\e[1;32m[console]\e[0m $*"; }
 [[ $EUID -eq 0 ]] || { echo "rode como root (sudo)." >&2; exit 1; }
 [[ -d $DEST/venv ]] || { echo "console não instalada: rode o install-console.sh" >&2; exit 1; }
 log "Copiando o código"
-cp "$SRC"/app.py "$SRC"/ndr_api.py "$SRC"/ndr_inv.py "$SRC"/ndr_acesso.py $DEST/
+cp "$SRC"/app.py "$SRC"/ndr_api.py "$SRC"/ndr_inv.py "$SRC"/ndr_acesso.py "$SRC"/ndr_inventario.py "$SRC"/ndr_unidades.py $DEST/
 cp -r "$SRC"/static $DEST/
 find $DEST -name __pycache__ -prune -exec rm -rf {} +
 log "Atualizando as bibliotecas"

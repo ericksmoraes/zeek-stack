@@ -9,6 +9,17 @@ from .catalogo_mitre import MAPA, NOMES, tecnica
 
 
 REGRAS: dict[str, dict] = {
+    "NDR::Ativo_Nao_Autorizado": {
+        "nome": "Dispositivo novo fora do inventário",
+        "categoria": "inventario", "severidade": "media",
+        "descricao": "Um dispositivo apareceu pela primeira vez na rede com MAC e hostname que não estão no "
+                     "inventário autorizado (aba Ativos, Inventário autorizado). Se continuar aparecendo por "
+                     "alguns dias, vira \"conhecido\" e para de alertar, mas segue fora do inventário.",
+        "mitre": ["T1200"],
+        "recomendacao": "Descubra de quem é a máquina: porta do switch (tabela MAC), DHCP e o nome. Se for "
+                        "da empresa, inclua no inventário pelo botão \"Autorizar\" na ficha do ativo. Se não "
+                        "for, desconecte a porta e verifique o que a máquina acessou (threat hunting).",
+    },
     "NDR::Beaconing": {
         "nome": "Beaconing (comunicação periódica com destino externo)",
         "categoria": "c2", "severidade": "media",

@@ -40,12 +40,16 @@ export PATH=$PREFIX/bin:$PATH
 
 # ---------------------------------------------------------------- copiar
 log "Copiando regras para $DEST"
+# cópia da versão instalada: se a validação falhar, ela volta e nada muda
+rm -rf "$DEST.anterior"
+[[ -d $DEST ]] && cp -a "$DEST" "$DEST.anterior"
 mkdir -p "$DEST/intel" "$DEST/estado"
 # preserva a configuração e os indicadores manuais de quem já instalou antes
-for f in "$SRC"/*.zeek "$SRC"/alertas.sig "$SRC"/atualizar-intel.sh; do
+for f in "$SRC"/*.zeek "$SRC"/alertas.sig "$SRC"/atualizar-intel.sh "$SRC"/gerar-ca-extra.sh; do
   install -m 644 "$f" "$DEST/"
 done
-chmod 755 "$DEST/atualizar-intel.sh"
+chmod 755 "$DEST/atualizar-intel.sh" "$DEST/gerar-ca-extra.sh"
+mkdir -p /opt/zeek/etc/ca-extra
 [[ -f $DEST/alertas.cfg ]] || install -m 644 "$SRC/alertas.cfg" "$DEST/alertas.cfg"
 [[ -f $DEST/intel/manual.dat ]] || install -m 644 "$SRC/intel/manual.dat" "$DEST/intel/manual.dat"
 [[ -f $DEST/intel/ameacas.dat ]] || install -m 644 "$SRC/intel/ameacas.dat" "$DEST/intel/ameacas.dat"
@@ -103,6 +107,7 @@ log "Validando (zeekctl check)"
 if ! out=$(zeekctl check 2>&1); then
   echo "$out"
   cp -a "$LOCAL.antes-alertas" "$LOCAL"
+  if [[ -d $DEST.anterior ]]; then rm -rf "$DEST"; mv "$DEST.anterior" "$DEST"; fi
   die "a validação falhou — local.zeek restaurado, o Zeek em execução não foi alterado. Envie a mensagem acima."
 fi
 log "Aplicando (zeekctl deploy)"

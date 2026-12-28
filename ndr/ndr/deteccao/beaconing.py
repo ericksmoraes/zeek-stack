@@ -29,12 +29,19 @@ class Beaconing(Processador):
         self.ativo = c["ativo"]
         self.portas_ign = set(c["portas_ignoradas"])
         self.dst_ign = ListaRedes(c["destinos_ignorados"])
+        self.dom_ign = [d.lower().lstrip(".") for d in c.get("dominios_ignorados", [])]
         self.ignorar = ListaRedes(ctx.cfg["deteccao"]["ignorar"])
         self.estado: OrderedDict[tuple, list] = OrderedDict()   # chave -> [deque ts, deque bytes]
         self.nomes: dict[tuple, str] = {}                        # chave -> SNI / Host HTTP
         self.alertado: dict[tuple, float] = {}
         self.proxima = None
         self.agora = 0.0
+
+    def _dom_ignorado(self, nome: str | None) -> bool:
+        if not nome:
+            return False
+        n = nome.lower().rstrip(".")
+        return any(n == d or n.endswith("." + d) for d in self.dom_ign)
 
     def consumir(self, log, registros):
         if not self.ativo:
@@ -79,7 +86,10 @@ class Beaconing(Processador):
             self.nomes.pop(k, None)
 
     def gravar(self, cur):
-        # o ssl/http.log pode chegar depois da avaliação: completa o nome do destino
+        # o ssl/http.log pode chegar depois da avaliação: completa o nome e remove telemetria web/CDN
+        for aid in [aid for aid, a in self.ctx.alertas.buf.items() if a["regra"] == REGRA
+                    and self._dom_ignorado(self.nomes.get((a["src"], a["dst"], a["porta"])))]:
+            del self.ctx.alertas.buf[aid]
         for a in self.ctx.alertas.buf.values():
             if a["regra"] != REGRA:
                 continue
@@ -131,6 +141,9 @@ class Beaconing(Processador):
         for (src, dst, dport), (score, intervalo, n), med_b in candidatos:
             k = (src, dst, dport)
             if len(por_destino[dst]) >= self.c["prevalencia_max"] or k in self.alertado:
+                continue
+            if self._dom_ignorado(self.nomes.get(k)):   # telemetria web/CDN conhecida
+                self.alertado[k] = self.agora
                 continue
             self.alertado[k] = self.agora
             nome = self.nomes.get(k)

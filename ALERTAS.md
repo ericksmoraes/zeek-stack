@@ -54,7 +54,8 @@ Limites e listas ficam em `/opt/zeek/share/zeek/site/alertas/alertas.cfg`, que t
 | `Tunel_Reverso` | alta | Uso de ngrok, Cloudflare Tunnel e similares, que expõem uma máquina interna para a internet por fora do firewall. | Quase sempre é proibido. Investigue. |
 | `Acesso_Remoto` | média | AnyDesk, TeamViewer, RustDesk, ScreenConnect etc. Golpistas e grupos de ransomware usam muito. | Confirme se é a ferramenta oficial da TI. Se não for, investigue. |
 | `Mineracao_Cripto` | alta | Acesso a pool de mineração. | Procure o minerador na máquina. Normalmente é malware. |
-| `Tor_Suspeito` | alta | Conexão às portas da rede Tor. | Investigue. A lista de saídas do Tor também chega pelas listas de ameaças. |
+| `Tor_Suspeito` | alta | Máquina interna usando a rede Tor: conexão às portas típicas (9001, 9030, 9050, 9051, 9150), a um nó da lista de nós ativos do Tor (qualquer porta, inclusive 443) ou com o certificado TLS característico dos nós. | Confirme com o usuário: o Tor esconde o destino do tráfego e é usado por malware. Se não for autorizado, remova o programa e bloqueie no firewall. |
+| `BitTorrent_Uso` | média | Máquina interna usando BitTorrent: conexão entre clientes, rede DHT (UDP) ou anúncio a tracker (HTTP ou UDP). Um alerta por máquina por dia. | Confirme se é uso autorizado; se não for, remova o programa. Para um uso autorizado, crie uma exceção só desta regra para a máquina. |
 | `Compartilhamento_Arquivos` | baixa | Acesso a mega.nz, transfer.sh, pastebin etc. | Informativo. Se vier junto com `Upload_Grande`, é provável vazamento de dados. |
 | `Upload_Grande` | alta | Uma conexão enviou mais de 1 GB para a internet. | Veja o destino. Backups e sincronização em nuvem são legítimos: cadastre-os em `hosts_backup`. |
 | `Exfiltracao_Volume_Alto` | alta | Um host enviou mais de 5 GB para a internet em 1 hora. | Mesmo procedimento do `Upload_Grande`. |
@@ -72,7 +73,7 @@ Limites e listas ficam em `/opt/zeek/share/zeek/site/alertas/alertas.cfg`, que t
 | `User_Agent_Suspeito` | baixa | PowerShell, certutil, curl, python… baixando algo da internet. | Comum em scripts legítimos. Desconfie quando for a estação de um usuário comum. |
 | `Executavel_Baixado` | média | Executável baixado da internet por HTTP sem criptografia. Os hashes ficam no campo `sub`. | Consulte o hash no VirusTotal. |
 | `Executavel_Transferido_Interno` | média | Executável copiado de uma máquina interna para outra (movimento lateral). | Normal vindo de servidores de distribuição de software. Fora disso, investigue. |
-| `Arquivo_Enviado_Internet` | média | Uma máquina interna enviou um arquivo (a partir de 1 KB) para a internet sem criptografia: upload por HTTP, FTP etc. Formulários e JSON não contam. | Confirme o que foi enviado (nome e hashes no alerta). Se o upload não tiver nome de arquivo, o alerta mostra a **URL** (ex.: `/picture-stream/0`). Câmeras IP e outros aparelhos (IoT) mandando imagens para a nuvem do fabricante caem aqui; se for esperado, coloque o IP em `hosts_backup`. Uploads por HTTPS não aparecem aqui, só nos alertas de volume. Veja [Como investigar um alerta](#como-investigar-um-alerta). |
+| `Arquivo_Enviado_Internet` | média | Uma máquina interna enviou um arquivo (a partir de 1 KB) para a internet sem criptografia: upload por HTTP, FTP etc. Formulários e JSON não contam. | Confirme o que foi enviado (nome e hashes no alerta). Uploads por HTTPS não aparecem aqui, só nos alertas de volume. |
 | `Arquivo_Baixado_Internet` | baixa | Documento ou arquivo compactado (PDF, Office, ZIP, RAR, ISO…) baixado da internet sem criptografia. | Informativo. Útil para rastrear de onde veio um arquivo suspeito. |
 | `Arquivo_Risco_Transferido` | média | Arquivo .ps1, .hta, .lnk, .iso, .vbs, .js, .one… | Esses formatos são muito usados para entregar malware. Confira com o usuário. |
 
@@ -100,66 +101,12 @@ Limites e listas ficam em `/opt/zeek/share/zeek/site/alertas/alertas.cfg`, que t
 | `DHCP_Servidor_Detectado` | baixa | Servidor DHCP visto na rede (só aparece enquanto `dhcp_servidores` estiver vazio). | Cadastre os servidores legítimos em `dhcp_servidores`. A partir daí, só os desconhecidos alertam. |
 | `DHCP_Servidor_Nao_Autorizado` | alta | Servidor DHCP que não está na lista. Pode ser um roteador doméstico ligado na rede ou um ataque. | Localize a porta do switch pelo MAC e desligue. |
 | `Dispositivo_Novo` | baixa | MAC nunca visto pedindo IP. Começa a valer após 7 dias de aprendizado. | Confirme se é um equipamento autorizado. |
-| `Varredura_Horizontal` | média (alta se a origem for interna) | Uma origem testou **a mesma porta em muitas máquinas** (25 em 5 min; **10 se vier da internet**), ou mandou ping para muitas máquinas (50 em 5 min). A categoria separa `varredura-externa` de `varredura-interna`. É assim que se procura quem tem RDP, SMB ou SSH aberto. | **Origem interna:** trate como incidente provável (invasor ou worm mapeando a rede), a não ser que seja o scanner ou o monitoramento da TI. Nesse caso, cadastre-o em `ignorar_origens`. **Origem externa:** confirme se o firewall bloqueou. |
-| `Varredura_Vertical` | média (alta se a origem for interna) | Uma origem testou **muitas portas na mesma máquina** (25 em 5 min; **10 se vier da internet**), mapeando os serviços dela. | Mesmo procedimento acima. Veja quais portas foram testadas no exemplo da mensagem. |
+| `Varredura_Horizontal` | média (alta se a origem for interna) | Uma origem testou **a mesma porta em muitas máquinas** (25 em 5 min; **10 se vier da internet**), ou mandou ping para muitas máquinas (50 em 5 min). Só conta tentativas **contra máquinas internas** (vindas da internet ou da própria rede); máquina interna testando a internet não conta, a não ser que `varredura_saida` esteja ligado. A categoria separa `varredura-externa` de `varredura-interna`. É assim que se procura quem tem RDP, SMB ou SSH aberto. | **Origem interna:** trate como incidente provável (invasor ou worm mapeando a rede), a não ser que seja o scanner ou o monitoramento da TI. Nesse caso, cadastre-o em `ignorar_origens`. **Origem externa:** confirme se o firewall bloqueou. |
+| `Varredura_Vertical` | média (alta se a origem for interna) | Uma origem testou **muitas portas na mesma máquina interna** (25 em 5 min; **10 se vier da internet**), mapeando os serviços dela. | Mesmo procedimento acima. Veja quais portas foram testadas no exemplo da mensagem. |
 | `Scanner_Externo_Conectou` | **alta** | Um IP da internet que fez varredura nas últimas 24 horas **depois conseguiu conectar** numa máquina interna, ou seja, achou uma porta aberta. | Veja qual serviço respondeu (porta no alerta). Se ele não deveria estar exposto, feche no firewall. Se deveria, confira nos logs desse serviço se houve login. |
 | `Scan::Port_Scan` / `Address_Scan` / `Random_Scan` | média | Varreduras do pacote simple-scan (se estiver instalado pelo `zkg`). Detectam o mesmo que as duas acima. | Para não receber em dobro, desligue estas com `Notice::ignored_types Scan::Port_Scan,Scan::Address_Scan,Scan::Random_Scan`. |
 | `Traceroute::Detected` | baixa | Traceroute. | Informativo. |
 | `CaptureLoss::Too_Much_Loss` / `Too_Little_Traffic` | média | O sensor está perdendo pacotes ou recebendo pouco tráfego. | Confira a porta espelhada e a carga do servidor. |
-
----
-
-## Como investigar um alerta
-
-### Onde cada informação fica
-
-| Log | O que tem | Como achar |
-|---|---|---|
-| `notice.log` | **O alerta** (tipo, mensagem, hashes no campo `sub`) | pelo nome do alerta ou pelos IPs |
-| `conn.log` | A conexão: portas, duração, bytes enviados/recebidos | pelo `uid` do alerta |
-| `http.log` | Host, **URL**, método, tamanho do upload | pelo `uid` ou pelos IPs |
-| `files.log` | O arquivo transferido: tipo, tamanho, nome (se houver), md5/sha1/sha256 | pelo `uid` ou pelos IPs. **Não tem a URL**: buscar pelo endereço (ex.: `picture-stream`) não encontra nada |
-
-O `uid` (começa com `C`) liga o alerta à conexão em todos os logs. O botão **Registros da conexão**, no próprio alerta da console, já junta conn, http e files por ele.
-
-### Logs de horas anteriores
-
-O `zeekctl` troca de arquivo **a cada hora**. Em `/opt/zeek/logs/current/` fica só a hora atual. O resto vai, compactado, para a pasta do dia:
-
-```
-/opt/zeek/logs/2026-12-09/files.13:00:00-14:00:00.log.gz
-```
-
-Por isso um alerta de manhã não aparece num `grep` em `current/`. Use `zcat`, e o `zeek-cut` para escolher as colunas (`-d` converte a data):
-
-```
-cd /opt/zeek/logs/2026-12-09
-
-# 1. o alerta (anote o uid)
-zcat notice.*.log.gz | grep Arquivo_Enviado_Internet
-
-# 2. o arquivo: tipo, tamanho, hashes
-zcat files.*.log.gz | zeek-cut -d ts uid id.orig_h id.resp_h source mime_type filename seen_bytes sha1 sha256 | grep <uid ou IP>
-
-# 3. o upload HTTP: host, URL, método
-zcat http.*.log.gz | zeek-cut -d ts uid id.orig_h id.resp_h id.resp_p method host uri request_body_len orig_mime_types | grep <uid ou IP>
-
-# 4. a conexão
-zcat conn.*.log.gz | zeek-cut -d ts uid id.orig_h id.resp_h id.resp_p proto service duration orig_bytes resp_bytes | grep <uid>
-```
-
-Para a hora atual, troque `zcat ... .log.gz` por `cat /opt/zeek/logs/current/<log>.log`.
-
-### Ver o conteúdo
-
-O botão **Pacotes** (precisa do `install-pcap.sh`) baixa o tráfego da conexão. Abra no Wireshark e use **Arquivo → Exportar objetos → HTTP** para extrair o que foi enviado. Os hashes do `files.log` podem ser consultados no VirusTotal.
-
-### Roteiro rápido
-
-1. **Quem é a máquina de origem?** Nome, dono, tipo de equipamento (estação, servidor, câmera, impressora).
-2. **Para onde foi?** País e dono do IP de destino (o botão **Consultar** mostra).
-3. **É esperado?** Backup, atualização, nuvem do fabricante de um aparelho → ajuste as exceções (abaixo) ou use **Não alertar mais…**.
-4. **Não é esperado?** Abra uma investigação, extraia o conteúdo pelos pacotes e, se necessário, isole a máquina.
 
 ---
 

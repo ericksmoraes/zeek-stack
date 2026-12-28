@@ -125,6 +125,8 @@ def _casa(padrao: str, caminho: str) -> bool:
 
 
 def permitido(perfil: str, metodo: str, caminho: str, query: dict | None = None) -> bool:
+    if caminho.startswith("/unidade/"):
+        return True        # o RBAC real é aplicado pelo proxy sobre o caminho de destino
     if perfil == "admin":
         return True
     if any((m == "*" or m == metodo) and _casa(p, caminho) for m, p in SO_ADMIN):
@@ -182,10 +184,24 @@ def read_session(token: str | None) -> str | None:
 def require_user(request: Request) -> str:
     s = _sessao(request.cookies.get("zc_session"))
     c = conta(*s) if s else None
+    via_chave = False
     if not c:
-        raise HTTPException(401, "não autenticado")
-    # Proteção CSRF: chamadas que alteram estado precisam do cabeçalho da SPA
-    if request.method not in ("GET", "HEAD") and request.headers.get("x-zc") != "1":
+        # Chave de API (Bearer): usada pela console concentradora ao encaminhar para esta unidade.
+        try:
+            from ndr_api import verificar_chave_api
+            k = verificar_chave_api(request)
+        except Exception:
+            k = None
+        if k:
+            via_chave = True
+            # a trilha mostra quem agiu pela central, se o cabeçalho vier
+            origem = request.headers.get("x-central-usuario", "").strip()[:64]
+            login = f"central:{origem}" if origem else f"chave:{k['nome']}"[:64]
+            c = {"login": login, "perfil": k["perfil"], "trocar_senha": False}
+        else:
+            raise HTTPException(401, "não autenticado")
+    # Proteção CSRF: só a sessão de cookie é vulnerável; a chave de API (sem cookie) não precisa
+    if not via_chave and request.method not in ("GET", "HEAD") and request.headers.get("x-zc") != "1":
         raise HTTPException(403, "cabeçalho ausente")
     caminho = request.url.path
     if c["trocar_senha"] and caminho not in LIVRE_TROCA:
@@ -1465,7 +1481,8 @@ def _pcap_cobertura(ini: float, fim: float) -> list[Path]:
     sel = []
     for i, (ts, p, _) in enumerate(arqs):
         prox = arqs[i + 1][0] if i + 1 < len(arqs) else time.time() + 1
-        if ts <= fim and prox >= ini:
+        # um arquivo cobre no máximo o tempo da rotação (se a gravação parou, não "cobre" o buraco)
+        if ts <= fim and min(prox, ts + 2 * PCAP_ROTACAO) >= ini:
             sel.append(p)
     return sel
 
@@ -1654,7 +1671,7 @@ def pcap_extrair(b: PedidoRecorte, user: str = Depends(require_user)):
             filtro = _bpf_com_vlan(f)
             ref = b.ts or time.time()
             ini = b.inicio or ref - 300
-            fim = b.fim or ref + 60
+            fim = b.fim or min(ref + 120, time.time())
             origem = origem or f"{' ↔ '.join(ips)}{f' porta {b.porta}' if b.porta is not None else ''}"
         else:
             raise HTTPException(400, "informe a conexão (uid) ou um IP")
@@ -1673,9 +1690,30 @@ def pcap_extrair(b: PedidoRecorte, user: str = Depends(require_user)):
         PCAP_WORK.mkdir(parents=True, exist_ok=True)
         t0 = time.time()
         n, tam = _recortar(arquivos, filtro, ini, fim, saida)
+        aviso = None
+        if n == 0:
+            # nada com o filtro exato: tenta só o IP principal num intervalo um pouco maior
+            principal = (conn[0]["id.orig_h"] if (b.uid and conn) else b.host)
+            if principal:
+                ini2, fim2 = ini - 300, fim + 120
+                arq2 = _pcap_cobertura(ini2, fim2)
+                f2 = _bpf_com_vlan(f"host {principal}")
+                n2, tam2 = _recortar(arq2, f2, ini2, fim2, saida) if arq2 else (0, 0)
+                if n2:
+                    aviso = (f"a conexão exata não foi encontrada na gravação; o recorte mostra todo o tráfego de "
+                             f"{principal} de {datetime.fromtimestamp(ini2):%H:%M:%S} a {datetime.fromtimestamp(fim2):%H:%M:%S}")
+                    n, tam, ini, fim, filtro, arquivos = n2, tam2, ini2, fim2, f2, arq2
+                else:
+                    vazios = sum(1 for a in arquivos if a.stat().st_size <= 24)
+                    aviso = (f"nenhum pacote de {principal} na gravação entre "
+                             f"{datetime.fromtimestamp(ini2):%d/%m %H:%M} e {datetime.fromtimestamp(fim2):%H:%M}. "
+                             "Possíveis causas: a porta espelhada não traz o tráfego dessa máquina (outra VLAN ou "
+                             "outro switch), o FILTRO do /etc/zeek-pcap.conf exclui esse tráfego, ou a gravação "
+                             "estava parada nesse horário" + (f" ({vazios} arquivo(s) vazio(s) no período)" if vazios else ""))
         meta = {"id": pid, "origem": origem, "criado": time.time(), "pacotes": n, "bytes": tam,
                 "inicio": ini, "fim": fim, "filtro": filtro, "arquivos_lidos": len(arquivos),
-                "segundos": round(time.time() - t0, 1), "truncado": tam > PCAP_MAX_BYTES, "usuario": user}
+                "segundos": round(time.time() - t0, 1), "truncado": tam > PCAP_MAX_BYTES, "usuario": user,
+                "aviso": aviso}
         _salvar_meta(pid, meta)
         audit(user, "pcap_recorte", origem)
         return meta
@@ -1958,6 +1996,15 @@ ndr_inv.registrar(app, require_user, audit, GEO,
 import ndr_acesso  # noqa: E402
 
 ndr_acesso.registrar(app, require_user, audit, ACESSO, make_session, SESSION_HOURS, USER)
+import ndr_unidades  # noqa: E402
+try:
+    ndr_unidades.registrar(app, require_user, audit, permitido, SECRET)
+except Exception as _e:   # ex.: biblioteca 'cryptography' ausente — a console sobe sem multi-unidade
+    import sys as _sys
+    print(f"[aviso] recurso de unidades (concentradora) desativado: {_e}", file=_sys.stderr, flush=True)
+import ndr_inventario  # noqa: E402
+
+ndr_inventario.registrar(app, require_user, audit)
 
 
 @app.middleware("http")
