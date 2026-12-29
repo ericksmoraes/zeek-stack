@@ -174,6 +174,11 @@ export {
 		"avast.com", "avg.com", "sophos.com", "trendmicro.com", "mcafee.com", "symantec.com", "bitdefender.com",
 		"ubuntu.com", "debian.org", "centos.org", "fedoraproject.org",
 	};
+	## Trechos de URL que identificam atualização de SO/antivírus baixada por HTTP mesmo
+	## quando o cabeçalho Host vem vazio (ex.: Windows Update/Defender via cache/Delivery Optimization).
+	option caminhos_atualizacao: set[string] = {
+		"/msdownload/", "/filestreamingservice/", "am_delta_patch", "am_base_patch", "mpam-", "nis_full",
+	};
 	## Domínios que fazem consultas DNS "estranhas" por natureza (antivírus, listas de bloqueio).
 	option dns_ignorados_tunel: set[string] = {
 		"in-addr.arpa", "ip6.arpa", "sophosxl.net", "mcafee.com", "eset.net", "e5.sk", "trendmicro.com",

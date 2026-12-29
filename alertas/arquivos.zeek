@@ -65,7 +65,21 @@ function checar_arquivo(f: fa_file, id: conn_id, uid: string)
 
 	if ( exe && externo(envia) && interno(recebe) )
 		{
-		if ( servidor != "" && dominio_em(servidor, dominios_atualizacao) )
+		# Atualização de SO/antivírus (assinada, servida por HTTP): por domínio OU pelo caminho da URL
+		local atualiza = ( servidor != "" && dominio_em(servidor, dominios_atualizacao) );
+		if ( ! atualiza && f?$http && f$http?$uri )
+			{
+			local u = to_lower(f$http$uri);
+			for ( c in caminhos_atualizacao )
+				if ( c in u ) { atualiza = T; break; }
+			if ( ! atualiza && "cachehostorigin=" in u )
+				{
+				local hq = split_string1(split_string1(u, /cachehostorigin=/)[1], /[&?]/)[0];
+				if ( dominio_em(hq, dominios_atualizacao) )
+					atualiza = T;
+				}
+			}
+		if ( atualiza )
 			return;
 		NOTICE([$note=Executavel_Baixado, $id=id, $uid=uid, $sub=sub_h,
 		        $msg=fmt("%s baixou o executável %s (%s) de %s via %s sem criptografia",
