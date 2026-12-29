@@ -1622,30 +1622,64 @@ async function loadVisao(silencioso){
   $("#vg-dom").querySelectorAll("[data-dom]").forEach(x=>x.onclick=()=>abrirIntel(x.dataset.dom));
 }
 
-// mapa de comunicações: máquinas internas (esq.) -> países (dir.), espessura = volume
+// mapa de comunicações: máquinas internas (esq.) -> países (dir.), cor = país de destino
+const PAL_MAPA=["#4c9aff","#f5a623","#41c7a9","#e8615a","#b984f0","#8bd450","#f06fb0","#e0c64a","#6ec6ff"];
+const bandeira=iso=>(iso&&/^[A-Za-z]{2}$/.test(iso))?String.fromCodePoint(...[...iso.toUpperCase()].map(c=>0x1F1E6+c.charCodeAt(0)-65)):"\ud83c\udf10";
 function desenharMapaComunicacoes(el, links){
-  if(!links.length){ el.innerHTML=`<div class="empty">Sem tráfego para a internet no período.</div>`; return; }
+  if(!links||!links.length){ el.innerHTML=`<div class="empty">Sem tráfego para a internet no período.</div>`; return; }
   const porSrc={}, porPais={};
   links.forEach(l=>{ porSrc[l.src]=(porSrc[l.src]||0)+l.bytes; porPais[l.pais]=(porPais[l.pais]||0)+l.bytes; });
   const srcs=Object.entries(porSrc).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
   const paises=Object.entries(porPais).sort((a,b)=>b[1]-a[1]).slice(0,9).map(x=>x[0]);
   const OUT="__outros", agg={};
   links.forEach(l=>{ const s=srcs.includes(l.src)?l.src:OUT, p=paises.includes(l.pais)?l.pais:OUT; const k=s+"|"+p; (agg[k] ||= {s,p,bytes:0,conexoes:0}); agg[k].bytes+=l.bytes; agg[k].conexoes+=l.conexoes; });
-  const L=[...srcs, ...(Object.values(agg).some(a=>a.s===OUT)?[OUT]:[])], R=[...paises, ...(Object.values(agg).some(a=>a.p===OUT)?[OUT]:[])];
-  const W=760, rowH=26, H=Math.max(L.length,R.length)*rowH+20, xl=190, xr=W-190;
-  const yL=i=>14+i*(H-28)/Math.max(1,L.length-1||1)*(L.length>1?1:0)+ (L.length===1?(H-28)/2:0);
-  const yR=i=>14+i*(H-28)/Math.max(1,R.length-1||1)*(R.length>1?1:0)+ (R.length===1?(H-28)/2:0);
-  const maxB=Math.max(...Object.values(agg).map(a=>a.bytes));
-  const nome=s=>s===OUT?"outras máquinas":s, pnome=p=>p===OUT?"outros países":p==="??"?"país desconhecido":countryName(p)+" ("+p+")";
-  let g="";
-  Object.values(agg).sort((a,b)=>a.bytes-b.bytes).forEach(a=>{ const y1=yL(L.indexOf(a.s)), y2=yR(R.indexOf(a.p)), w=1+9*Math.sqrt(a.bytes/maxB);
-    g+=`<path class="lk" d="M${xl} ${y1} C ${(xl+xr)/2} ${y1}, ${(xl+xr)/2} ${y2}, ${xr} ${y2}" fill="none" stroke="#338ced" stroke-opacity="${0.18+0.5*a.bytes/maxB}" stroke-width="${w.toFixed(1)}" data-k="${esc(a.s+"|"+a.p)}"/>`; });
-  L.forEach((s,i)=>g+=`<text x="${xl-10}" y="${yL(i)+4}" text-anchor="end" fill="${s===OUT?"#6c6f76":"#e8e8e6"}" font-size="12" font-family="monospace" ${s!==OUT?`data-ip="${esc(s)}" style="cursor:pointer"`:""}>${esc(nome(s))}</text><text x="${xl-10}" y="${yL(i)+16}" text-anchor="end" fill="#6c6f76" font-size="10">${fmtB(porSrc[s]||Object.values(agg).filter(a=>a.s===s).reduce((t,a)=>t+a.bytes,0))}</text><circle cx="${xl}" cy="${yL(i)}" r="3.5" fill="#338ced"/>`);
-  R.forEach((p,i)=>g+=`<circle cx="${xr}" cy="${yR(i)}" r="3.5" fill="#338ced"/><text x="${xr+10}" y="${yR(i)+4}" fill="${p===OUT?"#6c6f76":"#e8e8e6"}" font-size="12">${esc(pnome(p))}</text><text x="${xr+10}" y="${yR(i)+16}" fill="#6c6f76" font-size="10">${fmtB(porPais[p]||Object.values(agg).filter(a=>a.p===p).reduce((t,a)=>t+a.bytes,0))}</text>`);
-  el.innerHTML=`<div class="chart"><svg viewBox="0 0 ${W} ${H+8}">${g}</svg></div>`;
+  const temOutS=Object.values(agg).some(a=>a.s===OUT), temOutP=Object.values(agg).some(a=>a.p===OUT);
+  const L=[...srcs, ...(temOutS?[OUT]:[])], R=[...paises, ...(temOutP?[OUT]:[])];
+  const totL={}, totR={};
+  Object.values(agg).forEach(a=>{ totL[a.s]=(totL[a.s]||0)+a.bytes; totR[a.p]=(totR[a.p]||0)+a.bytes; });
+  const corPais={}; R.forEach((p,i)=>corPais[p]= p===OUT?"#6c6f76" : p==="??"?"#7f8794" : PAL_MAPA[i%PAL_MAPA.length]);
+  const W=760, pad=22, rowH=36, H=Math.max(L.length,R.length,1)*rowH+pad*2, xl=196, xr=W-196;
+  const eixo=(n,i)=> n<=1 ? H/2 : pad+i*(H-2*pad)/(n-1);
+  const yL=i=>eixo(L.length,i), yR=i=>eixo(R.length,i);
+  const maxNode=Math.max(...Object.values(totL), ...Object.values(totR), 1);
+  const hNode=v=>Math.max(10, 32*Math.sqrt(v/maxNode));
+  const maxB=Math.max(...Object.values(agg).map(a=>a.bytes),1);
+  const nome=s=>s===OUT?"outras máquinas":s;
+  const flagDe=p=>(p===OUT||p==="??")?"\ud83c\udf10":bandeira(p);
+  const pnome=p=>p===OUT?"outros países":p==="??"?"país desconhecido":countryName(p);
+  let defs="", g="";
+  Object.values(agg).sort((a,b)=>a.bytes-b.bytes).forEach((a,idx)=>{
+    const y1=yL(L.indexOf(a.s)), y2=yR(R.indexOf(a.p)), w=1.4+10*Math.sqrt(a.bytes/maxB), c=corPais[a.p], gid=`lkg${idx}`;
+    defs+=`<linearGradient id="${gid}" x1="${xl}" y1="${y1}" x2="${xr}" y2="${y2}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5b6472"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+    g+=`<path class="lk" d="M${xl+6} ${y1} C ${(xl+xr)/2} ${y1}, ${(xl+xr)/2} ${y2}, ${xr-6} ${y2}" fill="none" stroke="url(#${gid})" stroke-linecap="round" stroke-opacity="0.42" stroke-width="${w.toFixed(1)}" data-s="${esc(a.s)}" data-p="${esc(a.p)}" data-k="${esc(a.s+'|'+a.p)}"/>`;
+  });
+  L.forEach((s,i)=>{ const y=yL(i), h=hNode(totL[s]||0);
+    g+=`<rect x="${xl-1}" y="${(y-h/2).toFixed(1)}" width="7" height="${h.toFixed(1)}" rx="3.5" fill="${s===OUT?'#6c6f76':'#9aa3b2'}" data-node="s" data-id="${esc(s)}"/>`
+      +`<text class="nlbl" x="${xl-14}" y="${y-2}" text-anchor="end" fill="${s===OUT?'#6c6f76':'#e8e8e6'}" font-size="12.5" font-family="ui-monospace,monospace" ${s!==OUT?`data-ip="${esc(s)}" style="cursor:pointer"`:""} data-node="s" data-id="${esc(s)}">${esc(nome(s))}</text>`
+      +`<text x="${xl-14}" y="${y+12}" text-anchor="end" fill="#6c6f76" font-size="10.5">${fmtB(totL[s]||0)}</text>`;
+  });
+  R.forEach((p,i)=>{ const y=yR(i), h=hNode(totR[p]||0);
+    g+=`<rect x="${xr-6}" y="${(y-h/2).toFixed(1)}" width="7" height="${h.toFixed(1)}" rx="3.5" fill="${corPais[p]}" data-node="p" data-id="${esc(p)}"/>`
+      +`<text class="nlbl" x="${xr+14}" y="${y-2}" fill="${p===OUT?'#6c6f76':'#e8e8e6'}" font-size="12.5" data-node="p" data-id="${esc(p)}"><tspan font-size="14">${flagDe(p)}</tspan> ${esc(pnome(p))}${(p!==OUT&&p!=="??")?` <tspan fill="#6c6f76" font-size="10.5">${esc(p)}</tspan>`:""}</text>`
+      +`<text x="${xr+14}" y="${y+12}" fill="#6c6f76" font-size="10.5">${fmtB(totR[p]||0)}</text>`;
+  });
+  const totGeral=Object.values(agg).reduce((t,a)=>t+a.bytes,0);
+  el.innerHTML=`<div class="muted" style="font-size:11.5px;margin-bottom:6px">${L.length-(temOutS?1:0)} máquina(s) → ${R.length-(temOutP?1:0)} país(es) · ${fmtB(totGeral)} no período · <span style="opacity:.75">passe o mouse para destacar um fluxo</span></div><div class="chart"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${defs?`<defs>${defs}</defs>`:""}${g}</svg></div>`;
+  const paths=[...el.querySelectorAll("path.lk")];
+  const foca=(attr,val)=>paths.forEach(p=>p.setAttribute("stroke-opacity", val==null?0.42:(p.dataset[attr]===val?0.95:0.06)));
+  el.querySelectorAll("[data-node]").forEach(nd=>{ const at=nd.dataset.node, id=nd.dataset.id;
+    nd.addEventListener("mouseenter", e=>{ foca(at,id);
+      const tot=at==="s"?(totL[id]||0):(totR[id]||0);
+      const titulo=at==="s"?esc(nome(id)):`${flagDe(id)} ${esc(pnome(id))}`;
+      const cx=Object.values(agg).filter(a=>a[at]===id).reduce((t,a)=>t+a.conexoes,0);
+      tipShow(e, `<b>${titulo}</b><br>${fmtB(tot)} · ${fmtN(cx)} conexões`); });
+    nd.addEventListener("mousemove", e=>tipShow(e, $("#tip").innerHTML));
+    nd.addEventListener("mouseleave", ()=>{ foca(null,null); tipHide(); });
+  });
   el.querySelectorAll("path.lk").forEach(p=>{ const a=agg[p.dataset.k];
-    p.onmousemove=e=>{ p.setAttribute("stroke","#7fb6f5"); tipShow(e, `<b>${esc(nome(a.s))} → ${esc(pnome(a.p))}</b><br>${fmtB(a.bytes)} · ${fmtN(a.conexoes)} conexões`); };
-    p.onmouseleave=()=>{ p.setAttribute("stroke","#338ced"); tipHide(); }; });
+    p.addEventListener("mousemove", e=>{ p.setAttribute("stroke-opacity","0.95"); tipShow(e, `<b>${esc(nome(a.s))} → ${flagDe(a.p)} ${esc(pnome(a.p))}</b><br>${fmtB(a.bytes)} · ${fmtN(a.conexoes)} conexões`); });
+    p.addEventListener("mouseleave", ()=>{ p.setAttribute("stroke-opacity","0.42"); tipHide(); });
+  });
 }
 
 // ------------------------------------------------------------------ detecções (gestão de alertas)
